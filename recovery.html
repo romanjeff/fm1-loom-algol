@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0
+     Copyright (C) 2026 Jeff Roman -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>If something goes wrong</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div><h1 class="plain">If something goes wrong</h1><p class="lead">Most problems are an update that stopped halfway. You can finish it.</p></div></header>
+<main>
+<div class="note"><p><b>Finish update and Repair sounds have only been tried against a simulated FM-1</b>, not on a real one. The steps with M-Flasher come from its own guide and haven't been tried from a 1.0 version either.</p></div>
+<div class="sections alone">
+<section><h2>It stopped while it was writing</h2>
+<p>The cable came out, the computer slept or the page closed. The FM-1 waits in update mode, even after you switch it off.</p>
+<ol><li>Connect it and open <a href="index.html">the install page</a>. Any Windows or Mac computer with Chrome or Edge will do. The browser you used before also remembers which version you chose.</li>
+<li>Press <b>Find my FM-1</b>. The page says it is waiting in update mode.</li>
+<li>Say what the FM-1 ran before. If that was M-VAVE's 015, choose its backup file.</li>
+<li>Press <b>Finish update</b>. The page first checks that this FM-1 can take the update. That takes up to a minute.</li></ol>
+<p>A newer version, or another one from the list, can finish it too. If it stops again, try another cable and another USB port.</p></section>
+<section id="waiting"><h2>The page won't finish the update</h2>
+<p>Many firmwares for the FM-1 use an update mode of the same name. Some of them would leave out the end of these builds, so the page tests for that and stops before anything is written. It also stops if the FM-1 ran 016.</p>
+<ol><li>If another program or web page started the update, finish it there.</li>
+<li>If not, use <a href="https://github.com/jvitkauskas/m-flasher/releases">M-Flasher</a>: press <b>DOWNLOAD MODE</b>, then restore this FM-1's full backup. If M-Flasher can't reach it and it has m-bootloader, hold <kbd>REC</kbd> while you switch it on.</li>
+<li>If there is no backup, choose <b>Back up the whole flash</b> first, before anything else is written. Then ask for help.</li></ol></section>
+<section><h2>It stopped while it was still checking</h2><p>Nothing was written. Connect the FM-1 again and start over.</p></section>
+<section><h2>It works, but sounds are missing</h2><p>On <a href="index.html">the install page</a>, find the FM-1 and press <b>Repair sounds</b>.</p></section>
+<section><h2>The wrong version is on it</h2><p>It still works, and your projects are still there. Install the right one over it. A project you saved with the wrong one may sound different: put back the copy you made before.</p></section>
+<section><h2>It was installed, but doesn't start</h2>
+<ol><li>Leave the cable in and switch it off and on. Press <b>Find my FM-1</b> on <a href="index.html">the install page</a>. If it is waiting in update mode, finish the update there.</li>
+<li>If not, switch it off and on a few more times. After four failed starts it should go into the chip's own download mode. This page can't see that, but M-Flasher can.</li>
+<li>If it has m-bootloader, you can also hold <kbd>REC</kbd> while you switch it on. M-Flasher can then reach it.</li></ol></section>
+<section id="stock"><h2>Go back to M-VAVE's 015</h2>
+<p>You need the full backup you made before the first install. M-VAVE's download is not enough: the factory settings aren't in it.</p>
+<ol><li>Start <a href="https://github.com/jvitkauskas/m-flasher/releases">M-Flasher</a> with the FM-1 connected.</li>
+<li>Press <b>DOWNLOAD MODE</b>. With m-bootloader you can also hold <kbd>REC</kbd> while you switch it on.</li>
+<li>Choose <b>Restore a backup</b> and pick this FM-1's own file.</li>
+<li>Unplug it, then switch it off and on.</li></ol>
+<div class="note stop"><p><b>Don't use &ldquo;Install firmware&rdquo; in M-Flasher for this.</b> It writes a firmware and nothing else, so the factory settings stay lost. Only <b>Restore a backup</b> brings them back. (Some versions of M-Flasher also have a box there that starts ticked and erases settings.)</p></div></section>
+<section id="v016"><h2>My FM-1 runs 016</h2>
+<p>The install page stops and sends no update. 016 is bigger than 015, and these builds can't be installed over it. An attempt would leave the FM-1 stuck in update mode.</p>
+<p>If another installer has already done that, don't press Finish update. The way out is M-Flasher and a full backup.</p></section>
+<section><h2>Dark, and nothing on USB</h2>
+<p>The install page can't help then. First try another cable, another computer and a full charge, and see whether M-Flasher finds it. If not, it needs a hardware repair. This should be rare, because the installer never writes to the part that starts the FM-1. It can't be ruled out.</p></section>
+<section><h2>Ask for help</h2><p>Ask the person who sent you this link. Say what the page said, and copy the text under <b>Details</b>. Please don't ask Charles Vestal or M-VAVE: these builds aren't theirs.</p></section>
+</div>
+</main>
+<footer><div>
+<p><b>Unofficial fork.</b> These builds are based on <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8 by Charles Vestal</a>, changed by Jeff Roman with agentic AI assistance. Please don't send Charles Vestal reports about them: tell whoever sent you this link.</p>
+<p>Not connected with M-VAVE. FM-1 and M-VAVE are their owners' names. The firmware is free software under GPL-3.0, with no warranty.</p>
+<p><a href="index.html">Install</a> &middot; <a href="recovery.html">If something goes wrong</a> &middot; <a href="credits.html">Credits and licences</a></p>
+</div></footer>
+</body>
+</html>

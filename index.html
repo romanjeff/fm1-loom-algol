@@ -1,0 +1,132 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0
+     Copyright (C) 2026 Jeff Roman -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Install Algol on an FM-1</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div class="sky">
+<div>
+<h1 aria-label="Algol"><pre aria-hidden="true">   _   _    ___  ___  _
+  /_\ | |  / __|/ _ \| |
+ / _ \| |_| (_ | (_) | |__
+/_/ \_\____\___|\___/|____|</pre></h1>
+<p class="lead">Put Algol on your M-VAVE FM-1, from this page, over USB.</p>
+<p class="fork">An unofficial fork of <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8 by Charles Vestal</a>, whose work most of it is. <a href="credits.html">Full credits</a></p>
+</div>
+<svg viewBox="-20 -20 260 366" role="img" aria-label="The constellation Perseus, as on the start-up card, with the star Algol in red"><circle cx="180" cy="24" r="1.8"/><path d="M187 24h10M192 19v10" class="p"/><path d="M156 38L158.2 45.8L166 48L158.2 50.2L156 58L153.8 50.2L146 48L153.8 45.8Z"/><circle cx="168" cy="48" r="1.8"/><circle cx="132" cy="72" r="1.8"/><circle cx="144" cy="72" r="1.8"/><circle cx="108" cy="96" r="1.8"/><path d="M120 86L122.2 93.8L130 96L122.2 98.2L120 106L117.8 98.2L110 96L117.8 93.8Z"/><path d="M67 120h10M72 115v10" class="p"/><circle cx="84" cy="120" r="1.8"/><circle cx="96" cy="120" r="1.8"/><circle cx="120" cy="120" r="1.8"/><circle cx="132" cy="120" r="1.8"/><circle cx="60" cy="144" r="1.8"/><circle cx="144" cy="144" r="1.8"/><circle cx="48" cy="168" r="1.8"/><circle cx="60" cy="168" r="1.8"/><circle cx="144" cy="168" r="1.8"/><circle cx="156" cy="168" r="1.8"/><circle cx="48" cy="192" r="1.8"/><path d="M156 175L159.7 188.3L173 192L159.7 195.7L156 209L152.3 195.7L139 192L152.3 188.3Z" class="algol"/><text x="180" y="198">Algol</text><path d="M36 206L38.2 213.8L46 216L38.2 218.2L36 226L33.8 218.2L26 216L33.8 213.8Z"/><circle cx="156" cy="216" r="1.8"/><circle cx="36" cy="240" r="1.8"/><path d="M151 240h10M156 235v10" class="p"/><circle cx="168" cy="240" r="1.8"/><circle cx="180" cy="240" r="1.8"/><path d="M187 240h10M192 235v10" class="p"/><path d="M31 264h10M36 259v10" class="p"/><circle cx="48" cy="288" r="1.8"/><path d="M48 302L50.2 309.8L58 312L50.2 314.2L48 322L45.8 314.2L38 312L45.8 309.8Z"/><circle cx="60" cy="312" r="1.8"/><path d="M67 312h10M72 307v10" class="p"/></svg>
+</div></header>
+<main>
+<div class="note stop" id="browser" role="alert" hidden></div>
+<noscript><div class="note stop"><p>This page needs JavaScript to talk to the FM-1.</p></div></noscript>
+<div class="note" id="preview" hidden><p><b>This is a preview: there is nothing to install yet.</b> You can connect an FM-1 and check a backup file. The Install button stays off until the first release.</p></div>
+<div class="note" id="tried"><p><b>Version 1.0 hasn't run on a real FM-1 yet</b>, in any of the three builds. This page has only been tried against a simulated FM-1 on a computer: installing, Finish update and Repair sounds. You install at your own risk.</p></div>
+<div class="note"><p><b>Before you start:</b> this page can finish an update that was cut off. It can't help an FM-1 that no longer shows up on USB. That needs M-Flasher or, in the worst case, a hardware repair. <a href="recovery.html">What to do if something goes wrong</a></p></div>
+
+<ol class="steps">
+<li id="s1"><span class="ring" aria-hidden="true">1</span><div>
+  <h2><label for="version">Choose a version</label></h2>
+  <select id="version" disabled><option>Algol</option></select>
+  <p id="about"></p>
+  <p class="small" id="facts"></p>
+</div></li>
+<li id="s2"><span class="ring" aria-hidden="true">2</span><div>
+  <h2>Connect the FM-1</h2>
+  <p>Switch it on as usual and plug it straight into this computer, without a hub. Use a USB data cable. Close other apps and tabs that use MIDI. The browser asks once whether this page may use MIDI: allow it.</p>
+  <p><button type="button" id="find" disabled>Find my FM-1</button></p>
+  <p id="found" role="status"></p>
+  <dl class="names" id="names" hidden><dt>Now</dt><dd id="now"></dd><dt>After</dt><dd id="after"></dd></dl>
+  <div class="note stop" id="refused" hidden></div>
+  <div id="others" hidden><p>A computer can show an FM-1 under another device's name. If one of these is your FM-1, try it:</p><ul class="ports" id="ports"></ul></div>
+</div></li>
+<li id="s3"><span class="ring" aria-hidden="true">3</span><div>
+  <h2>Back up</h2>
+  <p id="bk-none">What to back up depends on what your FM-1 runs. Connect it first.</p>
+  <div id="bk-stock" hidden>
+    <p><b>Your FM-1 runs M-VAVE's own firmware, so it needs a full backup first.</b> Installing writes over the part that holds its factory settings. No download brings them back, and 015 doesn't work properly without them. A browser can't read that part. A free program can: M-Flasher, for Windows, Mac and Linux.</p>
+    <ol>
+      <li>Get <a href="https://github.com/jvitkauskas/m-flasher/releases" target="_blank" rel="noopener">M-Flasher</a> and start it with the FM-1 connected.</li>
+      <li>Press <b>DOWNLOAD MODE</b>. The FM-1's screen doesn't change. If the computer offers to format a disk, say no.</li>
+      <li>Choose <b>Back up the whole flash</b> and nothing else. The file goes into Documents, M-Flasher, backups.</li>
+      <li>Copy the file to a second place. Unplug the FM-1, switch it off and on, and connect it here again.</li>
+      <li>Press <b>Find my FM-1</b> again, then choose the <samp>.bin</samp> file below.</li>
+    </ol>
+  </div>
+  <div id="bk-loader" hidden>
+    <p>This FM-1 is waiting for an update to finish, so nothing can be saved from it now.</p>
+    <p id="bk-started"></p>
+    <fieldset><legend>What did it run before that update started?</legend>
+      <label class="tick"><input type="radio" name="before" id="b-ours"><span>One of these builds</span></label>
+      <label class="tick"><input type="radio" name="before" id="b-stock"><span>M-VAVE's firmware 015</span></label>
+      <label class="tick"><input type="radio" name="before" id="b-no"><span>M-VAVE's firmware 016, another firmware, or I'm not sure</span></label>
+    </fieldset>
+    <div class="note stop" id="bk-016" hidden><p><b>Stop here.</b> These builds can't be put over 016, and the page can't see what an FM-1 in update mode ran. Finish the update with the program that started it, or restore a full backup with M-Flasher. <a href="recovery.html#waiting">What you can do</a></p></div>
+    <p id="bk-late" hidden><b>Then it needs the full backup that was made before the update.</b> If nobody made one, stop here and make one now with M-Flasher: the factory settings may still be there.</p>
+  </div>
+  <div id="bk-file" hidden>
+    <p><label class="file">Choose the backup file<input type="file" id="backupfile" accept=".bin"></label></p>
+    <p class="small">The file is checked on this computer. It is never uploaded.</p>
+    <p id="backupsaid" role="status"></p>
+    <div id="mine" hidden>
+      <p><b>This page can't prove that the file came from this FM-1.</b> Only you know that. Another unit's backup may not bring this one back properly.</p>
+      <label class="tick"><input type="checkbox" id="t-mine"><span>I made this backup from the FM-1 that is plugged in, and I keep a copy of it in a second place.</span></label>
+    </div>
+  </div>
+  <div class="note stop" id="build" hidden><p><b id="buildsaid"></b> Its sounds are replaced. Projects made with the build it has now may play differently, and saving them can change them for good. To keep that build, choose it in step 1.</p>
+    <label class="tick"><input type="checkbox" id="t-build"><span>I want the other build on this FM-1.</span></label></div>
+  <div class="note stop" id="settings" hidden><p><b>M-VAVE's factory settings may still be on this FM-1.</b> Some builds from before version 1.0 left them alone. This one writes over them, and 015 doesn't work properly without them. No download brings them back. Look for this FM-1's full backup from when it ran 015. If there is none, make a full backup with <a href="https://github.com/jvitkauskas/m-flasher/releases" target="_blank" rel="noopener">M-Flasher</a> now.</p>
+    <label class="tick"><input type="checkbox" id="t-settings"><span>I have that backup and keep it, or I accept that M-VAVE's 015 may never work properly on this FM-1 again.</span></label></div>
+  <div class="note stop" id="older" hidden><p><b>The version you chose is older than the one on this FM-1.</b> It can't open projects that the newer version has saved.</p>
+    <label class="tick"><input type="checkbox" id="t-older"><span>I understand that I may not be able to open my projects until I install the newer version again.</span></label></div>
+  <div id="bk-ours" hidden>
+    <p>Installing leaves your projects alone. Save a copy anyway: once this version has opened a project, an older one may not be able to open it. The copy you save now is the way back.</p>
+    <p><a id="bk-link" href="backup/algol/index.html" target="_blank" rel="noopener">Back up projects and presets</a> <span class="small">(opens in a new tab; close it when you're done)</span></p>
+    <div class="note" id="unsure" hidden><p><b>This page can't tell how new the firmware on this FM-1 is.</b> If it is newer than the version you chose, that version may not open its projects.</p></div>
+    <label class="tick"><input type="checkbox" id="t-projects"><span>I saved my projects, or there is nothing I want to keep.</span></label>
+  </div>
+</div></li>
+<li id="s4"><span class="ring" aria-hidden="true">4</span><div>
+  <h2 id="h4">Install</h2>
+  <p>It takes a few minutes. Until the page says it's done, leave the cable in, keep this tab in front and don't let the computer sleep. The FM-1's screen may stay dark for part of it.</p>
+  <p><button type="button" id="go" disabled>Install Algol</button></p>
+  <p id="why" class="small"></p>
+  <progress id="bar" max="100" value="0" aria-label="Progress" hidden></progress>
+  <p id="status" role="status"></p>
+  <div class="note stop" id="alertbox" role="alert" hidden><p id="alert"></p></div>
+  <details id="logbox" hidden><summary class="small">Details</summary><pre class="log" id="log"></pre></details>
+</div></li>
+</ol>
+
+<div class="sections">
+<section>
+  <h2>Repair sounds</h2>
+  <p>If drums or other sounds are missing after an install, this writes the sounds again. It doesn't touch the firmware or your projects. It uses the sounds that belong to the version your FM-1 runs, whatever is chosen above. Stop playing first.</p>
+  <p><button type="button" class="quiet" id="repair" disabled>Repair sounds</button></p>
+  <p id="repairwhy" class="small"></p>
+</section>
+<section>
+  <h2>What this page works with</h2>
+  <ul>
+    <li><b>FM-1:</b> M-VAVE's firmware 015, or one of these builds. With 016 or anything else, the page stops and changes nothing.</li>
+    <li><b>Speed:</b> these builds run faster than normal, at 396 MHz, only with the flash chip they were made for. An FM-1 with another one stays at the normal 360 MHz, and the fullest songs can drop out.</li>
+    <li><b>Computer:</b> Windows or Mac, with Chrome or Edge. Linux should work, but hasn't been tried.</li>
+    <li><b>Not:</b> Safari, Firefox, iPhone, iPad or Android.</li>
+  </ul>
+</section>
+</div>
+</main>
+<footer><div>
+<p><b>Unofficial fork.</b> These builds are based on <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8 by Charles Vestal</a>, changed by Jeff Roman with agentic AI assistance. Please don't send Charles Vestal reports about them: tell whoever sent you this link.</p>
+<p>Not connected with M-VAVE. FM-1 and M-VAVE are their owners' names. The firmware is free software under GPL-3.0, with no warranty.</p>
+<p><a href="index.html">Install</a> &middot; <a href="recovery.html">If something goes wrong</a> &middot; <a href="credits.html">Credits and licences</a></p>
+</div></footer>
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

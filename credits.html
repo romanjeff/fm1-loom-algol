@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0
+     Copyright (C) 2026 Jeff Roman -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Credits and licences</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header><div><h1 class="plain">Credits and licences</h1><p class="lead">Most of this is other people's work.</p></div></header>
+<main>
+<div class="sections alone">
+<section><h2>LOOM-8 by Charles Vestal</h2>
+<p>Algol, the NM-custom build and the JH-custom build are <b>unofficial forks of <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8</a></b>. Charles Vestal wrote LOOM-8 and <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>, the platform under it, and the installer this page is built on. They aren't official LOOM-8 releases, and Charles Vestal doesn't support them.</p>
+<p><b>Jan Forst</b> wrote LOOM-8's random player and the modes that make a track follow the conductor's chord. <b>David Ryan</b> wrote playing steps and chords in from a MIDI keyboard. Later LOOM-8 fixes by <b>Nick Gregorich</b> and <b>curist</b> are in these builds too. So are later fm1-base changes by <b>Henri David</b>, <b>Laurens (@profikid)</b>, who added the second flash chip, <b>Simon Tokumine</b> and <b>mwedmark</b>.</p>
+<p>Jeff Roman's changes: the Euclid, Stars, Nebula, song and fugue players, the two custom sound sets, which parts go into each build, and this page.</p>
+<p><b>Built with agentic AI assistance.</b> Jeff Roman directed this fork: the ideas, the choices and the testing on real FM-1s. The changes to LOOM-8 and this page were written with AI agents, mainly Anthropic's Claude in Claude Code.</p></section>
+<section><h2>What LOOM-8 is built on</h2>
+<ul>
+<li><a href="https://github.com/hugelton/Felucca">Felucca</a> and <a href="https://github.com/hugelton/felucca-bsp">felucca-bsp</a> by Leo Kuroshita (@kurogedelic), H&uuml;gelton Instruments. Much of fm1-base is Leo Kuroshita's code. MPL-2.0, with permission. The divide-by-zero fix follows one proposed by Steve Pinkham.</li>
+<li><a href="https://github.com/keremimo/melodee">Melodee</a> by Kerem Kilic (Ellic Studio) and Adrien Tibi: the second core, MIDI clock, packed start-up and more. MPL-2.0.</li>
+<li><a href="https://github.com/w0ts/optimist">Optimist</a> by Henri David: the Bluetooth stack (MPL-2.0), and speed-ups in the acid engine and the 909 (GPL-3.0).</li>
+<li><a href="https://github.com/seajaysec/fm-static">fm-static</a> by Chris Farrell: finding the FM-1 and checking packages in the installer. MPL-2.0, with permission.</li>
+<li>The acid engine: <a href="https://github.com/RobinSchmidt/Open303">Open303</a> by Robin Schmidt (MIT), <a href="https://github.com/midilab/jc303">jc303</a> by midilab (GPL-3.0) and <a href="https://github.com/davemollen/dm-Rat">dm-Rat</a> by Dave Mollen (GPL-3.0).</li>
+<li>The 909 models and the plate reverb: <a href="https://github.com/athousanddetails/schwung-9W9">9W9</a> by athousanddetails. The models are GPL-3.0; the reverb is MPL-2.0, with permission.</li>
+<li>Cane and Voile: <a href="https://github.com/pichenettes/eurorack">Mutable Instruments Braids</a> by &Eacute;milie Gillet (MIT).</li>
+<li>The x drums: <a href="https://github.com/Omodaka9375/machinedrum">MACHINEDRUM</a> by Branislav &#272;ali&#263; (MIT). Sophie and Clang: <a href="https://github.com/mestela/schwung-sophie">Sophie</a> and <a href="https://github.com/soejrd/digisophie">digisophie</a> by Matt Estela and the digisophie contributors (MIT).</li>
+<li>The reverb's PlayStation modes (PSXVerb, with the register sets psx-spx documents) and Knit's unison (NuSaw) by Charles Vestal (MIT).</li>
+<li>JieLi's AC79 SDK: the radio's set-up, and three files in every package (Apache-2.0). Android's SBC encoder by Broadcom (Apache-2.0). micro-ecc by Kenneth MacKay (BSD-2-Clause).</li>
+<li>The letters on the FM-1's screen: <a href="https://github.com/jpt/barlow">Barlow Semi Condensed</a> by The Barlow Project Authors, and Terminus by Dimitar Toshkov Zhekov (both SIL OFL 1.1).</li>
+</ul></section>
+<section id="stars"><h2>The constellations</h2>
+<div class="note"><p><b>In every version, the Stars player uses other people's star data:</b></p>
+<ul><li>The figures are from the &ldquo;modern&rdquo; sky culture of <a href="https://github.com/Stellarium/stellarium">Stellarium</a>, by <b>Stellarium's team</b>.</li>
+<li>The stars' positions and brightness are from the <a href="https://codeberg.org/astronexus/hyg">HYG database</a> v4.1 by <b>astronexus</b>, which uses the Hipparcos catalogue.</li></ul>
+<p>Both are under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Changes: the figures were split into pairs of stars, the large ones thinned to 16 stars, one star replaced, and the result turned into direction tables. Those tables are in the firmware under GPL-3.0, as CC BY-SA 4.0 allows.</p></div></section>
+<section><h2>Sounds</h2>
+<h3>In every version</h3>
+<ul><li>909 kick, snare and clap: rendered from 9W9 by <b>athousanddetails</b>, with permission.</li>
+<li>909 hats, ride and crash: samples from <a href="https://github.com/matthewcieplak/er-99">ER-99</a> by <b>Matthew Cieplak</b>, through 9W9. GPL-3.0.</li></ul>
+<h3>Camera sounds (NM-custom build)</h3>
+<div class="note"><p><b>Film crank:</b> cut from <a href="https://freesound.org/s/721024/">&ldquo;Ansco Co. Binghamton N.Y. Vintage Camera - produced in 1903&rdquo;</a> by <b>alexdarek</b>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: cut, resampled and re-encoded.</p></div>
+<table><thead><tr><th>Sound</th><th>From freesound.org</th><th>Licence</th></tr></thead><tbody>
+<tr><td>Shutter, open and close</td><td>khenshom, <a href="https://freesound.org/people/khenshom/sounds/516489/">516489</a></td><td>CC0</td></tr>
+<tr><td>Leaf shutter, ratchet</td><td>jgrzinich, <a href="https://freesound.org/people/jgrzinich/sounds/170139/">170139</a></td><td>CC0</td></tr>
+<tr><td>Flash pop</td><td>satanicupsman, <a href="https://freesound.org/people/satanicupsman/sounds/148267/">148267</a></td><td>CC0</td></tr>
+<tr><td>Wind stop</td><td>drewtait, <a href="https://freesound.org/people/drewtait/sounds/676375/">676375</a></td><td>CC0</td></tr></tbody></table>
+<p class="small">The film zip is made by a program, not recorded. Its shape follows <a href="https://freesound.org/s/649339/">&ldquo;analog camera shutter rewind.wav&rdquo;</a> by isaacburkevideo (CC BY 4.0). None of that recording is used.</p>
+<h3>Sewing and fabric sounds (Algol's and the JH-custom build's sound file)</h3>
+<table><thead><tr><th>Sound</th><th>From freesound.org</th><th>Licence</th></tr></thead><tbody>
+<tr><td>Stitches</td><td>LiezelDippenaar, <a href="https://freesound.org/people/LiezelDippenaar/sounds/707530/">707530</a>; katfolker, <a href="https://freesound.org/people/katfolker/sounds/426882/">426882</a></td><td>CC0</td></tr>
+<tr><td>Scissors</td><td>ValentinPetiteau, <a href="https://freesound.org/people/ValentinPetiteau/sounds/627627/">627627</a>; randbsoundbites, <a href="https://freesound.org/people/randbsoundbites/sounds/792416/">792416</a></td><td>CC0</td></tr>
+<tr><td>Hole punches</td><td>el_boss, <a href="https://freesound.org/people/el_boss/sounds/628631/">628631</a>; Soundscape_Leuphana (Alexander Beis), <a href="https://freesound.org/people/Soundscape_Leuphana/sounds/210382/">210382</a></td><td>CC0</td></tr>
+<tr><td>Knitting needles</td><td>HanulSkyGirl, <a href="https://freesound.org/people/HanulSkyGirl/sounds/505487/">505487</a>; juliadang, <a href="https://freesound.org/people/juliadang/sounds/468198/">468198</a></td><td>CC0</td></tr></tbody></table>
+<p class="small">katfolker's recording was taken from a copy on Pixabay. The original on freesound.org is CC0.</p></section>
+<section><h2>Licences and source code</h2>
+<p>Each firmware as a whole is under the GNU General Public License, version 3 only. Most of its files are also available on their own under the Mozilla Public License 2.0. You may use, study, change and share them under those licences. Every version on the install page links to its exact source.</p>
+<p>The licence texts: <a href="licenses/GPL-3.0.txt">GPL-3.0</a>, <a href="licenses/MPL-2.0.txt">MPL-2.0</a>, <a href="licenses/Apache-2.0.txt">Apache-2.0</a>, <a href="licenses/BSD-2-Clause-micro-ecc.txt">BSD-2-Clause (micro-ecc)</a>, <a href="licenses/MIT-notices.txt">the MIT notices</a> (Braids, Open303, MACHINEDRUM, Sophie, digisophie, PSXVerb, NuSaw), and SIL OFL 1.1 for the FM-1's fonts (<a href="licenses/OFL-1.1-Barlow.txt">Barlow</a>, <a href="licenses/OFL-1.1-Terminus.txt">Terminus</a>). <samp>LICENSING.md</samp>, with the source, says which file is under which.</p>
+<p>This page's fonts: Red Hat Mono and Red Hat Text (<a href="fonts/RedHat-OFL.txt">SIL OFL 1.1</a>), and Barlow on the backup pages (<a href="fonts/Barlow-OFL.txt">SIL OFL 1.1</a>).</p></section>
+<section><h2>Programs these pages mention</h2><p><a href="https://github.com/jvitkauskas/m-flasher">M-Flasher</a> and <a href="https://github.com/jvitkauskas/m-bootloader">m-bootloader</a> by Julius Vitkauskas (MIT). They aren't part of this site.</p></section>
+</div>
+</main>
+<footer><div>
+<p><b>Unofficial fork.</b> These builds are based on <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8 by Charles Vestal</a>, changed by Jeff Roman with agentic AI assistance. Please don't send Charles Vestal reports about them: tell whoever sent you this link.</p>
+<p>Not connected with M-VAVE. FM-1 and M-VAVE are their owners' names. The firmware is free software under GPL-3.0, with no warranty.</p>
+<p><a href="index.html">Install</a> &middot; <a href="recovery.html">If something goes wrong</a> &middot; <a href="credits.html">Credits and licences</a></p>
+</div></footer>
+</body>
+</html>

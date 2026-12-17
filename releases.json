@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "about": "The list that drives the installer page. README.md says how to add a release.",
+  "default": "algol",
+  "releases": [
+    {
+      "id": "algol",
+      "label": "Algol",
+      "about": "Songs in six styles, fugues, drums and a step sequencer.",
+      "status": "ready",
+      "version": "1.0",
+      "identity": "FM-1_83010000",
+      "projectFormat": 24,
+      "package": { "url": "firmware/algol-1.0-llvm.fwsc", "size": 710932, "sha256": "110176d76d1a9bad88ec04a3f697c5b3445e197b13e5d01b6fb50515901ba77e" },
+      "resources": { "url": "firmware/algol-1.0-llvm-res.bin", "size": 88900, "sha256": "32ee867a5e1a1afe824e901d354f3230ff311258b6a4e710118da925ffd98d3a" },
+      "bank": { "url": "firmware/fiber-factory-bank.bin", "size": 31687, "sha256": "162fb8c124c836e6aedd68fad14842fe1a38cb58199ec5dcaaa34e41f1c9fa14" },
+      "source": "https://github.com/romanjeff/fm1-loom-algol/tree/algol-1.0",
+      "words": "words/5e0783a861.json"
+    },
+    {
+      "id": "nm",
+      "label": "NM-custom build",
+      "about": "Made for one person: the song and fugue machines, with a set of camera sounds.",
+      "status": "ready",
+      "version": "1.0",
+      "identity": "FM-1_84010000",
+      "projectFormat": 24,
+      "package": { "url": "firmware/beatnick-1.0-llvm.fwsc", "size": 710932, "sha256": "2964f7fcdad022b8165099ad7ba4e4bc3ebcb3036b7793ff1662870595783734" },
+      "resources": { "url": "firmware/beatnick-1.0-llvm-res.bin", "size": 88900, "sha256": "32ee867a5e1a1afe824e901d354f3230ff311258b6a4e710118da925ffd98d3a" },
+      "bank": { "url": "firmware/photo-factory-bank.bin", "size": 25824, "sha256": "6e5fae43c4cf4e302befa5455ea7e5ce3ff50cfdad3b23c47e588bd8c98693c1" },
+      "source": "https://github.com/romanjeff/fm1-loom-algol/tree/algol-1.0",
+      "words": "words/5e0783a861.json"
+    },
+    {
+      "id": "jh",
+      "label": "JH-custom build",
+      "about": "Made for one person: the song and fugue machines, with a set of sewing and fabric sounds.",
+      "status": "ready",
+      "version": "1.0",
+      "identity": "FM-1_86010000",
+      "projectFormat": 24,
+      "package": { "url": "firmware/deephauser-1.0-llvm.fwsc", "size": 710932, "sha256": "8797a92c0212efcb232b61be426fd585841e815286081c56214e7ba04a6bdb78" },
+      "resources": { "url": "firmware/deephauser-1.0-llvm-res.bin", "size": 88900, "sha256": "32ee867a5e1a1afe824e901d354f3230ff311258b6a4e710118da925ffd98d3a" },
+      "bank": { "url": "firmware/fiber-factory-bank.bin", "size": 31687, "sha256": "162fb8c124c836e6aedd68fad14842fe1a38cb58199ec5dcaaa34e41f1c9fa14" },
+      "source": "https://github.com/romanjeff/fm1-loom-algol/tree/algol-1.0",
+      "words": "words/5e0783a861.json"
+    }
+  ],
+  "previous": []
+}
