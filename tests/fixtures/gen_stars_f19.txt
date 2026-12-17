@@ -1,0 +1,4 @@
+# Stars generator records (GEN_B 19 bytes, format 19) packed by the build before 16 stars (loom-v011-tlgA era, 2026-10-30).
+# t_old_record_same (projstream_test.c) unpacks each to the gen_st_t given in the test. One record a line, hex.
+d2 e4 52 92 e3 94 d0 ef 3a 0b 00 00 00 00 00 00 00 00 00
+02 80 3f e0 01 32 19 1e e0 1f 00 00 00 00 00 00 00 00 00

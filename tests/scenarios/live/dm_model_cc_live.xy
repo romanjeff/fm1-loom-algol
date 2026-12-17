@@ -1,0 +1,57 @@
+# dm_model_cc.xy's live half (Fiber Art Task 5; a build with the pack offered: tests/scenarios/live/; nopack/
+# dm_model_cc.xy is a build without it, where 64 is unreachable). t_sew_rate_text: the sewing machine's rate shows its division
+# when sync is on (the eight bands: 1/4 1/8 1/16 1/32, then the triplets; band 3 is 1/16), its stitches a second when
+# off; sync shows off / on (a switch: a knob turned past 1 stays 1).
+wait 300
+expect trk 1
+tap EDIT
+expect page Engine
+param 1 d1.model 64
+expect text 1 d1.model sewing
+param 1 d1.k2 1
+expect text 1 d1.k2 on
+param 1 d1.k1 40
+expect text 1 d1.k1 1/16
+param 1 d1.k1 0
+expect text 1 d1.k1 1/4
+param 1 d1.k1 16
+expect text 1 d1.k1 1/8
+param 1 d1.k1 127
+expect text 1 d1.k1 1/32T
+param 1 d1.k2 0
+expect text 1 d1.k2 off
+param 1 d1.k1 98
+expect text 1 d1.k1 10/s
+param 1 d1.k1 64
+expect text 1 d1.k1 4.5/s
+param 1 d1.k1 0
+expect text 1 d1.k1 1.0/s
+knob 1 d1.k2 127
+expect par1.d1.k2 1
+expect text 1 d1.k2 on
+shot sew_rate_text.png
+# a hit on it sounds (the snare, key 2, plays on beside it)
+peakreset
+tapkey b0
+wait 200
+expect drumhits >0
+expect peak_db_min -40
+# (ps P1, P9) PhotoSynthesis built beside it, offered since ps P9 (PHOTO_LIVE 1, the default simulator's, every pack):
+# the knob's scale goes on past knit (67) to the rewind (71); 68..71 show their names and play (held back, LOOM_PHOTO_LIVE
+# 0: tests/host/dm_row_test.sh's grid; PhotoSynthesis alone: photolive/dm_model_cc_photo.xy)
+wait 1500
+knob 1 d1.model 127
+expect par1.d1.model 71
+expect text 1 d1.model rewind
+param 1 d1.model 68
+expect text 1 d1.model shutter
+param 1 d1.model 70
+expect text 1 d1.model advance
+peakreset
+tapkey b0
+wait 200
+expect drumhits >0
+expect peak_db_min -50
+wait 800
+knob 1 d1.model 70
+expect par1.d1.model 70

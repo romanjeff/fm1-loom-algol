@@ -1,0 +1,50 @@
+# The shared byte TP_P1 (sm B3 fix 3: the controller's ruling, 2026-11-17): the arp's speed, the strum's roll and random's
+# note % share it, and format 23 made the arp's default 6 (1/16). There is no strum/arp default swap: a new strum takes
+# the shared default, roll 6 (as upstream). Only random's "pristine" rule moves the bytes (ui.c player_knobs_follow):
+# entering random, the bytes are pristine iff the rest hold the arp's defaults and P1 is the leaving player's default:
+# from the strum its old default roll 4 (an old project's default strum still takes random's knobs), from anything else
+# the arp's 6; leaving random with random's own knobs gives the arp's defaults back. Every other change leaves the bytes.
+wait 300
+expect par2.p1 6
+knob 2 player strum
+expect par2.player 2
+expect par2.p1 6
+knob 2 player arp
+expect par2.p1 6
+knob 2 player rand
+expect par2.p1 64
+knob 2 player strum
+expect par2.p1 6
+expect par2.p2 0
+# a strum at 6 is not random's pristine (from the strum that is 4): random keeps it, the strum gets it back
+knob 2 player rand
+expect par2.p1 6
+knob 2 player strum
+expect par2.p1 6
+# an old project's default strum (roll 4) entering random takes random's knobs, and leaving gives the arp's back
+knob 2 p1 4
+knob 2 player rand
+expect par2.p1 64
+knob 2 player arp
+expect par2.p1 6
+# an arp at 1/16D (4) through off, hold and the strum: kept
+knob 2 p1 4
+knob 2 player off
+knob 2 player arp
+expect par2.p1 4
+knob 2 player hold
+knob 2 player arp
+expect par2.p1 4
+knob 2 player strum
+expect par2.p1 4
+knob 2 player arp
+expect par2.p1 4
+# an edited roll stays through the arp and random
+knob 2 player strum
+knob 2 p1 20
+knob 2 player arp
+expect par2.p1 20
+knob 2 player rand
+expect par2.p1 20
+knob 2 player strum
+expect par2.p1 20

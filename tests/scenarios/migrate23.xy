@@ -1,0 +1,82 @@
+# format 23 (the delay's times as note values, the arp's dotted speeds): a format 22 store (tests/fixtures/f22_dlyarp.proj,
+# saved by the format 22 simulator: tests/fixtures/make_f22_dlyarp.xy, two slots) loads with every arp speed, arp-speed
+# lock and delay time moved to its new place, so it plays as it did (its audio: tests/host/migrate23_audio.sh); a save
+# writes 23 and loads back the same (no second move).
+# The arp speeds (old 0..8: 1/4 1/4T 1/8 1/8T 1/16 1/16T 1/32 1/32T 1/64; now 1/4 1/8D 1/4T 1/8 1/16D 1/8T 1/16 1/16T 1/32
+# 1/32T 1/64): tracks 2-6 at 0..4 -> 0 2 3 5 6; their locks 5 6 7 -> 7 8 9, 8 -> 10 (and a lock of 12, held at 8 by
+# format 22, -> 10); a cutoff lock kept; the strum's roll (20) and its roll lock (3) kept; track 8's arp at a stored
+# speed past the old nine (70; 9 in slot 2), which format 22's load clamped to its 1/16 (4): 1/16 now (6), not 1/64 or
+# 1/32 (sm B3 fix 1: moved before settings_valid's clamp).
+# The delay (old eighths of the knob: 1/32 1/32D 1/16 1/16D 1/8 1/8D 1/4 1/2; now fx.h's elevenths): slot 1's FX I at 1/2
+# (120) stays (already in 1/2's eleventh: format 23 keeps the 1/2), its fine kept; slot 2's FX I at 1/32D (20) -> 29, the
+# middle of 1/32D's eleventh. FX II has no delay line: its delay pick (a raw byte: no picker offers it) plays the chorus,
+# so its TIME (20) is a chorus rate and stays.
+storeload tests/fixtures/f22_dlyarp.proj
+reboot
+wait 400
+projload 1
+wait 400
+# (opening an older slot converts it: the build saves it in its own format at once, 24 since fg D-FMT, so older builds
+# no longer load it)
+expect storefmt 1 24
+expect tempo 104
+expect par2.p1 0
+expect par3.p1 2
+expect par4.p1 3
+expect par5.p1 5
+expect par6.p1 6
+expect par7.player 2
+expect par7.p1 20
+expect par8.p1 6
+expect lockv 2 1 5 p1 7
+expect lockv 2 1 9 p1 8
+expect lockv 2 1 13 p1 9
+expect lockv 3 1 9 p1 10
+expect lockv 3 1 5 cut 40
+expect lockv 6 1 5 p1 10
+expect lockv 7 1 9 p1 3
+expect par11.e1 120
+expect par11.e2 10
+expect epar11.e1 120
+expect par12.engine 1
+expect par12.e1 20
+expect par12.e2 90
+expect epar12.e1 20
+projload 2
+wait 400
+expect par3.p1 2
+expect par8.p1 6
+expect lockv 3 1 9 p1 10
+expect par11.e1 29
+expect par11.e2 90
+expect par11.e3 70
+expect epar11.e1 29
+expect par12.e1 20
+projsave 2 f23_dly32d
+expect storefmt 2 24
+projload 1
+wait 400
+projsave 1 f23_dlyarp
+expect storefmt 1 24
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect par3.p1 2
+expect par5.p1 5
+expect par6.p1 6
+expect par8.p1 6
+expect lockv 2 1 5 p1 7
+expect lockv 3 1 9 p1 10
+expect lockv 6 1 5 p1 10
+expect lockv 7 1 9 p1 3
+expect par11.e1 120
+expect par12.e1 20
+projload 2
+wait 400
+expect storefmt 2 24
+expect par3.p1 2
+expect lockv 2 1 13 p1 9
+expect par11.e1 29
+expect epar11.e1 29

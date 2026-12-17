@@ -1,0 +1,55 @@
+# needs: songlive
+# Song machine Task 18 (found by the stress, tests/host/gen_sm_stress_test.c): a machine scene's sounds follow the family its
+# Groove will play from its line BEFORE its stage is made (ui.c snd_fam_ahead), not once it is in force. Before, a tempo
+# changed while scene 1 plays left scene 2's sounds on the family of the tempo its style was applied at: at scene 2's line its
+# Groove posted the new family, and its bass, chords and lead landed late, after the line's first notes (sndlate).
+#   t_tempo_then_cue  hip hop at 90 (boom bap or break: finger bass), scene 2 made from scene 1; playing, the tempo to 140
+#                     (trap or drill: trap bass, dusty pad, temple bell; scene 1 follows at its phrase line, its Groove's post);
+#                     scene 2 cued: its sounds are the trap ones before its line, land at the line, nothing late
+# (Task 16p: the sounds are each scene's seed's pool picks, so the checks name them by the probes, not by references:
+# stylefamS the family the sounds follow, stylepickS.T the pick of that family's pool, sndchgS against sndmark, sndisS.T
+# the reference loaded is scene S's; round sub is in both hip hop bass pools, so a seed may keep it)
+# (the song's next slot takes the same path, ui.c snd_next: the stress plays it)
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+wait 100
+expect stylepick1.2 1
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+expect stylepick2.2 1
+tapkey b0
+wait 60
+expect scene 1
+# t_tempo_then_cue
+expect stylefam2 <3
+sndmark
+tap PLAY
+bars 0.25
+bpm 140
+bars 1
+wait 40
+expect sndlate 0
+expect sndchg2 0
+cue 2
+wait 40
+expect stylefam2 >2
+expect sndchg2 >0
+expect stylepick2.2 1
+expect stylepick2.3 1
+expect stylepick2.4 1
+bars 1
+wait 40
+expect scene 2
+expect sndis2.2 1
+expect sndis2.3 1
+expect sndis2.4 1
+expect sndlate 0
+tap PLAY
+wait 300

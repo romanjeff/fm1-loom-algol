@@ -1,0 +1,127 @@
+# sm B5 fix 1 (M1, the controller's ruling; F2): a player-family change takes the track's player-knob lanes with it, as one
+# undoable change. Track 2 an arp at 1/16 over a C on each step, SPEED locked 1/64 on all 16 steps of pattern 1 and step 1
+# of pattern 2, its cutoff locked on step 1 (an engine's lock: kept). Then
+#   t_drop: the player to random: the SPEED lanes are gone (pattern 1's and 2's), the cutoff's stays
+#   t_undo: undo: the arp again, its lanes back, and it plays them (63 notes in 2 bars, the knob's 32)
+#   t_redo: redo: random again, the lanes gone again; undo once more for what follows
+#   t_same: arp to strum and back is a family change both ways; arp to arp (no change) keeps them
+#   t_dot (F2): random's OCT UP locked: the knob's dot holds it while it plays (engine_live; synth_lock keeps no TP_RUP)
+wait 300
+bpm 120
+listen
+knob 2 engine knit
+knob 2 player arp
+knob 2 p1 6
+knob 2 p3 1
+step 2 1 1 60
+step 2 1 2 60
+step 2 1 3 60
+step 2 1 4 60
+step 2 1 5 60
+step 2 1 6 60
+step 2 1 7 60
+step 2 1 8 60
+step 2 1 9 60
+step 2 1 10 60
+step 2 1 11 60
+step 2 1 12 60
+step 2 1 13 60
+step 2 1 14 60
+step 2 1 15 60
+step 2 1 16 60
+lock 2 1 1 p1 10
+lock 2 1 2 p1 10
+lock 2 1 3 p1 10
+lock 2 1 4 p1 10
+lock 2 1 5 p1 10
+lock 2 1 6 p1 10
+lock 2 1 7 p1 10
+lock 2 1 8 p1 10
+lock 2 1 9 p1 10
+lock 2 1 10 p1 10
+lock 2 1 11 p1 10
+lock 2 1 12 p1 10
+lock 2 1 13 p1 10
+lock 2 1 14 p1 10
+lock 2 1 15 p1 10
+lock 2 1 16 p1 10
+lock 2 2 1 p1 10
+lock 2 1 1 cut 40
+expect lane 2 1 p1 16
+expect lane 2 2 p1 1
+expect lane 2 1 cut 1
+wait 1200
+# t_drop
+knob 2 player rand
+expect par2.player 4
+expect lane 2 1 p1 0
+expect lane 2 2 p1 0
+expect lane 2 1 cut 1
+# t_undo
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 1
+expect lane 2 1 p1 16
+expect lane 2 2 p1 1
+expect lockv 2 1 5 p1 10
+heardreset
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect heard2.60 >56
+# t_redo
+press HOME
+tap PLAY
+release HOME
+wait 60
+expect par2.player 4
+expect lane 2 1 p1 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 1
+expect lane 2 1 p1 16
+wait 1200
+# t_same
+knob 2 player strum
+expect lane 2 1 p1 0
+wait 1200
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 1
+expect lane 2 1 p1 16
+wait 1200
+knob 2 player arp
+expect lane 2 1 p1 16
+# t_dot
+wait 1200
+knob 2 player rand
+wait 1200
+lock 2 1 1 rup 2
+lock 2 1 2 rup 2
+lock 2 1 3 rup 2
+lock 2 1 4 rup 2
+lock 2 1 5 rup 2
+lock 2 1 6 rup 2
+lock 2 1 7 rup 2
+lock 2 1 8 rup 2
+lock 2 1 9 rup 2
+lock 2 1 10 rup 2
+lock 2 1 11 rup 2
+lock 2 1 12 rup 2
+lock 2 1 13 rup 2
+lock 2 1 14 rup 2
+lock 2 1 15 rup 2
+lock 2 1 16 rup 2
+tap PLAY
+bars 1
+expect live2.rup 2
+tap PLAY
+wait 200
+expect live2.rup -1

@@ -1,0 +1,35 @@
+# Black keys on a playing kit track (T1): on Euclid 2 they pick a sound (no preview over the beat, no note-off owed), on Stars 3
+# they toggle the sound in or out of the set (Stars plays the kit live, so hits keep coming); stopping leaves nothing sounding
+wait 300
+expect trk 1
+tap ARP
+turn K1 1
+wait 120
+expect par1.player 5
+tap PLAY
+wait 600
+turn SELECT 1
+expect page Euclid_2
+tapkey b0
+tapkey b2
+key b3 down
+wait 200
+key b3 up
+wait 100
+tap ARP
+turn K1 1
+wait 120
+expect par1.player 6
+turn SELECT 2
+expect page Stars_3
+tapkey b0
+wait 100
+key b4 down
+wait 300
+key b4 up
+tapkey b0
+wait 3000
+expect drumhits >2
+tap PLAY
+wait 1500
+expect voices 0

@@ -1,0 +1,19 @@
+# needs: songlive
+# Song machine Task 8: without the resource region (an FM-1 updated, its resources not yet written: the 909 cymbals
+# silent, d909_res_ok 0) a style whose kit holds them gets its twin with LOOM-8's synthesized hats (tools/gen_kits.py
+# style_kits): house's Jersey syn (snd_ref_factory 7914), not Jersey (22009); hip hop's Corduroy has none of them (30453).
+# The region is read at boot: "res 0" and a reboot first
+res 0
+reboot
+wait 300
+bpm 124
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machsnd1.1 30453
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.1 7914
+wait 100
+expect sndloaded1 7914

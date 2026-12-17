@@ -1,0 +1,53 @@
+# Format 23's migration across a torn conversion save (sm B3 fix 2): the stream carries its own mark (project.c STREAM_MARK,
+# the machine block's rsv2[0] in the saved bytes: zero in every stream format 22 or older wrote), and the arp-speed locks
+# move iff the stream lacks it, whatever the settings' format says.
+# (a) the settings saved as 23, the stream cut back to the format 22 copy (storeprev 1 1): 23's settings beside a 22
+# stream, the same length; its locks still move (1/16T 5 -> 7, 1/32 6 -> 8, 1/64 8 -> 10)
+storeload tests/fixtures/f22_dlyarp.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect lockv 2 1 5 p1 7
+expect lockv 3 1 9 p1 10
+storeprev 1 1
+expect storefmt 1 24
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect par3.p1 2
+expect lockv 2 1 5 p1 7
+expect lockv 2 1 9 p1 8
+expect lockv 3 1 9 p1 10
+expect lockv 6 1 5 p1 10
+# (b) the other way: the stream saved as 23, the settings cut back to format 22's copy (storeprev 1 0): its settings
+# move, its locks (already 23's) do not move twice
+storeload tests/fixtures/f22_dlyarp.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+storeprev 1 0
+expect storefmt 1 22
+reboot
+wait 400
+projload 1
+wait 400
+expect par3.p1 2
+expect par8.p1 6
+expect lockv 2 1 5 p1 7
+expect lockv 2 1 9 p1 8
+expect lockv 3 1 9 p1 10
+expect lockv 6 1 5 p1 10
+# (c) a format 23 save's stream reloads with its locks as saved (no move), and a save keeps the mark
+projsave 1 again
+reboot
+wait 400
+projload 1
+wait 400
+expect lockv 2 1 5 p1 7
+expect lockv 3 1 9 p1 10

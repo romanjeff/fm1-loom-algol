@@ -1,0 +1,114 @@
+# The Stars picture (spec S1, Task 7): T2 under STARS with its default record (Orion), its first page open.
+# - Play: the page stays Stars, the track's list of sounded notes fills (expect recent T N: seq_gen_recent's count), and the
+#   picture flashes (expect starsflash T N: the stars the page flashes now, through pages.c stars_read and stars_pose). The
+#   simulator is deterministic: at 1.6 s three stars are inside their 32-tick flash (a probe of every 100 ms found 0..3).
+# - Stopped right then: the list is empty and nothing flashes (the rest pose; the engine's frozen ages would still flash).
+# - PROB 0 (Stars 3, K4): the stars still cross the plane but make no note, so neither the list nor the picture shows one
+#   (seq.c gen_nofl, carried by seq_gen_snap). Checked every 100 ms for 2 s.
+# - A kit (T1): the column names the sounds and the longest names fit (the layout audit); T2's notes are not shown there.
+# Screenshots gen_stars_play.png (a flash), gen_stars_stop.png, gen_stars_kit.png, the layout audit over them.
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+expect page Stars
+expect recent 2 0
+expect starsflash 2 0
+tap PLAY
+wait 1600
+expect playing 1
+expect page Stars
+expect recent 2 >0
+expect starsflash 2 >0
+shot gen_stars_play.png
+tap PLAY
+wait 300
+expect playing 0
+expect page Stars
+expect recent 2 0
+expect starsflash 2 0
+shot gen_stars_stop.png
+# PROB 0: crossings without notes do not flash
+turn SELECT 2
+expect page Stars_3
+turn K4 -100
+wait 120
+expect genbits 2 61 7 0
+turn SELECT -2
+expect page Stars
+tap PLAY
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+wait 100
+expect starsflash 2 0
+expect recent 2 0
+tap PLAY
+wait 300
+# a kit (T1): the column names the sounds; the longest names fit (the layout audit), and T2's notes are not shown here
+turn ALGO -1
+expect trk 1
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par1.player 6
+expect page Stars
+tap PLAY
+wait 3000
+expect recent 1 >0
+shot gen_stars_kit.png
+tap PLAY
+wait 300
+expect recent 1 0
+expect starsflash 1 0

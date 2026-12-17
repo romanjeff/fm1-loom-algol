@@ -1,0 +1,302 @@
+# needs: fuguelive
+# fg T13 fix (the T13 review's I-1, M3, M5, M6), on the fuguelive simulator: BAKE FUGUE's paths through the real
+# controls (HOME page 2's SEL, the undo keys). Probes (app/host.c): bakestate, bakemask, machbakedS.T, spatS.T (the scene's
+# pattern), patstepsT.P, patlenT.P (a pattern's length), fgreq.
+#   t_new_theme_armed  armed, then NEW THEME: the bake lost at once (ui.c bake_lose: "NEW THEME|exposition" said last, no
+#                      later loss), the target patterns as before the arm (no step, their length back: fbake_back)
+#   t_after_restart    NEW THEME, then BAKE FUGUE in the same bar (the restart waiting for its line): "BAKE AT BAR 18",
+#                      the new fugue's window (its bar 0 the next line); it lands, every voice baked
+#   t_undo_cycles      eight bakes, each undone (M5): never PATTERNS FULL ("BAKE AT BAR" said each time); every undo puts
+#                      the scene's patterns back (spat 1: the review's Y1); the last one redone: baked again. fg T14 fix
+#                      (m2): a new BAKE FUGUE takes a free pattern and keeps the undone bake's (its redo) while one is
+#                      free, so the bakes alternate between two patterns (machbaked 3, 2, 3, ...), each land freeing the
+#                      undone one before it (undo_run)
+#   t_redo_armed       that redo undone again; a bake armed; REDO pressed while it waits: refused ("BAKING|undo after
+#                      it"), the bake kept, it lands
+#   t_undo_then_edit   that bake undone, then an edit with a stage of its own (the alto's BUSY: undo_mach): the undone
+#                      bake's patterns emptied (its redo gone), their length as before
+#   t_theme_armed      a bake armed, then THEME turned on the Fugue page: lost (the interrupt's check), "BAKE LOST|the fugue
+#                      changed", the target patterns as before
+#   t_rebake_partial   the alto alone made live (its player knob), BAKE FUGUE:
+#                      only the alto armed (bakemask 2: the review's Y7), it lands on its own
+#   t_not_playing      the tenor's track made a kit (its fugue player not running there): "NOT PLAYING|T3" (M6), nothing
+#                      armed
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 160
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+tap HOME
+expect page Machine
+expect trk 1
+tap PLAY
+bars 1
+# t_new_theme_armed
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+expect bakestate 1
+expect bakemask 15
+expect patlen1.2 64
+expect patlen4.2 64
+tap SEL
+row NEW THEME
+tap SEL
+wait 200
+expect bakestate 0
+lastsaid NEW THEME|exposition
+expect patlen1.2 16
+expect patlen4.2 16
+expect patsteps1.2 0
+expect machbaked1.1 0
+# t_after_restart
+bars 1
+tap SEL
+row NEW THEME
+tap SEL
+wait 40
+expect fgreq 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid BAKE AT BAR|20
+expect bakestate 1
+bars 22
+expect bakestate 0
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.4 2
+# t_undo_cycles
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 1
+expect machbaked1.1 0
+expect spat1.1 1
+expect spat1.4 1
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 3
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 2
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 3
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 2
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 3
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 2
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+listen
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 34
+expect machbaked1.1 3
+expect machbaked1.4 3
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 1
+expect machbaked1.1 0
+expect spat1.1 1
+expect spat1.4 1
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 fugue bake
+bars 1
+expect machbaked1.1 3
+expect machbaked1.2 3
+expect machbaked1.3 3
+expect machbaked1.4 3
+# t_redo_armed
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+expect bakestate 1
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid BAKING|undo after it
+expect bakestate 1
+bars 34
+expect bakestate 0
+expect machbaked1.1 2
+# t_undo_then_edit
+press HOME
+tap REC
+release HOME
+wait 40
+bars 1
+expect machbaked1.1 0
+expect patsteps1.2 >0
+turn ALGO 1
+expect trk 2
+turn K3 1
+wait 40
+expect patsteps1.2 0
+expect patsteps4.2 0
+expect patlen1.2 16
+turn K3 -1
+turn ALGO -1
+expect trk 1
+# t_theme_armed
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+expect bakestate 1
+tap ARP
+wait 100
+expect page Fugue
+turn K2 -1
+wait 200
+lastsaid BAKE LOST|the fugue changed
+expect bakestate 0
+expect patsteps1.2 0
+expect patlen1.2 16
+tap HOME
+expect page Machine
+# t_rebake_partial
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+bars 34
+expect machbaked1.2 2
+turn ALGO 1
+expect trk 2
+turn K2 1
+bars 1
+expect machbaked1.2 0
+expect machbaked1.1 2
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+expect bakestate 1
+expect bakemask 2
+bars 34
+expect bakestate 0
+expect machbaked1.2 >0
+expect machbaked1.1 2
+expect machbaked1.3 2
+# t_not_playing
+turn ALGO 1
+expect trk 3
+turn K2 1
+bars 1
+expect machbaked1.3 0
+param 3 engine 8
+wait 40
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid NOT PLAYING|T3
+expect bakestate 0
+tap PLAY
+wait 300
+expect playing 0

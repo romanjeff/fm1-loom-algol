@@ -1,0 +1,69 @@
+# needs: songlive
+# Song machine Task 9 (the Task 8 re-review's carry): style_sounds_follow's key (ui.c sty_key: the triple it last looked
+# at) is the project's, not the FM-1's: a load forgets it, so the loaded project's first follow of a scene looks again
+# even when the triple is the same; a new scene from the one playing (a black key: a copy with fresh seeds) is followed
+# when it is made (Task 16p: its seeds' picks at once), so its first follow after does not look again.
+#   t_same_triple  140 BPM: the first follow looks, the same triple again does not
+#   t_load         saved and loaded back: the same triple, and the follow looks again: since Task 16p fix 1 the load's
+#                  own (ui.c after_load). Track 2's finger bass (a style sound written with no follow since: the key
+#                  unchanged, a follow skips it) takes the seed's pick (trap at 140: round sub 7385) at the load; the
+#                  next follow does not look
+#   t_new_scene    a black key makes scene 2 from scene 1: followed as it is made; a new seed: the first follow looks, the
+#                  second does not
+#   t_excursion    (below)
+wait 300
+bpm 140
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+# t_same_triple
+stylefollow 1
+expect stylefollowed 1
+stylefollow 1
+expect stylefollowed 0
+# t_load
+machsnd 1 2 knit finger_bass
+stylefollow 1
+expect stylefollowed 0
+expect stylepick1.2 0
+projsave 1 stylekey
+tap HOME
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 300
+expect ask 0
+expect machmode 2
+expect stylepick1.2 1
+expect machsnd1.2 7385
+stylefollow 1
+expect stylefollowed 0
+# t_new_scene
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+stylefollow 2
+expect stylefollowed 0
+# (Task 16p: track 1's seed 27 picks every pool's first member, the style's one sound before the pools)
+machset 2 1 seed 27
+stylefollow 2
+expect stylefollowed 1
+stylefollow 2
+expect stylefollowed 0
+# t_excursion   S16: high entropy's excursion to another family (song.h sg_phrase_family; the Groove player asks,
+#               Task 10): the sounds follow the family given (boom bap's mellow ep 20038 on track 3), the same again
+#               does nothing, and back home (the triple's family, trap: dusty pad 7422) they follow again
+expect machsnd2.3 7422
+stylefollow 2 1
+expect stylefollowed 1
+expect machsnd2.3 20038
+stylefollow 2 1
+expect stylefollowed 0
+stylefollow 2
+expect stylefollowed 1
+expect machsnd2.3 7422

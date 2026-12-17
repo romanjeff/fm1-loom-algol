@@ -1,0 +1,96 @@
+# sig SIG1 fix 3 (fix 2 re-review I-1): a BAKE TO NEW PATTERN's undo waiting for the bar (W_UNDO) on track 5 when a
+# signature bake arms is applied first, at the press (ui.c act_bake_scene: bake_wait_poll(1), as bake_run does), so it
+# never lands inside the bake (it used to, through bake_wait_poll -> do_undo with bk_now, past the BAKING refusal, and
+# emptied the copy's source after the copy was taken). The review's repro (scratchpad f2/rv_wundo.xy) as a scenario:
+#   t_wait        track 5 (key 1 on step 1 of its pattern 1, Euclid on) baked to a new pattern while playing (its pattern
+#                 2, Euclid off), undone: UNDO at the bar
+#   t_flushed     BAKE SCENE TRACK on track 1 before that bar: the undo is done at once (track 5's pattern 2 empty again,
+#                 the scene's track 5 back on pattern 1, Euclid on), then the bake arms (BAKING the next loop)
+#   t_landed      the bake lands; track 5's copy (pattern 3) is its pattern 1 repeated, as the scene had it at the arm
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+turn ALGO 4
+expect trk 5
+tap ARP
+turn K1 1
+wait 120
+expect par5.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K4 1
+wait 120
+turn SELECT -1
+wait 60
+# t_wait
+tap PLAY
+bars 1.5
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 20
+bars 1
+expect spat1.5 2
+expect par5.player 0
+expect patsteps5.2 >1
+press HOME
+tap REC
+release HOME
+wait 20
+said UNDO at the bar
+expect par5.player 5
+# t_flushed
+tap SEQ
+turn ALGO -4
+expect trk 1
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING the next loop
+expect bakestate 1
+expect patsteps5.2 0
+expect spat1.5 1
+expect par5.player 5
+expect patsteps5.1 1
+expect note 5 3 1 1
+expect patsteps5.3 4
+bars 1
+expect bakestate 1
+expect ppat5 1
+expect patsteps5.2 0
+bars 9
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED
+expect spat1.5 3
+expect ppat5 3
+expect note 5 3 1 1
+expect stepvel 5 3 1 100
+expect note 5 3 17 1
+expect note 5 3 33 1
+expect note 5 3 49 1
+expect patsteps5.1 1
+expect patsteps5.2 0
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

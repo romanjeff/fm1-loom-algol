@@ -1,0 +1,325 @@
+# needs: songlive
+# Song machine Task 17 (the owner's picks at checkpoint 1, spec G5, S1, S3): HOME page 1 the circle of fifths (B), page 2
+# the table and the scene strip (A), and the players' pictures on their Players pages, drawn from the players' view
+# (seq.c seq_sg_view: one consistent copy of the sequencer's words): the Groove a 6 x 16 grid (A), the Bass a piano roll
+# (A), the Chords a keyboard (A). The songlive simulator (with large type: tests/run_tests.sh builds it so, as Algol's demo).
+# The scene: C minor, 96 BPM, scene 1 new wave, the Bass's seed 707 (Cm Ab Eb Bb), NOTES 80 %, LEAP 7, OCTAVES +1; scenes
+# 2 and 3 machine scenes too. Steps are 0-based here (machwait, machstep).
+#   t_home1        page 1: its frame pinned (fbhash, stopped); playing, the BPM dot pulses (a frame a beat apart differs),
+#                  the most a frame blended (machworkmax) under 6,000; the circle's labels drawn
+#   t_page2        page 2: its frame pinned (fbhash, stopped); the cued scene ("next") under the strip
+#   t_pictures     each picture: at rest (stopped after two bars) vs mid-bar a different frame (sigdiff); it follows the
+#                  bar: the lit step is the player's (machstep), four steps on it moved with it; the work a frame does
+#                  (machwork: the pixels blended, the Nebula and Fiber probes' unit) under 6,000. Each picture's rest
+#                  and mid-bar frames pinned (fbhash), and what they show (drawn): the Groove's style, family and bar, A
+#                  or B (FILL on the fill bar, t_densest); the Bass's chord, numeral and bar through the progression
+#                  (Ab bVI, Eb bIII, Bb bVII, Cm: bars 2, 3, 4, 1 of 4); the Chords' chord, numeral, inversion, next and
+#                  the notes as they sound (fix round 1: a wrong track or a late playhead changes the pinned frames)
+#   t_torn         (the Groove, page 1) every copy of the view torn (sgtorn 1): the frame stays while the bar moves on
+#                  (fbdiff 0); untorn, it follows again (fbdiff 1)
+#   t_densest      entropy 100 on tracks 1-3, NOTES 100, a fill bar: the most any frame of each picture blended
+#                  (machworkmax) under 6,000
+#   t_large        large type: page 1, page 2 and the pictures render (the layout audit fails the run on a clipped or
+#                  overlapping label), each frame's pixels different from its small one's (fbmark, fbdiff)
+#   t_themes       b/w and tape deck (all three themes are dark): the pictures render, their pixels different (fbdiff)
+# (Task 16p: five pins re-tied to the scenes' pool picks; with every pick the pool's first member, the old pins pass)
+# machwait EV S [MS]: run until the shown track's player (on a HOME page: track 1's) is at step S of a bar after the first
+# (EV bar; the Groove not on a fill) or of the Groove's fill bar (EV fill). The finals are the shots (final_*.png).
+wait 300
+bpm 96
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+turn ALGO 1
+machset 1 2 seed 707
+machnew 2 1
+machnew 3 1
+machset 2 2 seed 707
+tap HOME
+expect page Machine
+expect trk 1
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Bass
+turn K2 30
+turn K4 5
+turn SELECT 1
+expect page Bass_2
+turn K1 1
+turn SELECT -1
+expect page Bass
+wait 60
+tap HOME
+expect page Machine
+tap HOME
+expect page Mode
+# ---- two bars played, stopped: the rest frames ----
+tap PLAY
+wait 5100
+tap PLAY
+wait 1500
+expect playing 0
+# t_home1 (rest)
+drawnclear
+wait 100
+drawn C_minor
+drawn new_wave
+drawn F#
+drawn stopped
+expect fbhash 34e804ad
+shot final_home1_rest.png
+# t_page2 (rest)
+tap HOME
+expect page Machine
+turn ALGO -1
+expect trk 1
+expect fbhash 61dad8b8
+shot final_page2_rest.png
+# t_pictures (rest)
+tap ARP
+expect page Groove
+expect machstep -1
+expect fbhash af985ec0
+drawnclear
+wait 60
+drawn new_wave__family_1
+drawn bar_3_of_8__A
+shot final_groove_rest.png
+sigmark
+tap PLAY
+machwait bar 6
+expect sigdiff 1
+expect machstep 6
+expect machwork <6000
+expect fbhash 00a88666
+shot final_groove_mid.png
+drawnclear
+wait 20
+drawn new_wave__family_1
+drawn bar_2_of_8__A
+machwait bar 10
+expect machstep 10
+# t_torn (the Groove): every copy torn, the picture keeps its last frame while the bar moves on; then it follows again
+sgtorn 1
+fbmark
+wait 700
+expect fbdiff 0
+sgtorn 0
+wait 200
+expect fbdiff 1
+tap PLAY
+wait 200
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Bass
+expect machstep -1
+expect fbhash 6a19c6fe
+shot final_bass_rest.png
+sigmark
+tap PLAY
+machwait bar 6
+expect sigdiff 1
+expect machstep 6
+expect machwork <6000
+expect fbhash 2d51f20a
+shot final_bass_mid.png
+# the progression (seed 707, C minor: Cm Ab Eb Bb), a bar each: the chord, its numeral, the bar of four
+drawnclear
+wait 20
+drawn Ab
+drawn bVI
+drawn bar_2_of_4
+machwait bar 10
+machwait bar 2
+drawnclear
+wait 20
+drawn Eb
+drawn bIII
+drawn bar_3_of_4
+machwait bar 10
+machwait bar 2
+drawnclear
+wait 20
+drawn Bb
+drawn bVII
+drawn bar_4_of_4
+machwait bar 10
+machwait bar 2
+drawnclear
+wait 20
+drawn Cm
+drawn bar_1_of_4
+machwait bar 10
+expect machstep 10
+tap PLAY
+wait 200
+turn ALGO 1
+expect trk 3
+tap ARP
+expect page Chords
+expect machstep -1
+expect fbhash d928ff98
+shot final_chords_rest.png
+sigmark
+tap PLAY
+machwait bar 6
+expect sigdiff 1
+expect machstep 6
+expect machwork <6000
+expect fbhash 1cc845b8
+shot final_chords_mid.png
+drawnclear
+wait 20
+drawn Ab
+drawn bVI
+drawn root_position
+drawn next
+drawn Ab3__C4__Eb4
+machwait bar 10
+expect machstep 10
+# t_home1 (playing): the BPM dot pulses through the beat
+tap HOME
+expect page Machine
+tap HOME
+expect page Mode
+machwait bar 4
+drawnclear
+wait 60
+drawn chord
+sigmark
+machmark
+machwait bar 6
+expect sigdiff 1
+expect machworkmax >0
+expect machworkmax <6000
+shot final_home1_mid.png
+# t_torn (page 1): every copy torn, the frame stays (the BPM dot no longer pulses); then it moves again
+sgtorn 1
+fbmark
+wait 700
+expect fbdiff 0
+sgtorn 0
+wait 300
+expect fbdiff 1
+# t_page2 (playing): scene 2 cued
+tap HOME
+expect page Machine
+machwait bar 4
+cue 2
+wait 40
+drawnclear
+wait 60
+drawn next
+shot final_page2_mid.png
+# t_large (each frame against its small one's pixels: fbmark, fbdiff)
+tap HOME
+expect page Mode
+fbmark
+large 1
+expect fbdiff 1
+shot final_home1_large.png
+tap HOME
+expect page Machine
+fbmark
+large 0
+expect fbdiff 1
+large 1
+shot final_page2_large.png
+tap ARP
+expect page Chords
+machwait bar 6
+expect machstep 6
+shot final_chords_large.png
+turn ALGO -1
+expect trk 2
+tap ARP
+expect page Bass
+machwait bar 6
+expect machstep 6
+shot final_bass_large.png
+turn ALGO -1
+expect trk 1
+tap ARP
+expect page Groove
+machwait bar 6
+expect machstep 6
+fbmark
+large 0
+expect fbdiff 1
+shot final_groove_mid2.png
+# t_themes (the Groove, then the Bass and the Chords): b/w, tape deck, back to blueprint
+fbmark
+themestep 1
+expect theme 2
+expect fbdiff 1
+shot final_groove_bw.png
+fbmark
+themestep 1
+expect theme 0
+expect fbdiff 1
+shot final_groove_tape.png
+turn ALGO 1
+tap ARP
+expect page Bass
+shot final_bass_tape.png
+fbmark
+themestep -1
+expect theme 2
+expect fbdiff 1
+shot final_bass_bw.png
+turn ALGO 1
+tap ARP
+expect page Chords
+shot final_chords_bw.png
+fbmark
+themestep 1
+expect theme 0
+expect fbdiff 1
+shot final_chords_tape.png
+themestep 1
+expect theme 1
+# t_densest: entropy 100 on tracks 1-3 (page 2's K4), NOTES 100 (the Bass's K2)
+tap HOME
+expect page Machine
+turn ALGO -2
+expect trk 1
+turn K4 100
+turn ALGO 1
+turn K4 100
+turn ALGO 1
+turn K4 100
+turn ALGO -1
+expect trk 2
+tap ARP
+expect page Bass
+turn K2 40
+machmark
+wait 10000
+expect machworkmax >0
+expect machworkmax <6000
+shot final_bass_dense.png
+turn ALGO 1
+tap ARP
+expect page Chords
+machmark
+wait 10000
+expect machworkmax >0
+expect machworkmax <6000
+turn ALGO -2
+tap ARP
+expect page Groove
+machmark
+machwait fill 0
+drawnclear
+wait 20
+drawn FILL
+wait 5000
+expect machworkmax >0
+expect machworkmax <6000
+machwait fill 9
+expect machworkmax <6000
+shot final_groove_fill.png
+tap PLAY

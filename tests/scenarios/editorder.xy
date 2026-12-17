@@ -1,0 +1,81 @@
+# EDIT's pages for a synth track: Engine, the engine's second page (Sub, or Engine 2), Octave (the app's
+# "Play 2"), Poly ("Play": voice mode, porta, bend, volume); an engine with no second page: Engine, Octave, Poly.
+# A kit keeps Engine, (Engine 2), Key, Sends (it has no octave). SELECT walks the pages, wrapping.
+wait 300
+spin ALGO 2
+expect trk 3
+# knit: Engine, Sub, Octave, Poly
+knob 3 engine knit
+tap EDIT
+expect page Engine
+turn SELECT 1
+expect page Sub
+turn SELECT 1
+expect page Octave_Range
+expect par3.oct 2
+turn SELECT 1
+expect page Poly_Config
+turn SELECT 1
+expect page Engine
+turn SELECT -1
+expect page Poly_Config
+# rayon has a second page too
+knob 3 engine rayon
+tap EDIT
+turn SELECT 1
+expect page Sub
+turn SELECT 1
+expect page Octave_Range
+turn SELECT 1
+expect page Poly_Config
+# bellows has none: Engine, Octave, Poly (an engine every build carries)
+knob 3 engine bellows
+tap EDIT
+expect page Engine
+turn SELECT 1
+expect page Octave_Range
+turn SELECT 1
+expect page Poly_Config
+turn SELECT 1
+expect page Engine
+# sample (6) is gone (cut 1, 2026-11-04): a write of it leaves the track on knit, and knit's pages (Engine, Sub, Octave, Poly)
+knob 3 engine bellows
+knob 3 engine 6
+expect par3.engine 0
+tap EDIT
+expect page Engine
+turn SELECT 1
+expect page Sub
+turn SELECT 1
+expect page Octave_Range
+turn SELECT 1
+expect page Poly_Config
+turn SELECT 1
+expect page Engine
+# acid: Engine, Sub, Octave, Poly
+knob 3 engine acid
+tap EDIT
+turn SELECT 1
+expect page Sub
+turn SELECT 1
+expect page Octave_Range
+turn SELECT 1
+expect page Poly_Config
+# a MIDI track: Engine, Engine 2, Octave, Poly
+knob 3 engine midi
+tap EDIT
+turn SELECT 1
+expect page Engine_2
+turn SELECT 1
+expect page Octave_Range
+turn SELECT 1
+expect page Poly_Config
+# a kit is unchanged: Engine, Key, Sends
+knob 3 engine kit
+tap EDIT
+turn SELECT 1
+expect page Key
+turn SELECT 1
+expect page Sends
+turn SELECT 1
+expect page Engine

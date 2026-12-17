@@ -1,0 +1,396 @@
+# needs: fuguelive
+# tests/host/eng_bench.sh fugue (fugue Task 6): the sequencer's cost a 256-frame block with the fugue's four voices on
+# tracks 1-4 (machine scenes in fugue mode, BUSY high, entropy 100) and tracks 5-8 playing a note every sixteenth, on the
+# Deep Hauser fugue simulator (LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber, the seq/* units
+# as the firmware's IR route builds them: seq_lvl_host.py). seqblocks (app/host.c): a copy of the sequencer run on
+# block by block, [HOST] instructions. Generated (the fugue ledger's fg/gen_bench_T6b.py). This file: T5b's line spike: a transport start and a scene changed at the line (a bar built whole there); T6b: SCENE_NOW mid-bar
+wait 300
+bpm 120
+knob 1 engine knit
+knob 2 engine knit
+knob 3 engine knit
+knob 4 engine knit
+knob 5 engine knit
+knob 6 engine knit
+knob 7 engine knit
+knob 8 engine knit
+machnew 1
+machnew 2
+machmode 1
+machset 1 1 pl 13
+machset 1 1 speed 3
+machset 1 1 entropy 100
+machset 1 1 seed 3037
+machset 1 2 pl 13
+machset 1 2 speed 3
+machset 1 2 entropy 100
+machset 1 2 seed 3074
+machset 1 3 pl 13
+machset 1 3 speed 3
+machset 1 3 entropy 100
+machset 1 3 seed 3111
+machset 1 4 pl 13
+machset 1 4 speed 3
+machset 1 4 entropy 100
+machset 1 4 seed 3148
+machset 1 1 rsv 101
+machset 2 1 pl 13
+machset 2 1 speed 3
+machset 2 1 entropy 100
+machset 2 1 seed 4037
+machset 2 2 pl 13
+machset 2 2 speed 3
+machset 2 2 entropy 100
+machset 2 2 seed 4074
+machset 2 3 pl 13
+machset 2 3 speed 3
+machset 2 3 entropy 100
+machset 2 3 seed 4111
+machset 2 4 pl 13
+machset 2 4 speed 3
+machset 2 4 entropy 100
+machset 2 4 seed 4148
+machset 2 1 rsv 71
+step 5 1 1 64
+step 5 1 2 65
+step 5 1 3 66
+step 5 1 4 67
+step 5 1 5 63
+step 5 1 6 64
+step 5 1 7 65
+step 5 1 8 66
+step 5 1 9 67
+step 5 1 10 63
+step 5 1 11 64
+step 5 1 12 65
+step 5 1 13 66
+step 5 1 14 67
+step 5 1 15 63
+step 5 1 16 64
+step 6 1 1 67
+step 6 1 2 68
+step 6 1 3 69
+step 6 1 4 70
+step 6 1 5 66
+step 6 1 6 67
+step 6 1 7 68
+step 6 1 8 69
+step 6 1 9 70
+step 6 1 10 66
+step 6 1 11 67
+step 6 1 12 68
+step 6 1 13 69
+step 6 1 14 70
+step 6 1 15 66
+step 6 1 16 67
+step 7 1 1 70
+step 7 1 2 71
+step 7 1 3 72
+step 7 1 4 73
+step 7 1 5 69
+step 7 1 6 70
+step 7 1 7 71
+step 7 1 8 72
+step 7 1 9 73
+step 7 1 10 69
+step 7 1 11 70
+step 7 1 12 71
+step 7 1 13 72
+step 7 1 14 73
+step 7 1 15 69
+step 7 1 16 70
+step 8 1 1 73
+step 8 1 2 74
+step 8 1 3 75
+step 8 1 4 76
+step 8 1 5 72
+step 8 1 6 73
+step 8 1 7 74
+step 8 1 8 75
+step 8 1 9 76
+step 8 1 10 72
+step 8 1 11 73
+step 8 1 12 74
+step 8 1 13 75
+step 8 1 14 76
+step 8 1 15 72
+step 8 1 16 73
+expect machmode 1
+expect machpl1.1 13
+expect machpl1.4 13
+scene 1
+wait 100
+seqbpm 220
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 220
+seqbpm 220
+bars 1
+machset 1 1 seed 4220
+seqblocks 1 fg.start0.newscore.220bpm top
+bars 1
+seqblocks 1 fg.start1.score.220bpm top
+bars 1
+machset 1 1 seed 4414
+seqblocks 1 fg.start2.newscore.220bpm top
+bars 1
+seqblocks 1 fg.start3.score.220bpm top
+bars 1
+machset 1 1 seed 4608
+seqblocks 1 fg.start4.newscore.220bpm top
+bars 1
+seqblocks 1 fg.start5.score.220bpm top
+bars 1
+machset 1 1 seed 4802
+seqblocks 1 fg.start6.newscore.220bpm top
+bars 1
+seqblocks 1 fg.start7.score.220bpm top
+machset 2 1 seed 6220
+wait 41
+expect genmask 15
+seqblocks 2 fg.scene0.to2.220bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6309
+wait 54
+expect genmask 15
+seqblocks 2 fg.scene1.to1.220bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6398
+wait 67
+expect genmask 15
+seqblocks 2 fg.scene2.to2.220bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6487
+wait 80
+expect genmask 15
+seqblocks 2 fg.scene3.to1.220bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6576
+wait 93
+expect genmask 15
+seqblocks 2 fg.scene4.to2.220bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6665
+wait 106
+expect genmask 15
+seqblocks 2 fg.scene5.to1.220bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6754
+wait 119
+expect genmask 15
+seqblocks 2 fg.scene6.to2.220bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6843
+wait 132
+expect genmask 15
+seqblocks 2 fg.scene7.to1.220bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7220
+wait 47
+expect genmask 15
+seqblocks 2 fg.now0.to2.220bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7303
+wait 58
+expect genmask 15
+seqblocks 2 fg.now1.to1.220bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7386
+wait 69
+expect genmask 15
+seqblocks 2 fg.now2.to2.220bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7469
+wait 80
+expect genmask 15
+seqblocks 2 fg.now3.to1.220bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7552
+wait 91
+expect genmask 15
+seqblocks 2 fg.now4.to2.220bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7635
+wait 102
+expect genmask 15
+seqblocks 2 fg.now5.to1.220bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7718
+wait 113
+expect genmask 15
+seqblocks 2 fg.now6.to2.220bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7801
+wait 124
+expect genmask 15
+seqblocks 2 fg.now7.to1.220bpm now1
+scene 1
+bars 2
+expect scene 1
+seqbpm 300
+bars 1
+machset 1 1 seed 4300
+seqblocks 1 fg.start0.newscore.300bpm top
+bars 1
+seqblocks 1 fg.start1.score.300bpm top
+bars 1
+machset 1 1 seed 4494
+seqblocks 1 fg.start2.newscore.300bpm top
+bars 1
+seqblocks 1 fg.start3.score.300bpm top
+bars 1
+machset 1 1 seed 4688
+seqblocks 1 fg.start4.newscore.300bpm top
+bars 1
+seqblocks 1 fg.start5.score.300bpm top
+bars 1
+machset 1 1 seed 4882
+seqblocks 1 fg.start6.newscore.300bpm top
+bars 1
+seqblocks 1 fg.start7.score.300bpm top
+machset 2 1 seed 6300
+wait 41
+expect genmask 15
+seqblocks 2 fg.scene0.to2.300bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6389
+wait 54
+expect genmask 15
+seqblocks 2 fg.scene1.to1.300bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6478
+wait 67
+expect genmask 15
+seqblocks 2 fg.scene2.to2.300bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6567
+wait 80
+expect genmask 15
+seqblocks 2 fg.scene3.to1.300bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6656
+wait 93
+expect genmask 15
+seqblocks 2 fg.scene4.to2.300bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6745
+wait 106
+expect genmask 15
+seqblocks 2 fg.scene5.to1.300bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 6834
+wait 119
+expect genmask 15
+seqblocks 2 fg.scene6.to2.300bpm cue2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 6923
+wait 132
+expect genmask 15
+seqblocks 2 fg.scene7.to1.300bpm cue1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7300
+wait 47
+expect genmask 15
+seqblocks 2 fg.now0.to2.300bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7383
+wait 58
+expect genmask 15
+seqblocks 2 fg.now1.to1.300bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7466
+wait 69
+expect genmask 15
+seqblocks 2 fg.now2.to2.300bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7549
+wait 80
+expect genmask 15
+seqblocks 2 fg.now3.to1.300bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7632
+wait 91
+expect genmask 15
+seqblocks 2 fg.now4.to2.300bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7715
+wait 102
+expect genmask 15
+seqblocks 2 fg.now5.to1.300bpm now1
+scene 1
+bars 2
+expect scene 1
+machset 2 1 seed 7798
+wait 113
+expect genmask 15
+seqblocks 2 fg.now6.to2.300bpm now2
+scene 2
+bars 2
+expect scene 2
+machset 1 1 seed 7881
+wait 124
+expect genmask 15
+seqblocks 2 fg.now7.to1.300bpm now1
+scene 1
+bars 2
+expect scene 1
+tap PLAY
+wait 20
+expect playing 0

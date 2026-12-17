@@ -1,0 +1,27 @@
+# needs: song
+# Song machine Task 7 fix 1 (review m5): HOME page 2 in small type with its machine rows, on every simulator with the song
+# module (the default one and songlean's, as BeatNick and Deep Hauser with it), through the layout audit: scene 1 made by
+# the host (the defaults: groove, bass, chords, arp), the mode written raw (the encoder is the songlive simulator's)
+wait 300
+bpm 120
+machnew 1
+machnew 3
+machmode 2
+tap HOME
+tap HOME
+expect page Machine
+expect trk 1
+wait 60
+drawn groove_1x
+drawn bass_1x
+drawn chords_1x
+drawn arp
+drawn arp_1x
+drawn own
+drawn KIT
+shot rows.png
+turn ALGO 3
+expect trk 4
+wait 60
+drawn KNIT
+shot rows_t4.png

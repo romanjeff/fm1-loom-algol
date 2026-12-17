@@ -1,0 +1,274 @@
+# needs: fuguelive
+# tests/host/eng_bench.sh fugue (fugue Task 6): the sequencer's cost a 256-frame block with the fugue's four voices on
+# tracks 1-4 (machine scenes in fugue mode, BUSY high, entropy 100) and tracks 5-8 playing a note every sixteenth, on the
+# Deep Hauser fugue simulator (LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber, the seq/* units
+# as the firmware's IR route builds them: seq_lvl_host.py). seqblocks (app/host.c): a copy of the sequencer run on
+# block by block, [HOST] instructions. Generated (the fugue ledger's fg/gen_bench_T6b.py). This file: the plan's fugue_edit case: a new score's precompute (a seed turned) and an ALGO turn mid-bar
+wait 300
+bpm 120
+knob 1 engine knit
+knob 2 engine knit
+knob 3 engine knit
+knob 4 engine knit
+knob 5 engine knit
+knob 6 engine knit
+knob 7 engine knit
+knob 8 engine knit
+machnew 1
+machmode 1
+machset 1 1 pl 13
+machset 1 1 speed 3
+machset 1 1 entropy 100
+machset 1 1 seed 1537
+machset 1 2 pl 13
+machset 1 2 speed 3
+machset 1 2 entropy 100
+machset 1 2 seed 1574
+machset 1 3 pl 13
+machset 1 3 speed 3
+machset 1 3 entropy 100
+machset 1 3 seed 1611
+machset 1 4 pl 13
+machset 1 4 speed 3
+machset 1 4 entropy 100
+machset 1 4 seed 1648
+machset 1 1 rsv 101
+step 5 1 1 64
+step 5 1 2 65
+step 5 1 3 66
+step 5 1 4 67
+step 5 1 5 63
+step 5 1 6 64
+step 5 1 7 65
+step 5 1 8 66
+step 5 1 9 67
+step 5 1 10 63
+step 5 1 11 64
+step 5 1 12 65
+step 5 1 13 66
+step 5 1 14 67
+step 5 1 15 63
+step 5 1 16 64
+step 6 1 1 67
+step 6 1 2 68
+step 6 1 3 69
+step 6 1 4 70
+step 6 1 5 66
+step 6 1 6 67
+step 6 1 7 68
+step 6 1 8 69
+step 6 1 9 70
+step 6 1 10 66
+step 6 1 11 67
+step 6 1 12 68
+step 6 1 13 69
+step 6 1 14 70
+step 6 1 15 66
+step 6 1 16 67
+step 7 1 1 70
+step 7 1 2 71
+step 7 1 3 72
+step 7 1 4 73
+step 7 1 5 69
+step 7 1 6 70
+step 7 1 7 71
+step 7 1 8 72
+step 7 1 9 73
+step 7 1 10 69
+step 7 1 11 70
+step 7 1 12 71
+step 7 1 13 72
+step 7 1 14 73
+step 7 1 15 69
+step 7 1 16 70
+step 8 1 1 73
+step 8 1 2 74
+step 8 1 3 75
+step 8 1 4 76
+step 8 1 5 72
+step 8 1 6 73
+step 8 1 7 74
+step 8 1 8 75
+step 8 1 9 76
+step 8 1 10 72
+step 8 1 11 73
+step 8 1 12 74
+step 8 1 13 75
+step 8 1 14 76
+step 8 1 15 72
+step 8 1 16 73
+expect machmode 1
+expect machpl1.1 13
+expect machpl1.4 13
+scene 1
+wait 100
+seqbpm 220
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 220
+seqbpm 220
+wait 37
+machset 1 1 seed 9220
+expect genmask 15
+seqblocks 2 fg.edit.theme0.220bpm
+wait 29
+machset 1 1 rsv 101
+expect genmask 15
+seqblocks 2 fg.edit.algo0.220bpm
+wait 60
+machset 1 1 seed 9351
+expect genmask 15
+seqblocks 2 fg.edit.theme1.220bpm
+wait 46
+machset 1 1 rsv 36
+expect genmask 15
+seqblocks 2 fg.edit.algo1.220bpm
+wait 83
+machset 1 1 seed 9482
+expect genmask 15
+seqblocks 2 fg.edit.theme2.220bpm
+wait 63
+machset 1 1 rsv 71
+expect genmask 15
+seqblocks 2 fg.edit.algo2.220bpm
+wait 106
+machset 1 1 seed 9613
+expect genmask 15
+seqblocks 2 fg.edit.theme3.220bpm
+wait 80
+machset 1 1 rsv 51
+expect genmask 15
+seqblocks 2 fg.edit.algo3.220bpm
+wait 129
+machset 1 1 seed 9744
+expect genmask 15
+seqblocks 2 fg.edit.theme4.220bpm
+wait 97
+machset 1 1 rsv 1
+expect genmask 15
+seqblocks 2 fg.edit.algo4.220bpm
+wait 152
+machset 1 1 seed 9875
+expect genmask 15
+seqblocks 2 fg.edit.theme5.220bpm
+wait 114
+machset 1 1 rsv 101
+expect genmask 15
+seqblocks 2 fg.edit.algo5.220bpm
+wait 175
+machset 1 1 seed 10006
+expect genmask 15
+seqblocks 2 fg.edit.theme6.220bpm
+wait 131
+machset 1 1 rsv 36
+expect genmask 15
+seqblocks 2 fg.edit.algo6.220bpm
+wait 198
+machset 1 1 seed 10137
+expect genmask 15
+seqblocks 2 fg.edit.theme7.220bpm
+wait 148
+machset 1 1 rsv 71
+expect genmask 15
+seqblocks 2 fg.edit.algo7.220bpm
+wait 221
+machset 1 1 seed 10268
+expect genmask 15
+seqblocks 2 fg.edit.theme8.220bpm
+wait 165
+machset 1 1 rsv 51
+expect genmask 15
+seqblocks 2 fg.edit.algo8.220bpm
+wait 244
+machset 1 1 seed 10399
+expect genmask 15
+seqblocks 2 fg.edit.theme9.220bpm
+wait 182
+machset 1 1 rsv 1
+expect genmask 15
+seqblocks 2 fg.edit.algo9.220bpm
+seqbpm 300
+wait 37
+machset 1 1 seed 9300
+expect genmask 15
+seqblocks 2 fg.edit.theme0.300bpm
+wait 29
+machset 1 1 rsv 101
+expect genmask 15
+seqblocks 2 fg.edit.algo0.300bpm
+wait 60
+machset 1 1 seed 9431
+expect genmask 15
+seqblocks 2 fg.edit.theme1.300bpm
+wait 46
+machset 1 1 rsv 36
+expect genmask 15
+seqblocks 2 fg.edit.algo1.300bpm
+wait 83
+machset 1 1 seed 9562
+expect genmask 15
+seqblocks 2 fg.edit.theme2.300bpm
+wait 63
+machset 1 1 rsv 71
+expect genmask 15
+seqblocks 2 fg.edit.algo2.300bpm
+wait 106
+machset 1 1 seed 9693
+expect genmask 15
+seqblocks 2 fg.edit.theme3.300bpm
+wait 80
+machset 1 1 rsv 51
+expect genmask 15
+seqblocks 2 fg.edit.algo3.300bpm
+wait 129
+machset 1 1 seed 9824
+expect genmask 15
+seqblocks 2 fg.edit.theme4.300bpm
+wait 97
+machset 1 1 rsv 1
+expect genmask 15
+seqblocks 2 fg.edit.algo4.300bpm
+wait 152
+machset 1 1 seed 9955
+expect genmask 15
+seqblocks 2 fg.edit.theme5.300bpm
+wait 114
+machset 1 1 rsv 101
+expect genmask 15
+seqblocks 2 fg.edit.algo5.300bpm
+wait 175
+machset 1 1 seed 10086
+expect genmask 15
+seqblocks 2 fg.edit.theme6.300bpm
+wait 131
+machset 1 1 rsv 36
+expect genmask 15
+seqblocks 2 fg.edit.algo6.300bpm
+wait 198
+machset 1 1 seed 10217
+expect genmask 15
+seqblocks 2 fg.edit.theme7.300bpm
+wait 148
+machset 1 1 rsv 71
+expect genmask 15
+seqblocks 2 fg.edit.algo7.300bpm
+wait 221
+machset 1 1 seed 10348
+expect genmask 15
+seqblocks 2 fg.edit.theme8.300bpm
+wait 165
+machset 1 1 rsv 51
+expect genmask 15
+seqblocks 2 fg.edit.algo8.300bpm
+wait 244
+machset 1 1 seed 10479
+expect genmask 15
+seqblocks 2 fg.edit.theme9.300bpm
+wait 182
+machset 1 1 rsv 1
+expect genmask 15
+seqblocks 2 fg.edit.algo9.300bpm
+tap PLAY
+wait 20
+expect playing 0

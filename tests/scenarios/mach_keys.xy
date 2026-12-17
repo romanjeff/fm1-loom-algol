@@ -1,0 +1,132 @@
+# needs: songlive
+# Song machine Task 7 (spec S2, section 3 "Scenes" and "Keys in machine modes"), with the song machine live: on HOME's
+# pages in a machine mode the black keys pick the scene (1-11) and the white keys play the track ALGO picked.
+#   t_black_stopped   stopped: an unused black key makes that scene from the one playing (its settings, fresh seeds:
+#                     every track's differs) and goes there at once; a used one goes there at once, nothing made
+#   t_black_cue       playing: black key 3 is cued to the next bar line ("next" on the strip until then) and lands on it
+#   t_white_keys      white keys play ALGO's track: track 2 a note on its synth, track 1 (the kit) its sounds
+#   t_engine_page     on the Engine page the keys are as before: a black key plays, no scene picked or made
+#   t_clear_scene     CLEAR SCENE on a machine scene clears its machine settings too (not a machine scene); undo: back
+#   t_paste_scene     PASTE SCENE copies the machine settings (seeds and all); undo: the scene's own back
+wait 300
+bpm 120
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+expect scene 1
+tap HOME
+expect page Machine
+# t_black_stopped
+tapkey b1
+wait 60
+expect scene 2
+expect machscenes 3
+expect machpl2.2 10
+expect machpl2.1 12
+expect machseedsame2.1 0
+said NEW
+tapkey b0
+wait 60
+expect scene 1
+expect machscenes 3
+# t_black_cue
+tap PLAY
+bars 0.25
+drawnclear
+tapkey b2
+wait 40
+expect machscenes 7
+expect machseedsame3.1 0
+expect scene 1
+expect cued 3
+drawn next
+shot mach_next.png
+bars 0.5
+expect scene 1
+expect cued 3
+bars 0.3
+expect scene 3
+expect cued 0
+drawnclear
+wait 60
+notdrawn next
+tap PLAY
+wait 300
+# t_white_keys
+expect trk 1
+turn ALGO 1
+expect trk 2
+notelog 8
+key w0 down
+wait 80
+expect voices_trk 2 1
+expect notelog 1
+key w0 up
+wait 400
+turn ALGO -1
+expect trk 1
+notelog 8
+tapkey w0
+wait 80
+expect notelog 1
+expect voices_trk 2 0
+expect scene 3
+# t_engine_page
+turn ALGO 1
+expect trk 2
+tap EDIT
+expect page Engine
+tap PLAY
+bars 0.25
+key b5 down
+wait 80
+expect voices_trk 2 >0
+key b5 up
+expect cued 0
+expect machscenes 7
+bars 1
+expect scene 3
+tap PLAY
+wait 300
+# t_clear_scene (scene 3, playing it: the scene before it, 1, takes over)
+tap HOME
+expect page Machine
+tap SEL
+row CLEAR SCENE
+tap SEL
+wait 40
+expect ask 1
+tap SEL
+wait 60
+expect machscenes 3
+press HOME
+tap REC
+release HOME
+wait 40
+expect machscenes 7
+# t_paste_scene (scene 1 copied onto scene 2)
+tapkey b0
+wait 60
+expect scene 1
+tap SEL
+row COPY SCENE
+tap SEL
+wait 40
+tapkey b1
+wait 60
+expect scene 2
+expect machseedsame2.1 0
+tap SEL
+row PASTE SCENE
+tap SEL
+wait 60
+expect machseedsame2.1 4
+press HOME
+tap REC
+release HOME
+wait 40
+expect machseedsame2.1 0
+expect machscenes 7

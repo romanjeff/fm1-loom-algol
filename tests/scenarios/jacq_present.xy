@@ -1,0 +1,51 @@
+# needs: jacquard
+# t_jacq_present (song machine Task 1, S11): the build with Jacquard (Algol, the Loom-Roman Edition, the default build;
+# not BeatNick or Deep Hauser: tests/run_tests.sh skips a scenario whose "needs" a build lacks) loads the same project
+# (tests/fixtures/f21_jacq.proj) as saved: track 4 on Jacquard, its knobs its own, and it plays; the picker offers
+# jacquard between rayon and bellows; a write of 2 keeps it; the user preset saved from it loads as Jacquard. (Its
+# other half: tests/scenarios/lean/jacq_absent.xy)
+# the first start (no store: project.c project_defaults, its ORDER): track 4 on jacquard
+wait 300
+expect par4.engine 2
+storeload tests/fixtures/f21_jacq.proj
+reboot
+wait 400
+expect tempo 97
+expect trk 4
+expect par4.engine 2
+expect epar4.engine 2
+expect par4.e1 6
+expect par4.e2 77
+expect par4.volume 101
+peakreset
+play 4 60 on
+wait 80
+expect voices >0
+expect peak_db_min -40
+play 4 60 off
+wait 1500
+tap EDIT
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par4.engine 1
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par4.engine 2
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par4.engine 3
+tap HOME
+knob 4 engine knit
+knob 4 engine 2
+expect par4.engine 2
+knob 4 engine rayon
+preset 4 U5
+expect par4.engine 2
+expect par4.e1 6
+expect par4.volume 101

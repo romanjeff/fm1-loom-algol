@@ -1,0 +1,23 @@
+# a format 21 project from before cut 1 (Nebula round Task 4, 2026-11-04: the chromatic sample engine, EG_SAMPLE 6, and
+# the slice engine, EG_SLICE 7, removed): T3 on the piano preset (sample), T4 on a slice sound (set by number, as the
+# picker no longer offered it), and user preset 5 holding T3's piano. For tests/scenarios/cut_load.xy: both tracks and
+# the user preset load as knit. Run by the build before the cut (scratch 4cdbeb9 + eg_gone):
+#   app/build/host/loom_host tests/fixtures/make_cut_sample.xy OUT
+wait 300
+bpm 103
+preset 3 piano
+expect par3.engine 6
+knob 4 engine 7
+knob 4 e1 13
+knob 4 volume 99
+expect par4.engine 7
+usersave 3 5
+pat 3 1 16
+step 3 1 1 60
+step 3 1 5 64
+pat 4 1 16
+step 4 1 1 62
+step 4 1 9 67
+wait 40
+projsave 1 cut_sample
+storesave tests/fixtures/cut_sample.bin

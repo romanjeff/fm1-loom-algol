@@ -1,0 +1,5 @@
+# (ps P3b) the default simulator carries every pack: its SMP_KNOWN has Fiber Art's and PhotoSynthesis' names, so it
+# takes every pack's set (tests/host/make_banks.py allpacks: the drums and both packs' cores, 20 entries)
+expect bank 0
+upload build/gen/allpacks.syx
+expect bank 20

@@ -1,0 +1,52 @@
+# needs: songlive
+# Song machine Task 13 (S13 "new idea"), its slot rule: the project's own slot is never the "free" one, even while it
+# was never written. Slots 2 and 3 hold projects; a new project (slot 1, not written yet) with a step: NEW PROJECT has no
+# slot for the new one and says so before anything (nothing saved, compose kept); THIS PROJECT still goes in.
+#   t_this_scale   (fix 1, ruling 1) THIS PROJECT never sets the scale: a compose project in major, never turned by hand,
+#                  stays major in all 32 scenes
+#   t_blank_bit    a blank project goes straight in and takes the style's scale, unless SCALE was turned by hand (and
+#                  back): then it keeps it
+wait 300
+listen
+bpm 120
+tap HOME
+expect page Mode
+projsave 2
+projsave 3
+projnew
+expect projslot 1
+step 2 1 1 60 100
+patsmark
+turn K1 1
+expect listopen 1
+tap SEL
+wait 100
+said no free slot
+expect machmode 0
+expect projslot 1
+expect patssame 1
+expect dirty 1
+# t_this_scale
+expect par9.e3 0
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect projslot 1
+expect patlanesame 1
+expect par9.e3 0
+expect scene1.scale 0
+expect scene32.scale 0
+# t_blank_bit: a blank project (no slot left: it goes in all the same, nothing to save)
+projnew
+expect machmode 0
+turn K3 1
+turn K3 -1
+expect par9.e3 0
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect par9.e3 0
+expect scene11.scale 0

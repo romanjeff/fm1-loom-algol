@@ -1,0 +1,35 @@
+# ALGO to a track whose group is shorter or has other pages: the page is a valid page of the new track (set_tp's guard and
+# ui_frame's catch-all), and back on the STARS track it is the group's first page
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+turn SELECT 2
+expect page Stars_3
+turn ALGO -1
+expect trk 1
+expect page Players
+turn ALGO 1
+expect trk 2
+expect page Stars
+turn SELECT 2
+expect page Stars_3
+turn ALGO 1
+expect trk 3
+expect page Players
+turn ALGO -1
+expect trk 2
+expect page Stars

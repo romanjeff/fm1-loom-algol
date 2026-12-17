@@ -1,0 +1,101 @@
+# Fugue Task 1 fix 1 (review findings 3 and 6), on the Deep Hauser fugue simulator: LOOM_MODS=song,fugue LOOM_SONG_LIVE=1
+# LOOM_PACKS=fiber, the fugue module held back (MOD_FUGUE 1, FUGUE_LIVE 0) beside a live song machine: the configuration the
+# plan's Task 16 manifests ship until the fugue works. fg_heldback.xy (the default simulator) cannot tell the fugue's hold
+# from the song machine's there (SONG_LIVE 0 makes every machine mode compose); here only the fugue is held.
+#   t_craft_fugue     a fugue-mode project made in memory (the script's raw writes: no route offers any of it): mode 1,
+#                     player 13 on scene 1's tracks 1 and 3, a sub-kind 7 record on track 2, scene bytes 234 (ENTRY + 106),
+#                     133 (ENTRY + 5) and 102 (past 101 by one). Saved and loaded: compose (mach_clamp), the record zeroed
+#                     (gen_x_kind(7) none while held), player 13 OFF and the other players kept, the scene bytes
+#                     range-clamped (bits 0-6 past 101 -> 0, ENTRY kept): 128, 133, 0
+#   t_synth13_off     (fugue Task 5a, I2: 13 is PL_FUGUE now, NPL 14) a compose synth's "param 5 player 13" (a script's
+#                     raw byte; no CC maps TP_PLAYER) reads OFF (pltype); its K1 turned past the top stops at Chords (11),
+#                     the song machine's last synth player, never the fugue; a project saved with a raw 13 on track 5
+#                     loads it as OFF (plp_load)
+#   t_load_f23        tests/fixtures/f23_song_rsv0.proj loads as saved: a song project stays one (machmode 2, its players
+#                     12/10/11/0, rsv 0), the pattern store byte-equal
+wait 300
+listen
+# t_craft_fugue
+machnew 1
+machnew 2
+machnew 3
+machset 1 1 pl 13
+machset 1 2 pl 10
+machset 1 3 pl 13
+machset 1 1 rsv 234
+machset 2 1 rsv 133
+machset 3 1 rsv 102
+genset 2 1f8a3c55e1d20f7b9900000000000000000000
+machmode 1
+expect machmode 1
+expect machpl1.1 13
+expect machpl1.3 13
+expect machrsv1 234
+expect machrsv3 102
+expect genkind 2 3
+expect genraw 2 1f8a3c55e1d20f7b9900000000000000000000
+projsave 1 fgcraft
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect machmode 0
+expect machscenes 7
+expect machpl1.1 0
+expect machpl1.2 10
+expect machpl1.3 0
+expect machpl1.4 1
+expect machpl2.1 12
+expect machrsv1 128
+expect machrsv2 133
+expect machrsv3 0
+expect genkind 2 0
+expect genraw 2 00000000000000000000000000000000000000
+param 1 player 13
+wait 40
+expect pltype1 0
+# t_synth13_off
+knob 5 engine knit
+param 5 player 13
+wait 40
+expect par5.player 13
+expect pltype5 0
+projsave 2 fgraw13
+reboot
+wait 400
+projload 2
+wait 400
+expect par5.player 0
+expect pltype5 0
+tap SEQ
+expect page Steps
+expect trk 1
+turn ALGO 4
+expect trk 5
+tap ARP
+wait 60
+expect page Players
+turn K1 40
+wait 60
+expect par5.player 11
+expect pltype5 11
+expect page Chords
+# t_load_f23
+storeload tests/fixtures/f23_song_rsv0.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect patshash cfcde96f
+expect genraw 2 d3280b02d00300000000000000000000000000
+expect genkind 2 3
+expect machver 1
+expect machscenes 1
+expect machmode 2
+expect machpl1.1 12
+expect machpl1.2 10
+expect machpl1.3 11
+expect machpl1.4 0
+expect machrsv1 0

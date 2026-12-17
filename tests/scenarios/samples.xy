@@ -1,0 +1,126 @@
+# the kit's keys, each with its own envelope and filter (ENV: Envelope, Filter, Kit env, Kit filter); a lock on a
+# step reaching the step's key; the sample model on a key; and an old bank's user sample on the sample model (gone:
+# silent since Fiber Art Task 3b); WAVs of it all
+# (indices: TP_DRUM(key, DP_*) = 48 + key * 18 + DP_*: the snare's decay 77, its filter type 83)
+wait 300
+expect trk 1
+tap ENV
+expect page Envelope
+tapkey b1
+wait 40
+shot kit_key_env.png
+spin K3 -40
+spin K2 20
+spin K1 15
+expect par1.d2.decay 87
+wait 40
+shot kit_key_env_shaped.png
+turn SELECT 1
+expect page Filter
+wait 40
+shot kit_key_filter_off.png
+turn PRESET 1
+expect par1.d2.ftype 1
+spin K1 -60
+spin K2 90
+spin K3 40
+spin K4 30
+wait 40
+shot kit_key_filter.png
+turn PRESET 1
+expect par1.d2.ftype 2
+wait 40
+shot kit_key_filter_hp.png
+turn PRESET 1
+expect par1.d2.ftype 3
+wait 40
+shot kit_key_filter_bp.png
+turn PRESET 1
+turn PRESET 1
+expect par1.d2.ftype 1
+tap SEL
+wait 40
+shot kit_key_filter_list.png
+tap HOME
+turn SELECT 1
+wait 40
+shot kit_env.png
+spin K4 20
+expect par1.12 84
+turn SELECT 1
+wait 40
+shot kit_filter.png
+turn PRESET 1
+expect par1.21 0
+wait 40
+shot kit_filter_off.png
+turn PRESET 1
+expect par1.21 5
+turn SELECT 1
+expect page Envelope
+# a beat with the shaped snare, recorded
+tap SEQ
+tapkey b0
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tapkey b1
+tapkey w4
+tapkey w12
+wav kit_beat.wav
+tap PLAY
+wait 2200
+tap PLAY
+wait 500
+wavstop
+# a lock: hold step 13 (the snare's), ENV: the snare's envelope, its decay locked short there
+key w12 down
+wait 100
+tap ENV
+wait 40
+shot kit_lock_env.png
+spin K3 -50
+key w12 up
+wait 40
+shot kit_lock_steps.png
+# the sample model on key 11 (fm's): the factory clap (row 3: the rows past it are hidden), its pitch, reversed
+tap EDIT
+tapkey b10
+turn SELECT 1
+turn K1 1
+expect par1.d11.model 10
+turn SELECT -1
+spin K1 3
+expect par1.d11.k1 3
+spin K4 1
+expect par1.d11.k4 1
+wait 40
+shot kit_sample_key.png
+tap SEL
+wait 40
+shot kit_sample_key_list.png
+tap HOME
+# (the chromatic sample engine on track 3, its presets and picture, went with cut 1, 2026-11-04: the kit's sample model
+# plays the bank)
+# an old bank (two user samples, then LOOM-8's sounds: build/gen/legacy_bank.bin, tests/host/make_banks.py): its user
+# samples ignored since Fiber Art Task 3b. A key pointing at a former user slot (an old project's "user 1") loads as
+# stored, shows "-" and plays nothing
+samples build/gen/legacy_bank.bin
+expect bank 12
+param 1 d11.k1 16
+expect par1.d11.k1 16
+wait 60
+shot sample_user_gone.png
+wait 3000
+peakreset
+tapkey b10
+wait 400
+expect peak_db_max -90
+knob 1 d11.k1 clap
+tapkey b10
+wait 400
+expect peak_db_min -60
+listen
+where
+said sample

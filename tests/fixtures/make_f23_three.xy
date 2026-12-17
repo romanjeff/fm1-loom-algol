@@ -1,0 +1,65 @@
+# needs: fuguelive
+# fg D-FMT: three format 23 projects as the fugue tree before D-FMT saved them, for tests/scenarios/dfmt_f23_load.xy (a
+# 23 project loads in a 24 build unchanged and plays the same): slot 1 a song project (song mode, its first machine scene
+# hip hop), slot 2 a compose project (steps on tracks 1-3, 110 BPM), slot 3 a fugue project (fugue mode; the seeds 1,
+# 1037, 1074, 1111; page 1's ALGO to Strictness 35; the alto's BUSY high; a black key's development scene 2).
+# Made once by the fuguelive simulator at 1d98bf8 (fg T16 fix, format 23: LOOM_MODS=jacquard,song,fugue,largetype
+# LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1):
+#   app/build/host/loom_host tests/fixtures/make_f23_three.xy OUT
+wait 300
+listen
+bpm 100
+projnew
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+tap HOME
+expect page Machine
+projsave 1 f23_song
+projnew
+bpm 110
+step 1 1 1 36
+step 1 1 5 38
+step 1 1 9 36
+step 2 1 1 48
+step 2 1 9 51
+step 3 1 1 60
+step 3 1 3 63
+step 3 1 5 67
+projsave 2 f23_comp
+projnew
+bpm 120
+tap SEQ
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+turn K1 1
+expect machmode 1
+machset 1 1 seed 1
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+turn ALGO -9
+expect machrsv1 36
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+turn K3 1
+expect machspeed1.2 3
+turn ALGO -1
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect scene 2
+expect machrsv2 >127
+scene 1
+wait 100
+projsave 3 f23_fugue
+expect storefmt 1 23
+expect storefmt 2 23
+expect storefmt 3 23
+storesave tests/fixtures/f23_three.proj

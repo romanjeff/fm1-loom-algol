@@ -1,0 +1,299 @@
+# G7 bake on T2: generator 1 on, 4 pulses in 16 (the Bjorklund hits are steps 1, 5, 9, 13), over two steps of the user's
+# (step 3: 64, no pulse there; step 5: 60, the pulse's pitch). BAKE TO STEPS freezes what is heard (OVERLAY: the steps and
+# the pulses, the same pitch once) and turns Euclid off; undo puts the steps and Euclid back, redo bakes again. BAKE TO NEW
+# PATTERN bakes into the first empty pattern and switches the track to it (stopped: selected at once), Euclid off, the
+# original untouched; its undo goes back to the original with Euclid on. A record with every generator off: NOTHING TO
+# BAKE, and Euclid stays on.
+wait 300
+turn ALGO 1
+expect trk 2
+step 2 1 3 64 90
+step 2 1 5 60 70
+tap ARP
+turn K1 5
+wait 120
+expect par2.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K3 1
+wait 120
+tap SEL
+# (rows by name: v0.11's SEL lists open on the row used last)
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+expect note 2 1 1 60
+expect note 2 1 3 64
+expect notehas 2 1 3 64
+expect note 2 1 5 60
+expect note 2 1 9 60
+expect note 2 1 13 60
+expect note 2 1 2 0
+expect dirty 1
+# undo (HOME + REC): the steps as they were, and Euclid on again
+press HOME
+tap REC
+release HOME
+expect par2.player 5
+expect note 2 1 1 0
+expect note 2 1 3 64
+expect note 2 1 5 60
+expect note 2 1 9 0
+# redo (HOME + PLAY): baked again, Euclid off
+press HOME
+tap PLAY
+release HOME
+expect par2.player 0
+expect note 2 1 1 60
+expect note 2 1 13 60
+# undo once more: Euclid on, then BAKE TO NEW PATTERN
+press HOME
+tap REC
+release HOME
+expect par2.player 5
+expect pat2 1
+wait 1200
+tap ARP
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+expect pat2 2
+expect note 2 2 1 60
+expect note 2 2 3 64
+expect note 2 2 5 60
+expect note 2 2 13 60
+expect note 2 1 1 0
+expect note 2 1 3 64
+expect note 2 1 5 60
+expect note 2 1 9 0
+# its undo: back on pattern 1, Euclid on, pattern 2 empty again
+press HOME
+tap REC
+release HOME
+expect par2.player 5
+expect pat2 1
+expect note 2 2 1 0
+expect note 2 2 3 0
+# redo (stopped): pattern 2 baked again, the track on it, Euclid off
+press HOME
+tap PLAY
+release HOME
+expect par2.player 0
+expect pat2 2
+expect note 2 2 1 60
+expect note 2 2 3 64
+expect note 2 1 1 0
+# an untouched record on T3 (every generator off): NOTHING TO BAKE, Euclid stays on, the steps stay
+turn ALGO 1
+expect trk 3
+step 3 1 1 62
+tap ARP
+turn K1 5
+wait 120
+expect par3.player 5
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par3.player 5
+expect note 3 1 1 62
+expect note 3 1 5 0
+# BAKE TO NEW PATTERN while playing (T4, the same generator and steps as T2): the switch is cued to the bar, and Euclid
+# plays until it lands, then the new pattern plays with Euclid off: no gap, no doubling. Every bar sounds 11 synth notes
+# (T2: 5 on pattern 2; T3: its one step; T4: 5, the pulses and the steps, step 5's 60 once) at steps 1 3 5 9 13 (0, 250,
+# 500, 1000, 1500 ms into a bar of 2 s at 120 BPM), so the count at 1.6 s into bar b is 11 b, at 0.6 s 11 (b - 1) + 7
+turn ALGO 1
+expect trk 4
+step 4 1 3 64 90
+step 4 1 5 60 70
+tap ARP
+turn K1 5
+wait 120
+expect par4.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K3 1
+wait 120
+bpm 120
+tap PLAY
+wait 2700
+expect noteons 18
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 500
+expect noteons 22
+expect par4.player 5
+expect spat1.4 2
+expect note 4 2 1 60
+expect note 4 2 3 64
+wait 1000
+expect noteons 29
+expect par4.player 0
+wait 1000
+expect noteons 33
+# its undo while the new pattern plays: back to pattern 1 at the bar; Euclid on at once (over pattern 2 it merges, and
+# pattern 1 has it from its first cell)
+press HOME
+tap REC
+release HOME
+expect par4.player 5
+expect note 4 2 1 60
+wait 1000
+expect noteons 40
+expect par4.player 5
+expect spat1.4 1
+expect note 4 2 1 0
+expect note 4 1 3 64
+wait 1000
+expect noteons 44
+# its redo while pattern 1 plays: pattern 2 baked again at once, the switch and Euclid off at the bar
+press HOME
+tap PLAY
+release HOME
+expect note 4 2 1 60
+expect par4.player 5
+wait 1000
+expect noteons 51
+expect par4.player 0
+expect spat1.4 2
+wait 1000
+expect noteons 55
+# Fix round 2, a pick of another pattern while a bake's undo is pending (T5: its original is pattern 3, the bake goes to
+# pattern 1). The pick plays; redo replays the bake on the baked pattern. First the pick during an undo waiting for the bar
+tap PLAY
+wait 100
+expect playing 0
+turn ALGO 1
+expect trk 5
+step 5 3 3 64 90
+tap HOME
+tap HOME
+expect page Arrange
+turn K4 1
+wait 40
+turn K4 1
+wait 400
+expect spat1.5 3
+tap ARP
+turn K1 5
+wait 120
+expect par5.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K3 1
+wait 120
+tap PLAY
+wait 500
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 2200
+expect spat1.5 1
+expect par5.player 0
+expect note 5 1 1 60
+expect note 5 1 3 64
+press HOME
+tap REC
+release HOME
+expect par5.player 5
+tap HOME
+expect page Arrange
+turn K4 1
+wait 100
+expect spat1.5 4
+expect par5.player 5
+expect note 5 1 1 0
+expect note 5 3 3 64
+wait 2000
+press HOME
+tap PLAY
+release HOME
+expect spat1.5 1
+expect note 5 1 1 60
+wait 2200
+expect par5.player 0
+# then a pick after the bake landed (pattern 2), and undo: the pick stays, Euclid on, pattern 1 back as it was; redo replays
+tap ARP
+tap HOME
+expect page Arrange
+turn K4 1
+wait 2200
+expect spat1.5 2
+press HOME
+tap REC
+release HOME
+wait 100
+expect spat1.5 2
+expect par5.player 5
+expect note 5 1 1 0
+press HOME
+tap PLAY
+release HOME
+expect spat1.5 1
+expect note 5 1 1 60
+wait 2200
+expect par5.player 0
+# Fix round 2, a new project while a bake's undo waits for the bar: the wait goes with the old project's undo. In the new
+# project a bake and its undo bring Euclid back as usual
+press HOME
+tap REC
+release HOME
+expect par5.player 5
+projnew
+wait 300
+expect playing 0
+expect trk 1
+turn ALGO 1
+expect trk 2
+step 2 1 3 64 90
+tap ARP
+turn K1 5
+wait 120
+expect par2.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K3 1
+wait 120
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+expect note 2 1 1 60
+press HOME
+tap REC
+release HOME
+expect par2.player 5
+expect note 2 1 1 0
+expect note 2 1 3 64
+press HOME
+tap PLAY
+release HOME
+expect par2.player 0
+# and a new project while a BAKE TO NEW PATTERN waits to turn Euclid off: the new project's Euclid is left alone
+press HOME
+tap REC
+release HOME
+expect par2.player 5
+tap PLAY
+wait 500
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 60
+expect par2.player 5
+projnew
+param 2 player 5
+wait 300
+expect par2.player 5

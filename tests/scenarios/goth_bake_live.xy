@@ -1,0 +1,80 @@
+# needs: songlive
+# A goth machine scene baked (sm D1b; the controller's 2026-11-16 check that a baked track is not shifted by the
+# conductor again): the scene's live Bass (track 2) leads the conductor, Chords (track 3) and the lead (track 4, goth's
+# riff) follow it (TP_BRAIN 1, the default). A bake records the notes as they sounded, already through the conductor, so
+# it stamps each step TONALITY 0 (seq.c bake_note), and the baked steps skip the conductor (seq_step_pitch). The live
+# conductor still moves under them: without the stamp a baked note would be moved twice.
+#   t_chords_bake  BAKE SCENE TRACK on track 3: armed a quarter bar in, it records bars 5-8 (the Bass record's 4-bar
+#                  cycle) and lands at bar 9's line; bars 5-8 live and 9-12 baked, track 3 alone: the same pitches in
+#                  the same sixteenths (notelogpairpitch). Not tick for tick: live, bar 8's chord has one note a tick
+#                  late (the block's note budget, seq.h GEN_NOTE_MAX, with the Bass and the lead on the same line:
+#                  chd_emit waits a tick); its baked step plays on the line
+#   t_lead_bake    then BAKE SCENE TRACK on track 4 (the chords baked now): it records bars 17-20, lands at 21; bars
+#                  17-20 live and 21-24 baked, track 4 alone: the same pitches, and here tick for tick too
+#                  (notelogpairsame)
+#   t_stamp        both tracks still follow the conductor (brain 1); every baked step with a note has the stamp, none
+#                  without (expect stamped / unstamped on the scene's baked patterns)
+wait 300
+listen
+tap HOME
+turn K1 1
+expect machmode 2
+wait 100
+turn ALGO 2
+wait 100
+expect machstyle1 2
+expect machpl1.2 10
+expect machpl1.3 11
+expect machpl1.4 1
+expect par3.brain 1
+expect par4.brain 1
+tap HOME
+wait 60
+expect page Machine
+turn ALGO 2
+expect trk 3
+# t_chords_bake
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+notelogpair 5 9 4 3
+bars 8
+expect bakestate 0
+expect machbaked1.3 2
+expect pltype3 0
+bars 4
+expect notelogpair >8
+expect notelogpairpitch 1
+# t_lead_bake
+turn ALGO 1
+expect trk 4
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+notelogpair 17 21 4 4
+bars 8
+expect bakestate 0
+expect machbaked1.4 2
+bars 4
+expect notelogpair >8
+expect notelogpairpitch 1
+expect notelogpairsame 1
+tap PLAY
+wait 200
+# t_stamp
+expect par3.brain 1
+expect par4.brain 1
+expect stamped 3 2 >2
+expect unstamped 3 2 0
+expect stamped 4 2 >8
+expect unstamped 4 2 0

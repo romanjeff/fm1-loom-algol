@@ -1,0 +1,169 @@
+# needs: fuguelive
+# fg T13 fix (the fugue merge study's review I-1, the controller's ruling), both ways since fg T14 fix (the owner's KNOB 1
+# order compose -> song -> fugue; the stored mode numbers as they were: compose 0, fugue 1, song 2). A blank project
+# enters the first machine mode it is turned to with no question; while nothing is edited there (a fresh machine project:
+# ui.c fug_fr, cleared by any edit's mark_dirty, by a SAVE (fugue_saved_asks.xy) and by a load), KNOB 1 on to the other machine makes it that machine's
+# project in place (ui.c mach_mode_set): no NEW PROJECT question, no project saved for the first, no second slot; the
+# other's first entry as from the blank project (track 1's record and the scale as they were before). A project made so
+# is fresh again, so the knob walks back the same way. An edited machine project still asks (fugue_entry.xy). Every KNOB 1
+# turn here is one detent (a turn of two would hide the middle mode).
+#   t_fresh_to_fugue   power-on (slot 1): KNOB 1 to the song (no question), played and stopped (listening is no edit),
+#                      KNOB 1 on to the fugue: no question, fugue mode, one machine scene (a fugue scene: track 1 the
+#                      fugue's voice, its record a fugue record), the minor start (the scale the blank project's major
+#                      first), FOLLOW 1, still slot 1; once autosaved, slot 2 is empty (no project saved for the song) and
+#                      slot 1 loads the fugue
+#   t_fresh_to_song    a blank project to the song and on to the fugue (fresh), played; KNOB 1 back down: the song in
+#                      place, no question (track 1 the Groove, its record none, FOLLOW 2), slot 1; down once more:
+#                      compose at once
+#   t_no_free_slot     every slot used and a blank project in slot 1: KNOB 1 to the song and on to the fugue: the fugue
+#                      (before the fix, in this order: NEW PROJECT refused, "no free slot", the fugue out of reach), slot
+#                      1; back down to the song: the song, slot 1
+#   t_song_edited_asks a fresh song project, the tempo turned up and back (an edit): KNOB 1 on to the fugue asks (NEW
+#                      PROJECT only, "song scenes stay here"); back down over it: the song, the question gone
+#   t_load_not_fresh   a fresh song project, then an edited song project loaded: KNOB 1 on to the fugue asks again
+wait 300
+listen
+bpm 120
+tap HOME
+expect page Mode
+expect projslot 1
+expect machmode 0
+expect genkind 1 0
+expect par9.e3 0
+# t_fresh_to_fugue
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect machpl1.1 12
+expect genkind 1 0
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+expect playing 0
+turn K1 1
+expect listopen 0
+expect machmode 1
+# (fg V2: the tempo set by hand (bpm 120 above) stays on a fresh fugue entry)
+expect tempo10 1200
+expect machscenes 1
+expect machpl1.1 13
+expect machpl1.4 13
+expect genkind 1 3
+expect par9.e3 1
+expect par9.e1 1
+expect projslot 1
+wait 6000
+expect dirty 0
+projload 2
+wait 100
+lastsaid EMPTY SLOT|defaults loaded
+projload 1
+wait 300
+expect projslot 1
+expect machmode 1
+# (fg V2: the fugue project saved at the tempo set by hand loads at it)
+expect tempo10 1200
+expect machscenes 1
+expect machpl1.1 13
+# t_fresh_to_song
+projnew
+wait 100
+expect machmode 0
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+# (fg V2: a new project's fresh fugue entry at 60 BPM (owner 2026-12-05))
+expect tempo10 600
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+turn K1 -1
+expect listopen 0
+expect machmode 2
+expect machscenes 1
+expect machpl1.1 12
+expect genkind 1 0
+expect par9.e3 1
+expect par9.e1 2
+turn K1 -1
+expect listopen 0
+expect machmode 0
+# t_no_free_slot
+projsave 2
+projsave 3
+projnew
+wait 100
+projput 1
+wait 300
+expect projslot 1
+expect machmode 0
+expect machscenes 0
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machscenes 1
+expect machpl1.1 13
+expect projslot 1
+turn K1 -1
+expect listopen 0
+expect machmode 2
+expect machscenes 1
+expect machpl1.1 12
+expect projslot 1
+# t_song_edited_asks
+projnew
+wait 100
+expect machmode 0
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K4 1
+turn K4 -1
+turn K1 1
+expect listopen 1
+expect machmode 2
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn fugue_machine
+drawn song_scenes_stay_here
+turn K1 -1
+expect listopen 0
+expect machmode 2
+# t_load_not_fresh: a fresh song project, then another project loaded (an edited song project saved in slot 3): KNOB 1
+# on to the fugue asks again (the flag was the project before the load)
+projnew
+wait 100
+expect page Mode
+turn K1 1
+expect machmode 2
+turn K4 1
+turn K4 -1
+projsave 3
+projnew
+wait 100
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+projload 3
+wait 300
+expect machmode 2
+expect page Mode
+turn K1 1
+expect listopen 1
+expect machmode 2
+turn K1 -1
+expect listopen 0

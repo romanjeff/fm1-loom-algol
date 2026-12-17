@@ -1,0 +1,200 @@
+# sig SIG1 fix 1 (review M-1): a signature bake's track-5 pattern after its undo, and (fix 2) the bakes refused where track
+# 5's copy cannot be made. ui.c undo_run (bake_sig_orphan), act_bake_scene (bake_sig_arm), bake_scene_poll.
+#   t_orphan_kept a signature bake (techno, detroit, entropy 100), undone: track 5's pack pattern 2 keeps its hits (the
+#                 redo's); scene 12 given that pattern meanwhile, a new undo stage (a sound edit) leaves it as it is
+#   t_orphan      the bake again (its pack lanes into pattern 3), undone, a new undo stage: pattern 3 is empty again,
+#                 free for a bake (the stage's redo gone with it)
+#   t_no_repeat   track 5's pattern 1 holds a step and is 12 steps long (the cycle no multiple of it): BAKE SCENE TRACK
+#                 is refused at once (NOT BAKED, track 5 can't repeat; fix 2: the whole bake, not track 1 alone):
+#                 nothing armed, track 1 and track 5 as they were, the scene sounding as before (track 1's Groove, the
+#                 pack's percussion on track 5 with its own step), nothing lands a cycle on
+#   t_no_p5       track 5's patterns 2-8 hold steps (pattern 1 is the scene's): refused (PATTERNS FULL, on track 5), the
+#                 same
+#   t_locks_full  track 5's pattern 1 holds a step and two locks (the copy needs two lanes), the project's locks taken
+#                 but 1 (lanefill 95): track 1's lanes leave the copy's two (fix 3: none for track 1 here), and the copy
+#                 finds only one: refused, LOCKS FULL (fix 2: LOCKS FULL the reason given), the lanes as they were. (Fix
+#                 3: with 22 left, lanefill 74, the bake goes ahead, as at 3d1d7be: sig_lanes)
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+# t_orphan_kept
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect spat1.5 2
+expect patsteps5.2 >0
+tap PLAY
+wait 100
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.1 0
+expect spat1.5 1
+expect sigpre1 0
+expect patsteps5.2 >0
+scenedef 12 1 1 1 1 2
+knob 3 cut 30
+wait 20
+expect patsteps5.2 >0
+# t_orphan: again (track 5's pattern 2 is scene 12's now: the pack goes into its pattern 3), undone, a new stage
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect spat1.5 3
+expect patsteps5.3 >0
+tap PLAY
+wait 100
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.1 0
+expect spat1.5 1
+expect patsteps5.3 >0
+knob 3 cut 40
+wait 20
+expect patsteps5.3 0
+expect patsteps5.2 >0
+# t_no_repeat: track 5's pattern 1 with a step of its own, 12 steps long (the 4-bar cycle is no multiple): refused,
+# track 5 stays on its pattern 1 and plays its own step; then track 5's pattern 1 as before the test
+step 5 1 1 1 100
+pat 5 1 12
+tap PLAY
+bars 0.25
+pmark
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said NOT BAKED track 5 can't repeat
+expect bakestate 0
+expect pmsame 1
+expect machbaked1.1 0
+expect ppat1 1
+expect spat1.1 1
+expect patsteps1.2 0
+expect spat1.5 1
+expect ppat5 1
+expect patsteps5.3 0
+drumreset
+bars 8
+expect bakestate 0
+expect machbaked1.1 0
+expect ppat1 1
+expect spat1.5 1
+expect drumhits1 >40
+expect drumkeys5 129
+tap PLAY
+wait 100
+step 5 1 1 0
+pat 5 1 16
+# t_no_p5
+step 5 2 1 1 100
+step 5 3 1 1 100
+step 5 4 1 1 100
+step 5 5 1 1 100
+step 5 6 1 1 100
+step 5 7 1 1 100
+step 5 8 1 1 100
+tap PLAY
+bars 0.25
+pmark
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said PATTERNS FULL on track 5
+expect bakestate 0
+expect pmsame 1
+expect machbaked1.1 0
+expect ppat1 1
+expect patsteps1.2 0
+expect spat1.5 1
+expect ppat5 1
+expect sigpre1 0
+bars 8
+expect bakestate 0
+expect machbaked1.1 0
+expect ppat1 1
+expect spat1.5 1
+tap PLAY
+wait 100
+step 5 2 1 0
+step 5 3 1 0
+step 5 4 1 0
+step 5 5 1 0
+step 5 6 1 0
+step 5 7 1 0
+step 5 8 1 0
+# t_locks_full: track 5's pattern 1 a step and two locks; all the project's lanes but 1 in use
+step 5 1 1 1 100
+lock 5 1 1 cut 40
+lock 5 1 1 d1.k1 40
+lanefill 95
+expect lanes 95
+tap PLAY
+bars 0.25
+pmark
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said LOCKS FULL no lane for track 5
+expect bakestate 0
+expect lanes 95
+expect pmsame 1
+expect machbaked1.1 0
+expect ppat1 1
+expect patsteps1.2 0
+expect spat1.5 1
+expect ppat5 1
+expect lockv 5 1 1 cut 40
+drumreset
+bars 8
+expect bakestate 0
+expect machbaked1.1 0
+expect drumhits1 >40
+expect drumkeys5 129
+# t_held
+bars 2
+tap PLAY
+wait 200
+expect seqheld 0

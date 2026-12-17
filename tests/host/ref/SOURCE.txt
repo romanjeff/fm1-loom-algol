@@ -1,0 +1,5 @@
+Frozen copy of the prototype's seq-port/constellation (constellation.c/.h, con_tables.c/.h),
+copied 2026-10-23. This is the ORACLE of the generator tests: never edit it, never replace it with the
+firmware engine. Verified by the owner against the Calc III Python reference (97.486 percent of 110,006 events
+exact, 99.9955 percent within one tick; seq-port/constellation/golden_summary.txt). Integrity: SOURCE.sha256,
+checked by tests/host/gen_ref_build.sh before every build.

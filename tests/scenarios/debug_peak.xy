@@ -1,0 +1,28 @@
+# The Debug page's "peak" when the load is fixed (sm D1a): a fixed load ("load N", LOOM_LOAD=N) is what every block
+# costs as the guard sees it, so the peak shown is that load and not the host's wall clock (which varies from run to
+# run and made the Debug screenshots differ, e.g. res_missing's status_nores.png). The FM-1 measures its own blocks.
+# Then a block made slow on purpose (hostbusy) under load 0: the peak stays 0 (a fixed 0 is a fixed load too).
+load 37
+wait 300
+tap GLO
+turn SELECT -1
+wait 100
+expect page Debug
+drawnclear
+wait 100
+drawn peak_37%
+# the peak follows the fixed load down: 0 % at LOOM_LOAD=0, whatever the host's timing
+load 0
+wait 100
+drawnclear
+wait 100
+drawn peak_0%
+notdrawn peak_37%
+# the slow block (40 ms of this computer's time, about seven blocks' worth) away from the Debug page (which reads the
+# peak and resets it): the peak read is 0
+tap HOME
+wait 100
+expect cpupeak 0
+hostbusy 40
+wait 20
+expect cpupeak 0

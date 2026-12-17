@@ -1,0 +1,33 @@
+# needs: fuguelive
+# up R1 fix (review M): KNOB 1's question answered with NEW PROJECT made a song that counted as edited, so the next click
+# asked again, and each default answer used a slot up. It is fresh now, as KNOB 1's own entry on a blank project (ui.c
+# idea_new through mach_mode_set). An edit ends it, as ever. RED on 8c02d3a.
+wait 300
+listen
+step 5 1 1 60 100
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 1
+tap SEL
+wait 300
+expect machmode 2
+expect projslot 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect projslot 2
+turn K1 -1
+expect machmode 2
+drumreset
+tap PLAY
+wait 6000
+expect drumhits1 >0
+tap PLAY
+wait 300
+tapkey b1
+wait 100
+expect machscenes 3
+turn K1 1
+expect listopen 1
+expect machmode 2

@@ -1,0 +1,118 @@
+# EUCLID and STARS as players: K1 walk on a synth and a kit, the page orders (no Weave: stubbed 2026-11-04), the stale kit value,
+# engine change (the player goes off, the record stays)
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 3
+turn K1 1
+wait 120
+expect par2.player 4
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect page Euclid
+turn SELECT 1
+expect page Euclid_2
+turn SELECT 1
+expect page Euclid_GEN
+turn SELECT 1
+expect page Euclid
+turn SELECT -1
+expect page Euclid_GEN
+turn SELECT -1
+expect page Euclid_2
+tap ARP
+expect page Euclid
+turn K1 1
+wait 120
+expect par2.player 6
+expect page Stars
+turn SELECT 1
+expect page Stars_2
+turn SELECT 1
+expect page Stars_3
+turn SELECT 1
+expect page Stars
+# back to a two-page group from the player's own page
+tap ARP
+expect page Stars
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+expect par2.player 2
+expect page Players
+turn SELECT 1
+expect page Players_2
+turn SELECT 1
+expect page Players
+# engine change: the player goes off
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+knob 2 engine 1
+wait 60
+expect par2.player 0
+# a kit (T1): off, euclid, stars
+turn ALGO -1
+expect trk 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par1.player 5
+expect page Euclid
+turn K1 1
+wait 120
+expect par1.player 6
+expect page Stars
+turn K1 1
+wait 120
+# G6: the walk stops at Stars (Turing and Grids are not selectable): the turn above is a clamp; two detents back
+expect par1.player 6
+expect page Stars
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+expect par1.player 0
+expect page Players
+# a stale arp on a kit reads off; one step forward is euclid
+param 1 player 2
+expect page Players
+turn K1 1
+wait 120
+expect par1.player 5
+# the arp on T3 is as it was
+turn ALGO 2
+expect trk 3
+tap ARP
+turn K1 1
+wait 120
+expect par3.player 1
+turn SELECT 1
+expect page Players_2
+turn SELECT 1
+expect page Hold
+turn SELECT 1
+expect page Players

@@ -1,0 +1,14 @@
+# the sample bank's size edge, and V15's per-unit Bluetooth data (0xE9000..0xE9FFF, protected from the 140 KB bank's
+# retirement): an image of exactly the bank's size (136 KB, build/gen/bank_edge.bin: tests/host/bank_edge_img.py) is
+# uploaded, erasing and writing every sector of the three windows; none of V15's protected sectors (the factory
+# settings 0x93000, 0xE9000..0xFBFFF) is touched ("expect protwrites": how many of them the simulator's writes and
+# erases have disturbed). One byte more is refused by the loader before any flash is touched: run_tests.sh's bank-too-big.
+expect protwrites 0
+expect bank 0
+samples build/gen/bank_edge.bin
+expect bank 1
+expect protwrites 0
+# erased and written again over a bank in place
+samples build/gen/bank_edge.bin
+expect bank 1
+expect protwrites 0

@@ -1,0 +1,55 @@
+# LOOM-8's build settings (fm1-base's tools/build.py: ./build.sh)
+name = "loom"                  # the build's files: loom.fwsc, loom-X.Y.fwsc, loom_host (APP_NAME, LOOM-8, is in app.h)
+id_prefix = "FM-1_10"          # package identity: dev FM-1_1000, releases FM-1_10XXYYZZ (every single digit was taken)
+usb_manufacturer = "LOOM-8"
+usb_product = "LOOM-8 FM-1"
+ble = true                     # the radio: Bluetooth audio (below); Bluetooth MIDI only with ble_midi
+ble_stack = "own"              # Optimist's own stack (fm1-base bt/), no JieLi library
+ble_midi = false               # no Bluetooth MIDI in any build (the product line's P4): no LE stack, ~42 KB less
+ble_pairing = false            # (LE pairing and MIDI devices are Bluetooth MIDI's: off with it)
+ble_central = false
+bt_audio = true                # Bluetooth audio out (A2DP source) to headphones and speakers
+usb_audio_in = true            # the master output recordable over USB (Setup's USB AUDIO: follows the knob, or full)
+usb_audio_first = true         # the audio streaming interface listed first (macOS shows the audio device: felucca-bsp #10)
+usb_audio_out = false
+usb_host = true                # the USB port as a MIDI host (Setup's USB PORT): a controller or a synth, through a powered hub
+backup = true                  # projects and presets over USB (base/tools/fm1_backup.py); the page adds the samples (app/web/backup/extras.js)
+backup_ext = "loom8"           # the backup page's files: NAME.loom8
+backup_holds = "the three projects, the user presets and the samples"
+words = "words.tsv"
+boot_pack = true               # .ram_text and .data LZMA-packed in the image, unpacked at boot (Melodee's: ~9 KB of flash)
+cpu2 = true                    # the second core: fm1-base's (felucca-bsp's chip/fm1_cpu1.h, Melodee's), plat_cpu2_*
+# the DSP and the sequencer at -O2, apart (as LOOM-8's own build had them); bench.c: the profiler, empty unless XY_BENCH=1;
+# selftest_dsp.c, selftest_seq.c: the device self-test's cases (app/selftest.c, up U12d), empty unless XY_SELFTEST=1
+o2 = ["dsp/synth.c", "dsp/drumline.c", "dsp/digisophie.c", "dsp/sample.c", "dsp/fx.c", "dsp/bass303.c", "dsp/d909.c", "dsp/bench.c", "dsp/pack.c", "dsp/pack_fiber.c", "dsp/pack_kit.c", "dsp/pack_photo.c", "seq/pattern.c", "seq/euclid.c", "seq/con_tables.c", "seq/constellation.c", "seq/seq.c", "seq/nebula.c", "seq/neb_tables.c", "seq/mach.c", "seq/song.c", "dsp/selftest_dsp.c", "seq/selftest_seq.c"]
+# the rest of the unity build at -Oz (11 KB; fm1-base 2e96d84): the UI and the platform, and the code an interrupt
+# reaches there too (the engine glue, the ISRs, USB audio, Bluetooth A2DP/SBC; tools/size_fns.py no longer keeps it
+# at -Os); the o2 units above stay -O2
+unity_opt = "z"
+# the code that never runs per sample built for size (LLVM's minsize: Melodee's idea; tools/size_fns.py)
+ir_pass = "../tools/size_fns.py"
+# the generated headers: LOOM-8's fonts, the wavetables, the factory samples, this build's number, the presets
+# (and the sound packs this build carries: tools/packs.py, env LOOM_PACKS / LOOM_FIBER_LIVE from a build manifest;
+# its modules: tools/mods.py, env LOOM_MODS / LOOM_SONG_LIVE; the song machine's style tables: tools/styles.py)
+gen = ["../tools/gen_font.py {gen}/loom_font.h", "../tools/gen_wavetables.py {gen}/wavetables.h",
+       "../tools/gen_samples.py {gen}/samples.h", "../tools/gen_build.py {gen}/loom_build.h",
+       "../tools/gen_presets.py {gen}/presets.h", "../tools/gen_kits.py {gen}/kits.h",
+       "../tools/gen_splash.py {gen}/splash.h", "../tools/gen_res.py {gen}/res.bin",
+       "../tools/gen_packs.py {gen}/packs.h", "../tools/gen_mods.py {gen}/mods.h",
+       "../tools/gen_styles.py {gen}/styles.h"]
+# the resource region (tools/gen_res.py: the 909 cymbals' samples, 71 KB, and the large type faces, 16 KB), written
+# after an update (fm1-base device/res.c: app.h APP_RES_BASE, the 88 KB the projects' pool freed)
+resources = "{gen}/res.bin"
+resources_what = "the 909 cymbals and the large type"   # (the installer's words: "Writing the 909 cymbals and ...")
+resources_what_ja = "909 のシンバルと大きな文字"
+# the site
+tagline = "a pocket groovebox"
+repo = "https://github.com/romanjeff/fm1-loom-algol"   # this fork; LOOM-8 itself: charlesvestal/fm1-loom
+licence = "GPL-3.0-only"        # (the acid engine, dsp/bass303.c: the firmware as a whole; most files MPL-2.0: LICENSING.md)
+credits = "An unofficial fork of LOOM-8 by Charles Vestal (github.com/charlesvestal/fm1-loom). Built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). Supersaw (brocade): after NuSaw (MIT). Cane, voile and gingham: Mutable Instruments Braids by Emilie Gillet (MIT). Acid: X0X's 303, from Open303 by Robin Schmidt (MIT), with jc303's Devilfish ranges by midilab and dm-Rat's RAT drive by Dave Mollen (GPL-3.0). Reverb: the plate after 9W9 by athousanddetails (with permission), the PlayStation modes PSXVerb (MIT). The 909 kick, snare and clap: renders of 9W9 by athousanddetails (with permission); the 909 models: 9W9's circuits (GPL-3.0); the hat and the 909 cymbals: ER-99's samples by Matthew Cieplak, through 9W9 (GPL-3.0). The song and fugue machines and the Euclid, Stars and Nebula generators: Jeff Roman's (GPL-3.0); the constellations: Stellarium's figures and the HYG database's positions (CC BY-SA 4.0). Fiber Art's sounds: CC0 recordings from freesound.org. PhotoSynthesis' sounds: CC0 recordings from freesound.org, and the crank from \"Ansco Co. Binghamton N.Y. Vintage Camera - produced in 1903\" by alexdarek (freesound.org/s/721024, CC BY 4.0), cut, resampled and re-encoded. The x drums: after MACHINEDRUM by Omodaka9375 (MIT); sophie: Sophie by Matt Estela (MIT); clang: digisophie (MIT). USB MIDI host: Melodee's, by Adrien Tibi and Kerem Kilic (MPL-2.0), in the source and off in the LOOM-8 builds (builds/*.toml). Bluetooth: Optimist's stack by Henri David (MPL-2.0), with Android's SBC encoder (Apache-2.0), micro-ecc by Kenneth MacKay (BSD-2-Clause) and the radio's set-up after JieLi's AC79 SDK (Apache-2.0). Fonts: Barlow, Terminus (SIL OFL 1.1)."
+# firmware.json's other fields (fm1-base docs/FIRMWARE-JSON.md; tools/build.py --release refuses without them)
+author = "Charles Vestal (LOOM-8); this fork: Jeff Roman"
+description = "An unofficial fork of LOOM-8 by Charles Vestal, changed by Jeff Roman with agentic AI assistance. It turns the M-VAVE FM-1 into a pocket groovebox: eight tracks of synths and drums on a step sequencer, with effects, scenes and songs, generators (Euclid, Stars, Nebula), a song machine in six styles and a fugue machine. USB MIDI and USB audio, Bluetooth audio out. Not made or supported by LOOM-8's author."
+tags = ["groovebox", "sequencer", "synth", "drum-machine", "generative"]
+install = "https://romanjeff.github.io/fm1-loom-algol/"
+screenshot = "docs/img/screen-beat-playing.png"

@@ -1,0 +1,382 @@
+# needs: songlive
+# tests/host/eng_bench.sh seq (song machine plan Task 20): the same six machine scenes and passes as seqbench_machine.xy
+# with Stars on tracks 1-4 at 2x instead of the machine players (the comparison: the generators before the song
+# machine); each track's pattern 1 has notes for Stars to draw on
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machstyle1 0
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle2 1
+wait 60
+tap HOME
+expect page Machine
+tapkey b2
+wait 60
+expect scene 3
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle3 2
+wait 60
+tap HOME
+expect page Machine
+tapkey b3
+wait 60
+expect scene 4
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle4 3
+wait 60
+tap HOME
+expect page Machine
+tapkey b4
+wait 60
+expect scene 5
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle5 4
+wait 60
+tap HOME
+expect page Machine
+tapkey b5
+wait 60
+expect scene 6
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle6 5
+wait 60
+tap HOME
+expect page Machine
+machset 1 1 pl 6
+machset 1 1 speed 3
+machset 1 2 pl 6
+machset 1 2 speed 3
+machset 1 3 pl 6
+machset 1 3 speed 3
+machset 1 4 pl 6
+machset 1 4 speed 3
+machset 2 1 pl 6
+machset 2 1 speed 3
+machset 2 2 pl 6
+machset 2 2 speed 3
+machset 2 3 pl 6
+machset 2 3 speed 3
+machset 2 4 pl 6
+machset 2 4 speed 3
+machset 3 1 pl 6
+machset 3 1 speed 3
+machset 3 2 pl 6
+machset 3 2 speed 3
+machset 3 3 pl 6
+machset 3 3 speed 3
+machset 3 4 pl 6
+machset 3 4 speed 3
+machset 4 1 pl 6
+machset 4 1 speed 3
+machset 4 2 pl 6
+machset 4 2 speed 3
+machset 4 3 pl 6
+machset 4 3 speed 3
+machset 4 4 pl 6
+machset 4 4 speed 3
+machset 5 1 pl 6
+machset 5 1 speed 3
+machset 5 2 pl 6
+machset 5 2 speed 3
+machset 5 3 pl 6
+machset 5 3 speed 3
+machset 5 4 pl 6
+machset 5 4 speed 3
+machset 6 1 pl 6
+machset 6 1 speed 3
+machset 6 2 pl 6
+machset 6 2 speed 3
+machset 6 3 pl 6
+machset 6 3 speed 3
+machset 6 4 pl 6
+machset 6 4 speed 3
+pat 2 1 16
+notes 2 1 1 2 100 C2
+notes 2 1 5 1 90 Eb2
+notes 2 1 9 2 100 G2
+notes 2 1 13 1 80 Bb2
+pat 3 1 16
+notes 3 1 1 4 90 C4 Eb4 G4
+notes 3 1 9 4 90 Ab3 C4 Eb4
+pat 4 1 16
+notes 4 1 1 1 110 C5
+notes 4 1 3 0.5 100 G4
+notes 4 1 6 1 100 Bb4
+notes 4 1 11 1 100 F4
+scene 1
+wait 100
+seqbpm 220
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 220
+# pass 1: 220 BPM, entropy the style s, scene 1 (hip hop)
+scene 1
+bars 2
+expect scene 1
+expect playing 1
+expect machpl1.1 6
+expect machpl1.2 6
+expect machpl1.3 6
+expect machpl1.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc1.hiphop
+# pass 1: 220 BPM, entropy the style s, scene 2 (new wave)
+scene 2
+bars 2
+expect scene 2
+expect playing 1
+expect machpl2.1 6
+expect machpl2.2 6
+expect machpl2.3 6
+expect machpl2.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc2.newwave
+# pass 1: 220 BPM, entropy the style s, scene 3 (goth)
+scene 3
+bars 2
+expect scene 3
+expect playing 1
+expect machpl3.1 6
+expect machpl3.2 6
+expect machpl3.3 6
+expect machpl3.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc3.goth
+# pass 1: 220 BPM, entropy the style s, scene 4 (house)
+scene 4
+bars 2
+expect scene 4
+expect playing 1
+expect machpl4.1 6
+expect machpl4.2 6
+expect machpl4.3 6
+expect machpl4.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc4.house
+# pass 1: 220 BPM, entropy the style s, scene 5 (trance)
+scene 5
+bars 2
+expect scene 5
+expect playing 1
+expect machpl5.1 6
+expect machpl5.2 6
+expect machpl5.3 6
+expect machpl5.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc5.trance
+# pass 1: 220 BPM, entropy the style s, scene 6 (techno)
+scene 6
+bars 2
+expect scene 6
+expect playing 1
+expect machpl6.1 6
+expect machpl6.2 6
+expect machpl6.3 6
+expect machpl6.4 6
+expect genmask 15
+seqblocks 16 p1.220bpm.estyle.sc6.techno
+machset 1 1 entropy 100
+machset 1 2 entropy 100
+machset 1 3 entropy 100
+machset 1 4 entropy 100
+machset 2 1 entropy 100
+machset 2 2 entropy 100
+machset 2 3 entropy 100
+machset 2 4 entropy 100
+machset 3 1 entropy 100
+machset 3 2 entropy 100
+machset 3 3 entropy 100
+machset 3 4 entropy 100
+machset 4 1 entropy 100
+machset 4 2 entropy 100
+machset 4 3 entropy 100
+machset 4 4 entropy 100
+machset 5 1 entropy 100
+machset 5 2 entropy 100
+machset 5 3 entropy 100
+machset 5 4 entropy 100
+machset 6 1 entropy 100
+machset 6 2 entropy 100
+machset 6 3 entropy 100
+machset 6 4 entropy 100
+seqbpm 220
+# pass 2: 220 BPM, entropy 100, scene 1 (hip hop)
+scene 1
+bars 2
+expect scene 1
+expect playing 1
+expect machpl1.1 6
+expect machpl1.2 6
+expect machpl1.3 6
+expect machpl1.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc1.hiphop
+# pass 2: 220 BPM, entropy 100, scene 2 (new wave)
+scene 2
+bars 2
+expect scene 2
+expect playing 1
+expect machpl2.1 6
+expect machpl2.2 6
+expect machpl2.3 6
+expect machpl2.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc2.newwave
+# pass 2: 220 BPM, entropy 100, scene 3 (goth)
+scene 3
+bars 2
+expect scene 3
+expect playing 1
+expect machpl3.1 6
+expect machpl3.2 6
+expect machpl3.3 6
+expect machpl3.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc3.goth
+# pass 2: 220 BPM, entropy 100, scene 4 (house)
+scene 4
+bars 2
+expect scene 4
+expect playing 1
+expect machpl4.1 6
+expect machpl4.2 6
+expect machpl4.3 6
+expect machpl4.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc4.house
+# pass 2: 220 BPM, entropy 100, scene 5 (trance)
+scene 5
+bars 2
+expect scene 5
+expect playing 1
+expect machpl5.1 6
+expect machpl5.2 6
+expect machpl5.3 6
+expect machpl5.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc5.trance
+# pass 2: 220 BPM, entropy 100, scene 6 (techno)
+scene 6
+bars 2
+expect scene 6
+expect playing 1
+expect machpl6.1 6
+expect machpl6.2 6
+expect machpl6.3 6
+expect machpl6.4 6
+expect genmask 15
+seqblocks 16 p2.220bpm.e100.sc6.techno
+machset 1 1 entropy 100
+machset 1 2 entropy 100
+machset 1 3 entropy 100
+machset 1 4 entropy 100
+machset 2 1 entropy 100
+machset 2 2 entropy 100
+machset 2 3 entropy 100
+machset 2 4 entropy 100
+machset 3 1 entropy 100
+machset 3 2 entropy 100
+machset 3 3 entropy 100
+machset 3 4 entropy 100
+machset 4 1 entropy 100
+machset 4 2 entropy 100
+machset 4 3 entropy 100
+machset 4 4 entropy 100
+machset 5 1 entropy 100
+machset 5 2 entropy 100
+machset 5 3 entropy 100
+machset 5 4 entropy 100
+machset 6 1 entropy 100
+machset 6 2 entropy 100
+machset 6 3 entropy 100
+machset 6 4 entropy 100
+seqbpm 300
+# pass 3: 300 BPM, entropy 100, scene 1 (hip hop)
+scene 1
+bars 2
+expect scene 1
+expect playing 1
+expect machpl1.1 6
+expect machpl1.2 6
+expect machpl1.3 6
+expect machpl1.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc1.hiphop
+# pass 3: 300 BPM, entropy 100, scene 2 (new wave)
+scene 2
+bars 2
+expect scene 2
+expect playing 1
+expect machpl2.1 6
+expect machpl2.2 6
+expect machpl2.3 6
+expect machpl2.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc2.newwave
+# pass 3: 300 BPM, entropy 100, scene 3 (goth)
+scene 3
+bars 2
+expect scene 3
+expect playing 1
+expect machpl3.1 6
+expect machpl3.2 6
+expect machpl3.3 6
+expect machpl3.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc3.goth
+# pass 3: 300 BPM, entropy 100, scene 4 (house)
+scene 4
+bars 2
+expect scene 4
+expect playing 1
+expect machpl4.1 6
+expect machpl4.2 6
+expect machpl4.3 6
+expect machpl4.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc4.house
+# pass 3: 300 BPM, entropy 100, scene 5 (trance)
+scene 5
+bars 2
+expect scene 5
+expect playing 1
+expect machpl5.1 6
+expect machpl5.2 6
+expect machpl5.3 6
+expect machpl5.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc5.trance
+# pass 3: 300 BPM, entropy 100, scene 6 (techno)
+scene 6
+bars 2
+expect scene 6
+expect playing 1
+expect machpl6.1 6
+expect machpl6.2 6
+expect machpl6.3 6
+expect machpl6.4 6
+expect genmask 15
+seqblocks 16 p3.300bpm.e100.sc6.techno
+tap PLAY
+wait 20
+expect playing 0

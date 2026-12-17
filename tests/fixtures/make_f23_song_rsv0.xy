@@ -1,0 +1,38 @@
+# needs: songlive
+# a format 23 project from before the fugue machine (fugue Task 1): a song scene (scene 1: Groove, Bass, Chords; track 4's
+# lead turned off, so no track plays the arp: no PL_ARP track) and a Bass record (sub-kind 4, NOTES 70 %) on track 2.
+# Every machine scene's rsv byte is 0, as every build before the fugue wrote it. For the fugue's held-back pin
+# (tests/scenarios/fg_heldback.xy) and its later save/load tests (fugue_saveload.xy).
+# Made once by the songlive simulator at d73a81b (LOOM_MODS=jacquard,song,largetype LOOM_SONG_LIVE=1), before any edit:
+#   app/build/host/loom_host tests/fixtures/make_f23_song_rsv0.xy OUT
+wait 300
+bpm 100
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+tap HOME
+expect page Machine
+turn ALGO 3
+expect trk 4
+expect machpl1.4 1
+turn K2 -1
+expect machpl1.4 0
+turn ALGO -2
+expect trk 2
+expect machpl1.2 10
+tap ARP
+wait 60
+expect page Bass
+turn K2 20
+wait 60
+expect genkind 2 3
+expect machpl1.1 12
+expect machpl1.3 11
+expect machmode 2
+wait 40
+projsave 1 f23_song_rsv0
+expect storefmt 1 23
+storesave tests/fixtures/f23_song_rsv0.proj

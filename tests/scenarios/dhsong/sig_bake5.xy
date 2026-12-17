@@ -1,0 +1,121 @@
+# sig SIG1 fix 1: a signature bake keeps track 5's own steps (review I-1) and PASTE SCENE's undo puts a scene's track-5
+# pattern from before its bake back (review M-2). ui.c act_bake_scene (bake_sig_arm), do_undo.
+#   t_keeps       track 5 (the pack's kit) has steps of its own in the scene's pattern 1 (key 1 on steps 1 and 9, a lock
+#                 on step 9): BAKE SCENE TRACK on track 1 (techno, detroit, entropy 100: a 4-bar cycle) bakes the pack
+#                 lanes into track 5's pattern 2, which starts as a copy of pattern 1 repeated over the cycle (its steps,
+#                 its lock lane, its header), the pack's hits on top; the scene plays it; track 1 plays its pattern 2.
+#                 A step of its own holding the pack's key (step 3: key 8) or a trick (step 7: a pulse) is kept as it
+#                 is, the pack's hit there dropped (4 + 4 repeats: "8 dropped")
+#   t_both_play   after the bake, track 5 plays its own key 1 and the pack's key 8, track 1 plays on
+#   t_paste_undo  scene 2 (made from scene 1: baked as it is), un-baked (page 2's KNOB 2), copied onto scene 1: scene 1's
+#                 track-5 pattern from before is scene 2's (none); undo, from scene 2: scene 1 baked again, its track-5
+#                 pattern from before back (sigpre1 1)
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 9 1 90
+lock 5 1 9 cut 40
+step 5 1 3 8 100
+step 5 1 7 1 100
+trick 5 1 7 pulse 2
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+# t_keeps
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 3.75
+expect bakestate 2
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED P2, 8 dropped
+expect machbaked1.1 2
+expect spat1.5 2
+expect sigpre1 1
+expect ppat1 2
+expect ppat5 2
+expect note 5 1 1 1
+expect note 5 1 9 1
+expect lane 5 1 cut 1
+expect note 5 2 1 1
+expect stepvel 5 2 1 100
+expect note 5 2 9 1
+expect stepvel 5 2 9 90
+expect note 5 2 17 1
+expect note 5 2 25 1
+expect note 5 2 41 1
+expect note 5 2 57 1
+expect lane 5 2 cut 4
+expect note 5 2 3 8
+expect stepvel 5 2 3 100
+expect ktrick5.2.3.8 0
+expect ktrick5.2.7.1 1
+expect patsteps5.2 >8
+# t_both_play
+drumreset
+bars 4
+expect drumkeys5 129
+expect drumhits1 >40
+tap PLAY
+wait 100
+# t_paste_undo
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+expect sigpre2 1
+expect machbaked2.1 2
+turn K2 1
+wait 20
+expect machbaked2.1 0
+expect sigpre2 0
+tap SEL
+row COPY SCENE
+tap SEL
+wait 40
+tapkey b0
+wait 60
+expect scene 1
+tap SEL
+row PASTE SCENE
+tap SEL
+wait 60
+expect machbaked1.1 0
+expect sigpre1 0
+tapkey b1
+wait 60
+expect scene 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machbaked1.1 2
+expect spat1.5 2
+expect sigpre1 1
+# t_held
+tapkey b0
+wait 60
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect seqheld 0

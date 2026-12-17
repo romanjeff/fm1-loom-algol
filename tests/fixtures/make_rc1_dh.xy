@@ -1,0 +1,78 @@
+# up R1 (Jacquard and Voile added to Deep Hauser and BeatNick, OWNER 2026-12-15): the projects of a Deep Hauser
+# simulator from before them, for tests/host/synth_add_test.sh. Slot 1 a compose project (a factory preset of each of the
+# five engines those builds have, the pack's kit, a locked step, two user presets), slot 2 a song (a machine scene in
+# trance with its family's sounds, one sound picked by hand and one a user preset), slot 3 another song (house).
+# Made once by Deep Hauser RC1's simulator (5e56118, format 23: the song machine, Fiber Art, no fugue):
+#   HOST tests/fixtures/make_rc1_dh.xy OUT
+wait 300
+listen
+bpm 112
+projnew
+wait 100
+kitload 1 20
+preset 2 trap_bass
+preset 3 mellow_ep
+preset 4 flute_stop
+preset 5 glass_bell
+preset 6 acid_line
+wait 60
+step 1 1 1 36
+step 1 1 5 38
+step 1 1 9 36
+step 1 1 13 42
+step 2 1 1 36
+step 2 1 7 43
+step 2 1 11 46
+step 3 1 1 60
+step 3 1 1 64
+step 3 1 9 67
+step 4 1 1 55
+step 4 1 9 62
+step 5 1 3 72
+step 5 1 11 79
+step 6 1 1 36
+step 6 1 4 39
+step 6 1 8 48
+step 8 1 5 60
+step 8 1 13 63
+usersave 3 1
+usersave 6 2
+projsave 1 sa_compose
+projnew
+wait 100
+tap HOME
+expect page Mode
+turn K1 1
+wait 100
+expect machmode 2
+turn ALGO 2
+wait 300
+machset 1 1 seed 1101
+machset 1 2 seed 1102
+machset 1 3 seed 1103
+machset 1 4 seed 1104
+stylefollow 1
+wait 200
+# (SIGNATURE: Deep Hauser RC1 had none)
+machsnd 1 3 rayon U1
+machsnd 1 2 cane temple_bell
+wait 200
+projsave 2 sa_song
+projnew
+wait 100
+tap SEQ
+tap HOME
+expect page Mode
+turn K1 1
+wait 100
+expect machmode 2
+turn ALGO 1
+wait 300
+stylefollow 1
+machset 1 1 seed 31
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+wait 200
+projsave 3 sa_third
+storesave tests/fixtures/rc1_dh.proj

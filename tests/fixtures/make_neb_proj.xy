@@ -1,0 +1,52 @@
+# A format 21 project holding a Nebula track (Nebula round Task 6, 2026-11-04), for tests/host/m12_compat_test.sh
+# (t_neb_proj_on_m12: the m12 build, 9568aea, loads T2 as OFF with its record zeroed, every other track as this build).
+# T2 on Nebula (player 7: not selectable before Task 12, so set by number; plp_eff shows a stored 7 on a synth), its three
+# pages edited through the knobs (the record written by gen_edit.c); T3 on Stars and T1 (the kit) on Euclid, records
+# edited, as the other tracks. T2's record: 24 particles, speed 35, spread 0.30, density 65 %, 3 octaves from 4, drone 40,
+# chord 5 (I-III-V) on degree 7 (P5), inversion 1, pulse 1 beat, and the marker bit 58 (fix round 1). Run by the build of Task 6:
+#   app/build/host/loom_host tests/fixtures/make_neb_proj.xy OUT
+wait 300
+bpm 117
+turn ALGO 1
+expect trk 2
+knob 2 player 7
+wait 60
+tap ARP
+expect page Nebula
+turn K2 8
+turn K4 -10
+wait 40
+turn SELECT 1
+expect page Nebula_2
+turn K1 -20
+turn K2 2
+turn K4 -30
+wait 40
+turn SELECT 1
+expect page Drone
+turn K1 5
+turn K2 7
+turn K3 1
+turn K4 3
+wait 40
+expect genkind 2 3
+expect genbits 2 2 3 3
+expect genraw 2 ef1a794115aaae050000000000000000000000
+pat 2 1 16
+step 2 1 1 60
+knob 3 player 6
+turn ALGO 1
+expect trk 3
+tap ARP
+expect page Stars
+turn K2 3
+turn K4 -10
+knob 1 player 5
+turn ALGO -2
+expect trk 1
+tap ARP
+expect page Euclid
+turn K2 3
+wait 40
+projsave 1 nebproj
+storesave tests/fixtures/neb_proj.bin

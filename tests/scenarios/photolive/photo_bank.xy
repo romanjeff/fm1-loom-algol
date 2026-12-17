@@ -1,0 +1,8 @@
+# (ps P3b, ruling A) BeatNick's configuration (PhotoSynthesis alone) takes its own photo-factory-bank.bin
+# (tests/host/make_banks.py photobank: the drums and the eight photo cores, 12 entries), and the site's factory.bin
+# (Fiber Art's names are known in every build)
+expect bank 0
+upload build/gen/photo_bank.syx
+expect bank 12
+upload build/gen/factory_bank.syx
+expect bank 12

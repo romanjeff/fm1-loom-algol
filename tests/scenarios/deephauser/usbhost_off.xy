@@ -1,0 +1,82 @@
+# up U1 (Review Focus 2): the USB MIDI host off in the build (builds/*.toml usb_host = false, upstream f32af1f's host
+# half). Run on a simulator built with the build's own manifest (tests/run_tests.sh: Deep Hauser's for the default run,
+# a manifest's own when it sets usb_host = false). Setup's SEL list has no USB PORT row; a USB-host keyboard plugged in
+# enumerates nothing (the port stays a device: no "USB MIDI connected", no crash, no stuck page); the FM-1 still works
+# as a USB MIDI device to a computer: a note in plays, a key's note goes out, the clock in locks the tempo and starts
+# the transport, the clock goes out on send
+wait 300
+listen
+projnew
+wait 50
+# Setup's SEL list: AUTOSAVE there (the list is Setup's), USB PORT not
+tap GLO
+turn SELECT 5
+expect page Setup
+tap SEL
+wait 50
+expect listopen 1
+row AUTOSAVE
+norow USB PORT
+expect usbh 0
+# a USB-MIDI keyboard on the port (as a host would see it after a powered hub): nothing enumerates, nothing is said
+usbh plug Launchkey_Mini
+wait 1000
+expect usbh 0
+unsaid USB MIDI
+unsaid NOT SUPPORTED
+usbh midi 90 3C 64
+wait 20
+expect usbh_in 0
+expect listopen 1
+expect page Setup
+# the list closes and the pages move as ever (no stuck page)
+tap SEL
+wait 50
+expect listopen 0
+tap HOME
+wait 50
+tap GLO
+turn SELECT 5
+expect page Setup
+usbh unplug
+wait 100
+expect usbh 0
+unsaid USB MIDI
+# USB device MIDI from a computer: a note on channel 3 plays track 3 (MIDI OUT on: not sent back out)
+out
+midi 92 3C 64
+wait 20
+expect voices 1
+midi 82 3C 00
+wait 20
+# a key's note goes out over USB on its track's channel
+out
+play 3 60 on
+wait 20
+expect_out USB 92 3C 64
+play 3 60 off
+wait 20
+expect_out USB 82 3C 00
+# the clock in (a new project receives): a Start and 96 clocks 25 ms apart (100 BPM; the project 120) lock the tempo and play
+expect clock 2
+expect playing 0
+midi FA
+clock 96 25
+expect playing 1
+expect tempo >97
+expect tempo <103
+midi FC
+wait 50
+expect playing 0
+# the clock out: CLOCK to send (Setup's knob 2), then PLAY: F8s go out
+turn K2 1
+wait 20
+expect clock 1
+expect clocks_out 0
+tap PLAY
+wait 500
+expect playing 1
+expect clocks_out >20
+tap PLAY
+wait 50
+expect playing 0

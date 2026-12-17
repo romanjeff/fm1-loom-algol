@@ -1,0 +1,45 @@
+# needs: songlive
+# Song machine Task 10 fix 1 (Task 8 Minor 7): a machine scene made while the resource region was missing holds house's
+# Jersey syn (snd_ref_factory 7914: LOOM-8's hats); once the region is written (here: "res 1" and a reboot, the project
+# loaded again) the scene's sound is chosen again as it is staged (ui.c snd_ref): Jersey (22009), the 909 cymbals'. The
+# scene keeps its byte (7914: the twin), so with the region gone again it is the twin once more
+res 0
+reboot
+wait 300
+bpm 124
+tap HOME
+turn K1 1
+expect machmode 2
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.1 7914
+wait 100
+expect sndloaded1 7914
+projsave 1 twinres
+res 1
+reboot
+wait 300
+tap HOME
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 300
+expect machmode 2
+expect machsnd1.1 7914
+wait 100
+expect sndloaded1 22009
+res 0
+reboot
+wait 300
+tap HOME
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 300
+expect machsnd1.1 7914
+wait 100
+expect sndloaded1 7914

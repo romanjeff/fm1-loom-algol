@@ -1,0 +1,37 @@
+# The Debug page's clock and flash id row (sm B4d-3): the clock in force as PLL1's registers give it back
+# (plat_cpu_khz: "stock" at 360 MHz, "396" when cpu_clock = 396 raised it) and the flash part's JEDEC id as the start
+# read it (plat_flash_id), here the script's: the stock clock over the Puya P25Q80, the overclock over it, then another
+# part (a UC25HQ80-like id) at stock. Each state drawn, the layout audit on every frame
+wait 300
+cpu_khz 360000
+flash_id 856014
+expect cpu_khz 360000
+expect flash_id 0x856014
+tap GLO
+turn SELECT -1
+wait 100
+expect page Debug
+drawnclear
+wait 100
+drawn clock,_flash_id
+drawn stock,_856014
+drawn 909_cymbals
+shot debug_stock.png
+cpu_khz 396000
+drawnclear
+wait 100
+drawn 396,_856014
+notdrawn stock,_856014
+shot debug_396.png
+cpu_khz 360000
+flash_id b34014
+drawnclear
+wait 100
+drawn stock,_B34014
+notdrawn 856014
+# the host's own: no clock read (0), no id (0)
+cpu_khz 0
+flash_id 0
+drawnclear
+wait 100
+drawn 0,_000000

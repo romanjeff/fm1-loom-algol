@@ -1,0 +1,104 @@
+# t_jacq_absent_load (song machine Task 1, S11: Jacquard out of BeatNick and Deep Hauser; Knit covers it). Run by the
+# lean simulator (tests/run_tests.sh: LOOM_MODS= sh build.sh --host, kept as ${LN}_lean_host: no module), as the
+# builds without Jacquard play. A project saved with track 4 on Jacquard (tests/fixtures/f21_jacq.proj,
+# tests/fixtures/make_f21_jacq.xy: its table 6, scan 77, volume 101, cutoff 90, two notes; user preset 5 the same sound)
+# loads with track 4 as knit at knit's knob defaults, the rest of its sound kept, and it plays; the engine picker walks
+# knit, rayon, bellows ... and never offers jacquard (2); a write of 2 (a MIDI CC, a script: set_tp) leaves knit; the
+# user preset saved from Jacquard loads as knit; the first start (no store) puts knit on track 4. (Its other half, the build with
+# Jacquard: tests/scenarios/jacq_present.xy)
+# the first start (no store: project.c project_defaults, its ORDER): track 4 on knit, not jacquard
+wait 300
+expect par4.engine 0
+storeload tests/fixtures/f21_jacq.proj
+reboot
+wait 400
+expect tempo 97
+expect trk 4
+expect note 4 1 1 60
+expect par4.engine 0
+expect epar4.engine 0
+expect par4.e1 0
+expect par4.e2 20
+expect par4.e3 1
+expect par4.e4 0
+# the second page at knit's defaults (x1 osc 2 in unison, 64; a jacquard sound holds 0 there: it has no second page)
+expect par4.x1 64
+expect par4.x2 0
+expect par4.x3 0
+expect par4.x4 0
+expect par4.volume 101
+expect par4.cut 90
+# it plays (knit's voice)
+peakreset
+play 4 60 on
+wait 80
+expect voices >0
+expect peak_db_min -40
+play 4 60 off
+wait 1500
+# the picker (SEL's ENGINE row): knit, rayon, then bellows (2 skipped), and back
+tap EDIT
+tap SEL
+row ENGINE
+turn ALGO -30
+tap SEL
+expect par4.engine 0
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par4.engine 1
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par4.engine 3
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par4.engine 1
+tap HOME
+# EDIT held with ALGORITHM (ui.c eg_step): rayon, then bellows
+tap EDIT
+press EDIT
+turn ALGO 1
+release EDIT
+wait 40
+expect par4.engine 3
+press EDIT
+turn ALGO -1
+release EDIT
+wait 40
+expect par4.engine 1
+tap HOME
+# a write of 2 (set_tp: the setter a MIDI CC or a script reaches) leaves knit, at knit's knobs
+knob 4 e1 77
+knob 4 engine 2
+expect par4.engine 0
+wait 40
+expect epar4.engine 0
+expect par4.e1 0
+# the user preset saved from Jacquard: knit, its knobs at knit's defaults, the rest its own
+knob 4 engine rayon
+expect par4.engine 1
+preset 4 U5
+expect par4.engine 0
+expect par4.e1 0
+expect par4.e2 20
+expect par4.volume 101
+# a raw 2 (a stored byte no loader saw): the voice plays knit (synth.c PE), and a save and restart loads it as knit
+param 4 engine 2
+param 4 e1 13
+expect par4.engine 2
+peakreset
+play 4 62 on
+wait 80
+expect peak_db_min -40
+play 4 62 off
+wait 1500
+projsave 1
+reboot
+wait 400
+expect par4.engine 0
+expect par4.e1 0

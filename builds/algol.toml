@@ -1,0 +1,17 @@
+# Algol: the algol build (package FM-1_83xxxx), its own boot card; no sound packs (LOOM_PACKS empty: the owner, 2026-11-05); modules: Jacquard, Voile,
+# the song machine and the fugue machine (owner 2026-12-08; up U15b), both held back
+# here as in Deep Hauser and BeatNick (LOOM_SONG_LIVE / LOOM_FUGUE_LIVE 0 until a package's env sets them: tools/mods.py); no signature track (no
+# pack: SIG_PACK 0, track 5 plays its scene's own player, as the Loom-Roman Edition); large type out (owner 2026-12-08;
+# its B, M and L faces in the resource region, as Deep Hauser's and BeatNick's)
+name = "algol"
+id_prefix = "FM-1_83"
+usb_product = "Algol FM-1"
+env = ["LOOM_SPLASH_ART=../builds/algol_splash.txt", "LOOM_PACKS=", "LOOM_MODS=jacquard,voile,song,fugue"]
+resources_what = "the 909 cymbals and the fonts"   # (the installer's words: its B, M and L faces, tools/gen_res.py; large type out, up U15b)
+resources_what_ja = "909 のシンバルとフォント"
+cpu_clock = 396   # the overclock, every build's (owner 2026-12-15; Deep Hauser's since 2026-11-18): raised over the Puya P25Q80 (0x856014) only, fm1-base FM1B_CPU396_PART_OK; any other part runs at the stock 360. A 20-minute soak on each unit it goes on (private notes)
+usb_host = false               # the USB MIDI host off (Setup's USB PORT gone; owner 2026-11-27: every build; upstream f32af1f): its ~3.8 KB of flash for the app
+app_end = 0x94000              # the app area [0x4000, 0x94000): a 4,096 B bigger slot, 585,660 B (owner 2026-11-27; fm1-base 03fe71b, up U9). Its first install on a unit writes V15's factory settings sector 0x93000: dump it first (builds/INSTALL_0x94000.md)
+toolchain = "llvm"             # the open LLVM toolchain (owner 2026-12-06: Algol and Loom-Roman switch too; up U14L). Its JieLi twin (FM1B_TOOLCHAIN=jieli) is built beside every
+                               # package; with the song and fugue live it does not fit the app slot: reported, no JieLi fallback image (up U15b; up R1). builds/LLVM_TRIAL.md
+llvm_final_os = ["seq/pattern.c", "seq/euclid.c", "seq/con_tables.c", "seq/seq.c", "seq/nebula.c", "seq/neb_tables.c", "seq/mach.c", "seq/song.c"]   # the seq units -Os under LLVM only (base/tools/build.py llvm_final_os; DH and BN have them in final_os for both): LLVM -O2 divides by a constant with a 64-bit multiply near the function edges (Algol and Loom-Roman under LLVM without it: XHIT mod12 + unlisted near32 sites, up U14L); the JieLi image keeps -O2

@@ -1,0 +1,58 @@
+# The sample picker offers the drums (rows 0..3) and the live packs' cores (rows 48..: Fiber Art's once the pack is live,
+# LOOM_FIBER_LIVE; none in this build: tests/scenarios/nopack/, no pack) and nothing else (Fiber Art Tasks 2 and 3b). Hidden: 4..11 (sweep .. vinyl, out
+# of the factory set), 12..15 (the breaks, no install route since 0.12) and 16..47 (the former user slots: no user
+# samples since Task 3b). K1 turned from a hidden row leaves it for the nearest offered row the way it turned (none
+# that way: the nearest the other), on the kit's sample model and on a lock (dsp/sample.h smp_near, ui.c smp_pass).
+# tests/host/smp_scan_test.sh covers the live build (the cores offered after 3).
+wait 300
+# the kit's sample model on key 11 (fm's)
+# (track 1, the kit, selected at the start)
+expect trk 1
+tap EDIT
+tapkey b10
+turn SELECT 1
+turn K1 1
+expect par1.d11.model 10
+turn SELECT -1
+param 1 d11.k1 3
+wait 40
+turn K1 1
+expect par1.d11.k1 3
+turn K1 -1
+expect par1.d11.k1 2
+# an old project's hidden rows (a gone instrument, a break, a former user slot): back to 3 whichever way
+param 1 d11.k1 5
+turn K1 -1
+expect par1.d11.k1 3
+param 1 d11.k1 11
+turn K1 1
+expect par1.d11.k1 3
+param 1 d11.k1 15
+turn K1 -1
+expect par1.d11.k1 3
+param 1 d11.k1 20
+turn K1 1
+expect par1.d11.k1 3
+param 1 d11.k1 47
+turn K1 -1
+expect par1.d11.k1 3
+# a lock on step 1 (held, then EDIT: key 11's K1, ui.c smp_pass on the lock lane), from 3 up: stays 3; then down: 2
+param 1 d11.k1 3
+tap SEQ
+key w0 down
+wait 100
+tap EDIT
+wait 40
+turn K1 1
+key w0 up
+wait 40
+expect lockv 1 1 1 d11.k1 3
+tap SEQ
+key w0 down
+wait 100
+tap EDIT
+wait 40
+turn K1 -1
+key w0 up
+wait 40
+expect lockv 1 1 1 d11.k1 2

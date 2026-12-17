@@ -1,0 +1,193 @@
+# needs: fugue
+# Fugue Task 1 (risk 6; the plan's Review Focus 2), on the default simulator: every module, the fugue module among them,
+# held back (MOD_FUGUE 1, FUGUE_LIVE 0) and the song machine held back too (SONG_LIVE 0). A pin, not a RED, at Task 1: a
+# player 13 read OFF there as 13 % NPL. From Task 5a 13 is the fugue's voice (PL_FUGUE, NPL 14), and it reads OFF here by
+# plp_eff's gate (PLP_HAS_FUGUE 0), the picker skips it (plp_selectable) and TP_PLAYER's range stops below it (synth.c
+# PLAYER_HI_SYNTH; synth_test pins the range). Its codec twin is tests/host/fg_codec_test.c (sub-kind 7, the sentinel, the
+# scene byte); its song-live twin tests/scenarios/dhfugue/fg_held_songlive.xy.
+#   t_load_f23        tests/fixtures/f23_song_rsv0.proj (a song scene, rsv 0, a Bass record: make_f23_song_rsv0.xy) loads
+#                     as it did: the pattern store byte-equal (patshash), track 2's Bass record bit-equal (genraw), its
+#                     scene still a machine scene; compose, as the song machine is held back here (mach_clamp), its
+#                     players OFF (plp_load)
+#   t_player13_off    "param T player 13" (a script, as a CC would: no CC maps TP_PLAYER, midicc.c CC_TRK): the byte is
+#                     raw, the player in force reads OFF (pltype), on a kit (track 1) and a synth (track 2)
+#   t_picker_no13     track 5's player knob turned past its top stops at Nebula (7): the picker never offers 13
+# Fugue Task 16 (t_manifests_fugue_hidden): the Deep Hauser and BeatNick manifests carry the fugue module held back
+# (LOOM_MODS=song,fugue, FUGUE_LIVE 0, the song machine held too: SONG_LIVE 0), so their matrix builds run this file
+# as well (# needs: fugue; Algol, without the module, skips it); the default simulator runs it as before.
+#   t_no_fugue_mode   page 1's KNOB 1 turned up and down, a detent at a time: the mode stays compose (no fugue mode,
+#                     nor a held song's), no question asked
+#   t_cc_refused      every CC (0-127) at 127 on tracks 1-8's channels (1-8; midicc.c: no CC maps TP_PLAYER, the
+#                     fugue's 13 never reachable): no track's player byte 13, none in force (pltype)
+wait 300
+listen
+# t_load_f23
+storeload tests/fixtures/f23_song_rsv0.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect patshash cfcde96f
+expect genraw 2 d3280b02d00300000000000000000000000000
+expect genraw 1 00000000000000000000000000000000000000
+expect genkind 2 3
+expect machver 1
+expect machscenes 1
+expect machmode 0
+expect machpl1.1 0
+expect machpl1.2 0
+expect machpl1.3 0
+expect machpl1.4 0
+expect par1.player 0
+expect par2.player 0
+# t_player13_off
+param 1 player 13
+wait 40
+expect pltype1 0
+param 2 player 13
+wait 40
+expect pltype2 0
+# t_picker_no13
+tap SEQ
+expect page Steps
+expect trk 2
+turn ALGO 3
+expect trk 5
+tap ARP
+wait 60
+expect page Players
+expect par5.player 0
+turn K1 40
+wait 60
+expect page Nebula
+expect par5.player 7
+expect pltype5 7
+# (the project as loaded, apart from the two player bytes and track 5's: still byte-equal past them)
+expect genraw 2 d3280b02d00300000000000000000000000000
+# t_no_fugue_mode
+tap HOME
+expect page Mode
+expect machmode 0
+turn K1 1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 -1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 -1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 -1
+wait 40
+expect listopen 0
+expect machmode 0
+turn K1 -1
+wait 40
+expect listopen 0
+expect machmode 0
+# t_cc_refused
+param 1 player 0
+param 2 player 0
+wait 40
+midiq B0:00:7F B0:01:7F B0:02:7F B0:03:7F B0:04:7F B0:05:7F B0:06:7F B0:07:7F B0:08:7F B0:09:7F B0:0A:7F B0:0B:7F B0:0C:7F B0:0D:7F B0:0E:7F B0:0F:7F
+midiq B0:10:7F B0:11:7F B0:12:7F B0:13:7F B0:14:7F B0:15:7F B0:16:7F B0:17:7F B0:18:7F B0:19:7F B0:1A:7F B0:1B:7F B0:1C:7F B0:1D:7F B0:1E:7F B0:1F:7F
+midiq B0:20:7F B0:21:7F B0:22:7F B0:23:7F B0:24:7F B0:25:7F B0:26:7F B0:27:7F B0:28:7F B0:29:7F B0:2A:7F B0:2B:7F B0:2C:7F B0:2D:7F B0:2E:7F B0:2F:7F
+midiq B0:30:7F B0:31:7F B0:32:7F B0:33:7F B0:34:7F B0:35:7F B0:36:7F B0:37:7F B0:38:7F B0:39:7F B0:3A:7F B0:3B:7F B0:3C:7F B0:3D:7F B0:3E:7F B0:3F:7F
+midiq B0:40:7F B0:41:7F B0:42:7F B0:43:7F B0:44:7F B0:45:7F B0:46:7F B0:47:7F B0:48:7F B0:49:7F B0:4A:7F B0:4B:7F B0:4C:7F B0:4D:7F B0:4E:7F B0:4F:7F
+midiq B0:50:7F B0:51:7F B0:52:7F B0:53:7F B0:54:7F B0:55:7F B0:56:7F B0:57:7F B0:58:7F B0:59:7F B0:5A:7F B0:5B:7F B0:5C:7F B0:5D:7F B0:5E:7F B0:5F:7F
+midiq B0:60:7F B0:61:7F B0:62:7F B0:63:7F B0:64:7F B0:65:7F B0:66:7F B0:67:7F B0:68:7F B0:69:7F B0:6A:7F B0:6B:7F B0:6C:7F B0:6D:7F B0:6E:7F B0:6F:7F
+midiq B0:70:7F B0:71:7F B0:72:7F B0:73:7F B0:74:7F B0:75:7F B0:76:7F B0:77:7F B0:78:7F B0:79:7F B0:7A:7F B0:7B:7F B0:7C:7F B0:7D:7F B0:7E:7F B0:7F:7F
+wait 20
+midiq B1:00:7F B1:01:7F B1:02:7F B1:03:7F B1:04:7F B1:05:7F B1:06:7F B1:07:7F B1:08:7F B1:09:7F B1:0A:7F B1:0B:7F B1:0C:7F B1:0D:7F B1:0E:7F B1:0F:7F
+midiq B1:10:7F B1:11:7F B1:12:7F B1:13:7F B1:14:7F B1:15:7F B1:16:7F B1:17:7F B1:18:7F B1:19:7F B1:1A:7F B1:1B:7F B1:1C:7F B1:1D:7F B1:1E:7F B1:1F:7F
+midiq B1:20:7F B1:21:7F B1:22:7F B1:23:7F B1:24:7F B1:25:7F B1:26:7F B1:27:7F B1:28:7F B1:29:7F B1:2A:7F B1:2B:7F B1:2C:7F B1:2D:7F B1:2E:7F B1:2F:7F
+midiq B1:30:7F B1:31:7F B1:32:7F B1:33:7F B1:34:7F B1:35:7F B1:36:7F B1:37:7F B1:38:7F B1:39:7F B1:3A:7F B1:3B:7F B1:3C:7F B1:3D:7F B1:3E:7F B1:3F:7F
+midiq B1:40:7F B1:41:7F B1:42:7F B1:43:7F B1:44:7F B1:45:7F B1:46:7F B1:47:7F B1:48:7F B1:49:7F B1:4A:7F B1:4B:7F B1:4C:7F B1:4D:7F B1:4E:7F B1:4F:7F
+midiq B1:50:7F B1:51:7F B1:52:7F B1:53:7F B1:54:7F B1:55:7F B1:56:7F B1:57:7F B1:58:7F B1:59:7F B1:5A:7F B1:5B:7F B1:5C:7F B1:5D:7F B1:5E:7F B1:5F:7F
+midiq B1:60:7F B1:61:7F B1:62:7F B1:63:7F B1:64:7F B1:65:7F B1:66:7F B1:67:7F B1:68:7F B1:69:7F B1:6A:7F B1:6B:7F B1:6C:7F B1:6D:7F B1:6E:7F B1:6F:7F
+midiq B1:70:7F B1:71:7F B1:72:7F B1:73:7F B1:74:7F B1:75:7F B1:76:7F B1:77:7F B1:78:7F B1:79:7F B1:7A:7F B1:7B:7F B1:7C:7F B1:7D:7F B1:7E:7F B1:7F:7F
+wait 20
+midiq B2:00:7F B2:01:7F B2:02:7F B2:03:7F B2:04:7F B2:05:7F B2:06:7F B2:07:7F B2:08:7F B2:09:7F B2:0A:7F B2:0B:7F B2:0C:7F B2:0D:7F B2:0E:7F B2:0F:7F
+midiq B2:10:7F B2:11:7F B2:12:7F B2:13:7F B2:14:7F B2:15:7F B2:16:7F B2:17:7F B2:18:7F B2:19:7F B2:1A:7F B2:1B:7F B2:1C:7F B2:1D:7F B2:1E:7F B2:1F:7F
+midiq B2:20:7F B2:21:7F B2:22:7F B2:23:7F B2:24:7F B2:25:7F B2:26:7F B2:27:7F B2:28:7F B2:29:7F B2:2A:7F B2:2B:7F B2:2C:7F B2:2D:7F B2:2E:7F B2:2F:7F
+midiq B2:30:7F B2:31:7F B2:32:7F B2:33:7F B2:34:7F B2:35:7F B2:36:7F B2:37:7F B2:38:7F B2:39:7F B2:3A:7F B2:3B:7F B2:3C:7F B2:3D:7F B2:3E:7F B2:3F:7F
+midiq B2:40:7F B2:41:7F B2:42:7F B2:43:7F B2:44:7F B2:45:7F B2:46:7F B2:47:7F B2:48:7F B2:49:7F B2:4A:7F B2:4B:7F B2:4C:7F B2:4D:7F B2:4E:7F B2:4F:7F
+midiq B2:50:7F B2:51:7F B2:52:7F B2:53:7F B2:54:7F B2:55:7F B2:56:7F B2:57:7F B2:58:7F B2:59:7F B2:5A:7F B2:5B:7F B2:5C:7F B2:5D:7F B2:5E:7F B2:5F:7F
+midiq B2:60:7F B2:61:7F B2:62:7F B2:63:7F B2:64:7F B2:65:7F B2:66:7F B2:67:7F B2:68:7F B2:69:7F B2:6A:7F B2:6B:7F B2:6C:7F B2:6D:7F B2:6E:7F B2:6F:7F
+midiq B2:70:7F B2:71:7F B2:72:7F B2:73:7F B2:74:7F B2:75:7F B2:76:7F B2:77:7F B2:78:7F B2:79:7F B2:7A:7F B2:7B:7F B2:7C:7F B2:7D:7F B2:7E:7F B2:7F:7F
+wait 20
+midiq B3:00:7F B3:01:7F B3:02:7F B3:03:7F B3:04:7F B3:05:7F B3:06:7F B3:07:7F B3:08:7F B3:09:7F B3:0A:7F B3:0B:7F B3:0C:7F B3:0D:7F B3:0E:7F B3:0F:7F
+midiq B3:10:7F B3:11:7F B3:12:7F B3:13:7F B3:14:7F B3:15:7F B3:16:7F B3:17:7F B3:18:7F B3:19:7F B3:1A:7F B3:1B:7F B3:1C:7F B3:1D:7F B3:1E:7F B3:1F:7F
+midiq B3:20:7F B3:21:7F B3:22:7F B3:23:7F B3:24:7F B3:25:7F B3:26:7F B3:27:7F B3:28:7F B3:29:7F B3:2A:7F B3:2B:7F B3:2C:7F B3:2D:7F B3:2E:7F B3:2F:7F
+midiq B3:30:7F B3:31:7F B3:32:7F B3:33:7F B3:34:7F B3:35:7F B3:36:7F B3:37:7F B3:38:7F B3:39:7F B3:3A:7F B3:3B:7F B3:3C:7F B3:3D:7F B3:3E:7F B3:3F:7F
+midiq B3:40:7F B3:41:7F B3:42:7F B3:43:7F B3:44:7F B3:45:7F B3:46:7F B3:47:7F B3:48:7F B3:49:7F B3:4A:7F B3:4B:7F B3:4C:7F B3:4D:7F B3:4E:7F B3:4F:7F
+midiq B3:50:7F B3:51:7F B3:52:7F B3:53:7F B3:54:7F B3:55:7F B3:56:7F B3:57:7F B3:58:7F B3:59:7F B3:5A:7F B3:5B:7F B3:5C:7F B3:5D:7F B3:5E:7F B3:5F:7F
+midiq B3:60:7F B3:61:7F B3:62:7F B3:63:7F B3:64:7F B3:65:7F B3:66:7F B3:67:7F B3:68:7F B3:69:7F B3:6A:7F B3:6B:7F B3:6C:7F B3:6D:7F B3:6E:7F B3:6F:7F
+midiq B3:70:7F B3:71:7F B3:72:7F B3:73:7F B3:74:7F B3:75:7F B3:76:7F B3:77:7F B3:78:7F B3:79:7F B3:7A:7F B3:7B:7F B3:7C:7F B3:7D:7F B3:7E:7F B3:7F:7F
+wait 20
+midiq B4:00:7F B4:01:7F B4:02:7F B4:03:7F B4:04:7F B4:05:7F B4:06:7F B4:07:7F B4:08:7F B4:09:7F B4:0A:7F B4:0B:7F B4:0C:7F B4:0D:7F B4:0E:7F B4:0F:7F
+midiq B4:10:7F B4:11:7F B4:12:7F B4:13:7F B4:14:7F B4:15:7F B4:16:7F B4:17:7F B4:18:7F B4:19:7F B4:1A:7F B4:1B:7F B4:1C:7F B4:1D:7F B4:1E:7F B4:1F:7F
+midiq B4:20:7F B4:21:7F B4:22:7F B4:23:7F B4:24:7F B4:25:7F B4:26:7F B4:27:7F B4:28:7F B4:29:7F B4:2A:7F B4:2B:7F B4:2C:7F B4:2D:7F B4:2E:7F B4:2F:7F
+midiq B4:30:7F B4:31:7F B4:32:7F B4:33:7F B4:34:7F B4:35:7F B4:36:7F B4:37:7F B4:38:7F B4:39:7F B4:3A:7F B4:3B:7F B4:3C:7F B4:3D:7F B4:3E:7F B4:3F:7F
+midiq B4:40:7F B4:41:7F B4:42:7F B4:43:7F B4:44:7F B4:45:7F B4:46:7F B4:47:7F B4:48:7F B4:49:7F B4:4A:7F B4:4B:7F B4:4C:7F B4:4D:7F B4:4E:7F B4:4F:7F
+midiq B4:50:7F B4:51:7F B4:52:7F B4:53:7F B4:54:7F B4:55:7F B4:56:7F B4:57:7F B4:58:7F B4:59:7F B4:5A:7F B4:5B:7F B4:5C:7F B4:5D:7F B4:5E:7F B4:5F:7F
+midiq B4:60:7F B4:61:7F B4:62:7F B4:63:7F B4:64:7F B4:65:7F B4:66:7F B4:67:7F B4:68:7F B4:69:7F B4:6A:7F B4:6B:7F B4:6C:7F B4:6D:7F B4:6E:7F B4:6F:7F
+midiq B4:70:7F B4:71:7F B4:72:7F B4:73:7F B4:74:7F B4:75:7F B4:76:7F B4:77:7F B4:78:7F B4:79:7F B4:7A:7F B4:7B:7F B4:7C:7F B4:7D:7F B4:7E:7F B4:7F:7F
+wait 20
+midiq B5:00:7F B5:01:7F B5:02:7F B5:03:7F B5:04:7F B5:05:7F B5:06:7F B5:07:7F B5:08:7F B5:09:7F B5:0A:7F B5:0B:7F B5:0C:7F B5:0D:7F B5:0E:7F B5:0F:7F
+midiq B5:10:7F B5:11:7F B5:12:7F B5:13:7F B5:14:7F B5:15:7F B5:16:7F B5:17:7F B5:18:7F B5:19:7F B5:1A:7F B5:1B:7F B5:1C:7F B5:1D:7F B5:1E:7F B5:1F:7F
+midiq B5:20:7F B5:21:7F B5:22:7F B5:23:7F B5:24:7F B5:25:7F B5:26:7F B5:27:7F B5:28:7F B5:29:7F B5:2A:7F B5:2B:7F B5:2C:7F B5:2D:7F B5:2E:7F B5:2F:7F
+midiq B5:30:7F B5:31:7F B5:32:7F B5:33:7F B5:34:7F B5:35:7F B5:36:7F B5:37:7F B5:38:7F B5:39:7F B5:3A:7F B5:3B:7F B5:3C:7F B5:3D:7F B5:3E:7F B5:3F:7F
+midiq B5:40:7F B5:41:7F B5:42:7F B5:43:7F B5:44:7F B5:45:7F B5:46:7F B5:47:7F B5:48:7F B5:49:7F B5:4A:7F B5:4B:7F B5:4C:7F B5:4D:7F B5:4E:7F B5:4F:7F
+midiq B5:50:7F B5:51:7F B5:52:7F B5:53:7F B5:54:7F B5:55:7F B5:56:7F B5:57:7F B5:58:7F B5:59:7F B5:5A:7F B5:5B:7F B5:5C:7F B5:5D:7F B5:5E:7F B5:5F:7F
+midiq B5:60:7F B5:61:7F B5:62:7F B5:63:7F B5:64:7F B5:65:7F B5:66:7F B5:67:7F B5:68:7F B5:69:7F B5:6A:7F B5:6B:7F B5:6C:7F B5:6D:7F B5:6E:7F B5:6F:7F
+midiq B5:70:7F B5:71:7F B5:72:7F B5:73:7F B5:74:7F B5:75:7F B5:76:7F B5:77:7F B5:78:7F B5:79:7F B5:7A:7F B5:7B:7F B5:7C:7F B5:7D:7F B5:7E:7F B5:7F:7F
+wait 20
+midiq B6:00:7F B6:01:7F B6:02:7F B6:03:7F B6:04:7F B6:05:7F B6:06:7F B6:07:7F B6:08:7F B6:09:7F B6:0A:7F B6:0B:7F B6:0C:7F B6:0D:7F B6:0E:7F B6:0F:7F
+midiq B6:10:7F B6:11:7F B6:12:7F B6:13:7F B6:14:7F B6:15:7F B6:16:7F B6:17:7F B6:18:7F B6:19:7F B6:1A:7F B6:1B:7F B6:1C:7F B6:1D:7F B6:1E:7F B6:1F:7F
+midiq B6:20:7F B6:21:7F B6:22:7F B6:23:7F B6:24:7F B6:25:7F B6:26:7F B6:27:7F B6:28:7F B6:29:7F B6:2A:7F B6:2B:7F B6:2C:7F B6:2D:7F B6:2E:7F B6:2F:7F
+midiq B6:30:7F B6:31:7F B6:32:7F B6:33:7F B6:34:7F B6:35:7F B6:36:7F B6:37:7F B6:38:7F B6:39:7F B6:3A:7F B6:3B:7F B6:3C:7F B6:3D:7F B6:3E:7F B6:3F:7F
+midiq B6:40:7F B6:41:7F B6:42:7F B6:43:7F B6:44:7F B6:45:7F B6:46:7F B6:47:7F B6:48:7F B6:49:7F B6:4A:7F B6:4B:7F B6:4C:7F B6:4D:7F B6:4E:7F B6:4F:7F
+midiq B6:50:7F B6:51:7F B6:52:7F B6:53:7F B6:54:7F B6:55:7F B6:56:7F B6:57:7F B6:58:7F B6:59:7F B6:5A:7F B6:5B:7F B6:5C:7F B6:5D:7F B6:5E:7F B6:5F:7F
+midiq B6:60:7F B6:61:7F B6:62:7F B6:63:7F B6:64:7F B6:65:7F B6:66:7F B6:67:7F B6:68:7F B6:69:7F B6:6A:7F B6:6B:7F B6:6C:7F B6:6D:7F B6:6E:7F B6:6F:7F
+midiq B6:70:7F B6:71:7F B6:72:7F B6:73:7F B6:74:7F B6:75:7F B6:76:7F B6:77:7F B6:78:7F B6:79:7F B6:7A:7F B6:7B:7F B6:7C:7F B6:7D:7F B6:7E:7F B6:7F:7F
+wait 20
+midiq B7:00:7F B7:01:7F B7:02:7F B7:03:7F B7:04:7F B7:05:7F B7:06:7F B7:07:7F B7:08:7F B7:09:7F B7:0A:7F B7:0B:7F B7:0C:7F B7:0D:7F B7:0E:7F B7:0F:7F
+midiq B7:10:7F B7:11:7F B7:12:7F B7:13:7F B7:14:7F B7:15:7F B7:16:7F B7:17:7F B7:18:7F B7:19:7F B7:1A:7F B7:1B:7F B7:1C:7F B7:1D:7F B7:1E:7F B7:1F:7F
+midiq B7:20:7F B7:21:7F B7:22:7F B7:23:7F B7:24:7F B7:25:7F B7:26:7F B7:27:7F B7:28:7F B7:29:7F B7:2A:7F B7:2B:7F B7:2C:7F B7:2D:7F B7:2E:7F B7:2F:7F
+midiq B7:30:7F B7:31:7F B7:32:7F B7:33:7F B7:34:7F B7:35:7F B7:36:7F B7:37:7F B7:38:7F B7:39:7F B7:3A:7F B7:3B:7F B7:3C:7F B7:3D:7F B7:3E:7F B7:3F:7F
+midiq B7:40:7F B7:41:7F B7:42:7F B7:43:7F B7:44:7F B7:45:7F B7:46:7F B7:47:7F B7:48:7F B7:49:7F B7:4A:7F B7:4B:7F B7:4C:7F B7:4D:7F B7:4E:7F B7:4F:7F
+midiq B7:50:7F B7:51:7F B7:52:7F B7:53:7F B7:54:7F B7:55:7F B7:56:7F B7:57:7F B7:58:7F B7:59:7F B7:5A:7F B7:5B:7F B7:5C:7F B7:5D:7F B7:5E:7F B7:5F:7F
+midiq B7:60:7F B7:61:7F B7:62:7F B7:63:7F B7:64:7F B7:65:7F B7:66:7F B7:67:7F B7:68:7F B7:69:7F B7:6A:7F B7:6B:7F B7:6C:7F B7:6D:7F B7:6E:7F B7:6F:7F
+midiq B7:70:7F B7:71:7F B7:72:7F B7:73:7F B7:74:7F B7:75:7F B7:76:7F B7:77:7F B7:78:7F B7:79:7F B7:7A:7F B7:7B:7F B7:7C:7F B7:7D:7F B7:7E:7F B7:7F:7F
+wait 20
+wait 100
+expect machmode 0
+expect par1.player <13
+expect pltype1 <13
+expect par2.player <13
+expect pltype2 <13
+expect par3.player <13
+expect pltype3 <13
+expect par4.player <13
+expect pltype4 <13
+expect par5.player <13
+expect pltype5 <13
+expect par6.player <13
+expect pltype6 <13
+expect par7.player <13
+expect pltype7 <13
+expect par8.player <13
+expect pltype8 <13

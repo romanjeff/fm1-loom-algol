@@ -1,0 +1,191 @@
+# PRESET on a generator page steps the generator, never the sound: the track's preset and every sound byte are what
+# they were when the page was entered, through PRESET detents, knob turns and player changes (synth T2 and kit T1).
+# Controls prove the check can fail: PRESET on Engine and on a Players page with no generator do change the sound.
+wait 300
+turn ALGO 1
+expect trk 2
+# put T2 on a preset that is not its engine's first, so a jump to "preset 1" would show
+tap EDIT
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+soundsnap 2
+turn PRESET 1
+wait 80
+expect sounddiff 2
+turn PRESET -1
+wait 80
+soundsnap 2
+# control: the Players page with the player off still steps the sound (as before this feature); its sound rows are on
+# EDIT's list since upstream 0.10
+tap ARP
+expect page Players
+turn PRESET 1
+wait 80
+expect sounddiff 2
+turn PRESET -1
+wait 80
+soundsnap 2
+tap SEL
+expect listhas PRESET 0
+tap HOME
+# EUCLID: every page, detents both ways, knob turns
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 5
+expect soundsame 2
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+expect gsel 3
+turn PRESET 1
+wait 80
+expect gsel 0
+turn PRESET -1
+wait 80
+expect gsel 3
+expect soundsame 2
+turn SELECT 1
+turn PRESET 1
+wait 80
+turn PRESET -1
+wait 80
+turn K3 3
+wait 120
+expect soundsame 2
+turn SELECT 1
+expect page Euclid_GEN
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+turn PRESET -1
+wait 80
+turn K1 1
+wait 120
+expect soundsame 2
+# the SEL list on a generator page has no sound rows, so PRESET inside the list cannot load one either
+tap SEL
+expect listhas PRESET 0
+expect listhas ENGINE 0
+expect listhas SCRAMBLE 0
+expect listhas RESET_SOUND 0
+expect listhas BAKE_TO_STEPS 1
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+tap HOME
+expect soundsame 2
+# STARS: the catalog is PRESET's
+tap ARP
+turn K1 1
+wait 120
+expect par2.player 6
+expect page Stars
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+expect genbits 2 2 5 3
+expect soundsame 2
+turn PRESET -1
+wait 80
+expect genbits 2 2 5 2
+turn SELECT 1
+turn PRESET 1
+wait 80
+turn K1 2
+wait 120
+turn SELECT 1
+turn PRESET 1
+wait 80
+turn K3 -2
+wait 120
+turn K4 1
+wait 120
+expect soundsame 2
+tap SEL
+expect listhas PRESET 0
+expect listhas RESET_GENERATORS 1
+tap HOME
+# player changes among OFF, EUCLID, STARS and the others: the sound stays (on random, the 8 bytes it shares with the
+# arp hold random's own knobs while it plays: ui.c player_knobs_follow, pristine only; back to the arp's on leaving)
+tap ARP
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+expect par2.player 4
+expect par2.p1 64
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+expect par2.player 0
+expect soundsame 2
+# and the Engine page still steps the sound (the control again, after all of it)
+tap EDIT
+turn PRESET 1
+wait 80
+expect sounddiff 2
+# a kit: the same
+turn ALGO -1
+expect trk 1
+tap EDIT
+soundsnap 1
+tap ARP
+turn K1 1
+wait 120
+expect par1.player 5
+turn PRESET 1
+wait 80
+turn PRESET -1
+wait 80
+turn SELECT 1
+turn PRESET 1
+wait 80
+turn SELECT 1
+turn PRESET 1
+wait 80
+expect soundsame 1
+# (K1 changes the player on the first page only: back to it from the Euclid GEN page)
+tap ARP
+turn K1 1
+wait 120
+expect par1.player 6
+turn PRESET 1
+wait 80
+turn SELECT -1
+turn PRESET 1
+wait 80
+turn SELECT -1
+turn PRESET -1
+wait 80
+expect soundsame 1
+# the sound rows on EDIT's list (upstream 0.10 on), on the synth track of the control above
+turn ALGO 1
+expect trk 2
+tap EDIT
+tap SEL
+expect listhas PRESET 1
+tap HOME

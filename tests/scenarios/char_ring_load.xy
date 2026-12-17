@@ -1,0 +1,131 @@
+# the ring character type cut (song machine Task 18d, owner 2026-11-15): its number (4) stays in the format, reserved,
+# and loads as off. A project saved with ring on T2 (a synth: amount 90, tone 48, mix 110) and on T1 (the kit), a lock of
+# ring on T2's pattern 1 step 1, user preset 1 and user kit 1 holding ring (tests/fixtures/ring_proj.bin,
+# tests/fixtures/make_ring_proj.xy) loads with every one of them off, the other character knobs kept; the knob and the
+# page show off; it plays as off; it saves back as off; the type walks (PRESET, K1) skip 4 both ways; a write of 4 (a
+# script, a MIDI CC's path: set_tp) never lands on it; an undo past a load restores off, never ring
+storeload tests/fixtures/ring_proj.bin
+reboot
+wait 400
+expect tempo 113
+# t_ring_load: the tracks' bytes, the engine's, the other knobs kept
+expect par2.ctype 0
+expect epar2.ctype 0
+expect par2.camt 90
+expect par2.ctone 48
+expect par2.cmix 110
+expect par1.ctype 0
+expect epar1.ctype 0
+expect text 2 ctype off
+expect text 1 ctype off
+# t_ring_lock: the lock on T2's step 1 is off's
+expect lockv 2 1 1 ctype 0
+# t_ring_page: the Character page shows off, never ring
+turn ALGO 1
+expect trk 2
+tap FX
+expect page Character
+drawnclear
+wait 60
+drawn off
+notdrawn ring
+# t_ring_save: saved back, the slot holds off (as stored, before any load map)
+projsave 2 ringoff
+expect storedpar 2 2 ctype 0
+expect storedpar 2 1 ctype 0
+# t_ring_walk: PRESET from crush up lands on tilt, from tilt down on crush; K1 the same; never 4, never said or drawn
+knob 2 ctype crush
+expect par2.ctype 3
+said_none
+drawnclear
+turn PRESET 1
+expect par2.ctype 5
+turn PRESET -1
+expect par2.ctype 3
+spin K1 1
+expect par2.ctype 5
+spin K1 -1
+expect par2.ctype 3
+turn PRESET -3
+expect par2.ctype 0
+turn PRESET -1
+expect par2.ctype 7
+turn PRESET 1
+expect par2.ctype 0
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect par2.ctype 5
+turn PRESET 1
+turn PRESET 1
+turn PRESET 1
+expect par2.ctype 0
+wait 60
+unsaid ring
+notdrawn ring
+# t_ring_write: 4 written (as a MIDI CC or a script would) is never held, past it the way it moved (from below: tilt,
+# from above: crush); the engine never gets it either
+knob 2 ctype 3
+knob 2 ctype 4
+expect par2.ctype 5
+knob 2 ctype 4
+expect par2.ctype 3
+knob 2 ctype 7
+knob 2 ctype 4
+expect par2.ctype 3
+wait 20
+expect epar2.ctype 3
+# t_ring_undo: a ring project's T2 (loaded as off) set to drive, then undone: off, never ring
+storeload tests/fixtures/ring_proj.bin
+reboot
+wait 400
+expect par2.ctype 0
+knob 2 ctype drive
+expect par2.ctype 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect par2.ctype 0
+expect epar2.ctype 0
+# t_ring_user: user preset 1 (ring) onto T2, user kit 1 (ring) onto T1: off
+knob 2 ctype drive
+preset 2 U1
+expect par2.ctype 0
+expect epar2.ctype 0
+expect par2.camt 90
+knob 1 ctype fold
+expect par1.ctype 2
+kitload 1 U1
+expect par1.ctype 0
+expect epar1.ctype 0
+# t_ring_plays_off: T2 plays as off does: the stage costs nothing (mix kept at 110, the type off)
+peakreset
+play 2 60 on
+wait 300
+expect peak_db_min -40
+play 2 60 off
+wait 600
+# t_ring_lockwalk (fix 1): a step held + FX (the lock page), K1 from crush up and from tilt down: the lock never holds 4
+projnew
+wait 300
+turn ALGO 1
+expect trk 2
+knob 2 ctype crush
+key w0 down
+tap FX
+spin K1 1
+key w0 up
+expect lockv 2 1 1 ctype 5
+key w0 down
+tap FX
+spin K1 -1
+key w0 up
+expect lockv 2 1 1 ctype 3
+key w0 down
+tap FX
+spin K1 2
+spin K1 -1
+key w0 up
+expect lockv 2 1 1 ctype 3

@@ -1,0 +1,77 @@
+# Nebula's particles play live (the Nebula round, Task 7); from Task 12 Nebula is offered by a synth's picker (plpages.h
+# PLP_HAS_NEBULA 1). T2 is first set to it by number (player 7).
+# - The page is Nebula's; playing 8 bars at the defaults makes notes (expect recent: seq_gen_recent's count); stop empties
+#   the list.
+# - Saved and rebooted, the stored 7 loads as itself (plp_load: Nebula is selectable on a synth).
+# - K1 on a synth's Players page walks in picker order: off, arp, strum, hold, random, euclid (5), stars (6), nebula (7), and
+#   stops there (Turing, Grids hidden). On a kit (T1) the walk stops at stars: Nebula is a synth's player.
+wait 300
+bpm 117
+turn ALGO 1
+expect trk 2
+knob 2 player 7
+wait 60
+expect par2.player 7
+tap ARP
+expect page Nebula
+expect recent 2 0
+tap PLAY
+wait 16500
+expect playing 1
+expect page Nebula
+expect recent 2 >0
+shot gen_nebula_play.png
+tap PLAY
+wait 300
+expect playing 0
+expect recent 2 0
+projsave 1 nebplay
+reboot
+wait 400
+expect tempo 117
+expect par2.player 7
+expect trk 2
+tap ARP
+expect page Nebula
+# the picker, from off: off .. random, euclid, stars, nebula, then nothing past nebula
+knob 2 player 0
+wait 60
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 5
+turn K1 1
+wait 120
+expect par2.player 6
+turn K1 1
+wait 120
+expect par2.player 7
+expect page Nebula
+turn K1 1
+wait 120
+expect par2.player 7
+turn K1 -1
+wait 120
+expect par2.player 6
+# a kit (T1): off, euclid, stars, and no nebula past stars
+turn ALGO -1
+expect trk 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par1.player 6
+turn K1 1
+wait 120
+expect par1.player 6

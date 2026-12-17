@@ -1,0 +1,257 @@
+# needs: fuguelive
+# tests/host/eng_bench.sh fugue (fugue T6 fix 1): the sequencer's cost a 256-frame block on the Deep Hauser fugue simulator
+# (LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber, the seq/* units as the firmware's IR route
+# builds them: seq_lvl_host.py). seqblocks (app/host.c): a copy of the sequencer run on block by block, [HOST]
+# instructions; sbev: the events the copy meets at its sixteenths. Generated (the fugue ledger's fg/gen_bench_T6fix1.py).
+# This file: an external clock, steady and with a tempo jump at sixteenth M, and a cue under it (finding 4)
+wait 300
+bpm 120
+knob 1 engine knit
+knob 2 engine knit
+knob 3 engine knit
+knob 4 engine knit
+knob 5 engine knit
+knob 6 engine knit
+knob 7 engine knit
+knob 8 engine knit
+machnew 1
+machnew 2
+machmode 1
+machset 1 1 pl 13
+machset 1 1 speed 3
+machset 1 1 entropy 100
+machset 1 1 seed 1937
+machset 1 2 pl 13
+machset 1 2 speed 3
+machset 1 2 entropy 100
+machset 1 2 seed 1974
+machset 1 3 pl 13
+machset 1 3 speed 3
+machset 1 3 entropy 100
+machset 1 3 seed 2011
+machset 1 4 pl 13
+machset 1 4 speed 3
+machset 1 4 entropy 100
+machset 1 4 seed 2048
+machset 1 1 rsv 101
+machset 2 1 pl 13
+machset 2 1 speed 3
+machset 2 1 entropy 100
+machset 2 1 seed 2937
+machset 2 2 pl 13
+machset 2 2 speed 3
+machset 2 2 entropy 100
+machset 2 2 seed 2974
+machset 2 3 pl 13
+machset 2 3 speed 3
+machset 2 3 entropy 100
+machset 2 3 seed 3011
+machset 2 4 pl 13
+machset 2 4 speed 3
+machset 2 4 entropy 100
+machset 2 4 seed 3048
+machset 2 1 rsv 71
+step 5 1 1 64
+step 5 1 2 65
+step 5 1 3 66
+step 5 1 4 67
+step 5 1 5 63
+step 5 1 6 64
+step 5 1 7 65
+step 5 1 8 66
+step 5 1 9 67
+step 5 1 10 63
+step 5 1 11 64
+step 5 1 12 65
+step 5 1 13 66
+step 5 1 14 67
+step 5 1 15 63
+step 5 1 16 64
+step 6 1 1 67
+step 6 1 2 68
+step 6 1 3 69
+step 6 1 4 70
+step 6 1 5 66
+step 6 1 6 67
+step 6 1 7 68
+step 6 1 8 69
+step 6 1 9 70
+step 6 1 10 66
+step 6 1 11 67
+step 6 1 12 68
+step 6 1 13 69
+step 6 1 14 70
+step 6 1 15 66
+step 6 1 16 67
+step 7 1 1 70
+step 7 1 2 71
+step 7 1 3 72
+step 7 1 4 73
+step 7 1 5 69
+step 7 1 6 70
+step 7 1 7 71
+step 7 1 8 72
+step 7 1 9 73
+step 7 1 10 69
+step 7 1 11 70
+step 7 1 12 71
+step 7 1 13 72
+step 7 1 14 73
+step 7 1 15 69
+step 7 1 16 70
+step 8 1 1 73
+step 8 1 2 74
+step 8 1 3 75
+step 8 1 4 76
+step 8 1 5 72
+step 8 1 6 73
+step 8 1 7 74
+step 8 1 8 75
+step 8 1 9 76
+step 8 1 10 72
+step 8 1 11 73
+step 8 1 12 74
+step 8 1 13 75
+step 8 1 14 76
+step 8 1 15 72
+step 8 1 16 73
+scene 1
+wait 100
+seqbpm 120
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 120
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:120 0:e:120
+seqblocks 4 fg.ext.120to120.M0
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:220 0:e:220
+seqblocks 4 fg.ext.220to220.M0
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 0:e:300
+seqblocks 4 fg.ext.300to300.M0
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:120 3:e:300
+seqblocks 4 fg.ext.120to300.M3
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:120 16:e:300
+seqblocks 4 fg.ext.120to300.M16
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:120 21:e:300
+seqblocks 4 fg.ext.120to300.M21
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:120 30:e:300
+seqblocks 4 fg.ext.120to300.M30
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:220 3:e:300
+seqblocks 4 fg.ext.220to300.M3
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:220 16:e:300
+seqblocks 4 fg.ext.220to300.M16
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:220 21:e:300
+seqblocks 4 fg.ext.220to300.M21
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:220 30:e:300
+seqblocks 4 fg.ext.220to300.M30
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 3:e:120
+seqblocks 4 fg.ext.300to120.M3
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 16:e:120
+seqblocks 4 fg.ext.300to120.M16
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 21:e:120
+seqblocks 4 fg.ext.300to120.M21
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 30:e:120
+seqblocks 4 fg.ext.300to120.M30
+bars 2
+sbev 0:e:120 5:c:2
+seqblocks 4 fg.ext.cue.120
+scene 1
+bars 2
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:180 3:e:500
+seqblocks 4 fg.extfast.180to500.M3
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:180 16:e:500
+seqblocks 4 fg.extfast.180to500.M16
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:180 21:e:500
+seqblocks 4 fg.extfast.180to500.M21
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:180 30:e:500
+seqblocks 4 fg.extfast.180to500.M30
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 3:e:500
+seqblocks 4 fg.extfast.300to500.M3
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 16:e:500
+seqblocks 4 fg.extfast.300to500.M16
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 21:e:500
+seqblocks 4 fg.extfast.300to500.M21
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:300 30:e:500
+seqblocks 4 fg.extfast.300to500.M30
+scene 1
+bars 2
+expect genmask 15
+sbev 0:e:500 0:e:500
+seqblocks 4 fg.extfast.500to500.M0
+bars 2
+sbev 0:e:180 5:c:2
+seqblocks 4 fg.extfast.cue.180
+scene 1
+bars 2
+tap PLAY
+wait 20
+expect playing 0

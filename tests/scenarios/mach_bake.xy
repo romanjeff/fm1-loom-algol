@@ -1,0 +1,372 @@
+# needs: song
+# Song machine Task 4 (spec S4, section 3 "Bake"; the plan's risk): BAKE SCENE TRACK on a machine scene's track records
+# the next loop of its player into the track's first free pattern (seq.c seq_bake_arm) and, at the bar line that ends
+# it, the scene plays that pattern with its player off, for that scene only (mach.h baked):
+#   t_bake_refused      stopped: PLAY FIRST, nothing armed
+#   t_bake_scene_only   scenes 1 and 2 both Stars on track 2; baked in scene 1: BAKING (armed), recording from the next
+#                       bar line, BAKED at the one after: scene 1 plays pattern 2 (the scene's pattern, the baked byte)
+#                       with no generator; scene 2's Stars still live
+#   t_k1_unbakes        (review I3) the player knob on the baked track: live again with that player, the pattern kept;
+#                       undo: baked again, the player back
+#   t_bake_undo         undo pressed in scene 2 (the stage holds scene 1's store): scene 1 live again (baked 0, its
+#                       pattern back, pattern 2 empty), scene 2 untouched; redo: baked. In scene 1 while it plays: undo
+#                       live at once, the pattern back at the bar; redo: the pattern at the bar and the player off with it
+#   t_bake_undo_mid_record, t_bake_undo_clear (review I1) an undo or redo while a bake records is refused (BAKING): a
+#                       redo of the bake undone before (its pattern recorded into again), the undo of a clear of the
+#                       pattern the bake took; the bake lands intact
+#   t_bake_interrupted  the transport stopped mid-record: BAKE LOST, nothing taken (the pattern empty, baked 0)
+#   t_bake_full         8 patterns in use on track 2: PATTERNS FULL, nothing changed
+#   t_bake_locks_full   track 1 (a kit) on Euclid in scene 2, two sounds on the same steps at other velocities, the
+#                       project's locks 95 of 96: BAKED, LOCKS FULL, the hits kept, the spare lock given back
+# Stars and Euclid stand in for the song machine's players (later tasks'), which every build with the module has.
+wait 300
+expect par1.engine 8
+machnew 1
+machnew 2
+machset 1 1 pl 0
+machset 1 2 pl 6
+machset 1 3 pl 0
+machset 1 4 pl 0
+machset 2 1 pl 0
+machset 2 2 pl 6
+machset 2 3 pl 0
+machset 2 4 pl 0
+machmode 2
+scene 1
+wait 50
+expect scene 1
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Stars
+listen
+# t_bake_refused
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 60
+said PLAY FIRST
+expect bakestate 0
+expect machbaked1.2 0
+# t_bake_scene_only: armed a quarter bar in, recording from bar 2's line, landed at bar 3's
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+bars 0.75
+expect bakestate 2
+expect machbaked1.2 0
+expect genmask 2
+bars 1
+expect bakestate 2
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked1.2 2
+expect spat1.2 2
+expect pat2 2
+expect pltype2 0
+expect genmask 0
+expect machpl1.2 6
+expect patsteps2.2 >0
+expect patsteps2.1 0
+expect dirty 1
+expect page Players
+# scene 2: its Stars still live
+cue 2
+bars 1
+expect scene 2
+expect pltype2 6
+expect genmask 2
+expect machbaked2.2 0
+expect spat2.2 1
+# t_bake_undo, pressed in scene 2: scene 1's store
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.2 0
+expect spat1.2 1
+expect patsteps2.2 0
+expect machbaked2.2 0
+expect spat2.2 1
+expect genmask 2
+press HOME
+tap PLAY
+release HOME
+wait 20
+expect machbaked1.2 2
+expect spat1.2 2
+expect patsteps2.2 >0
+expect machbaked2.2 0
+expect spat2.2 1
+# back in scene 1 (baked), undo while it plays: live at once (the baked pattern emptied: nothing doubles), its pattern
+# back at the bar
+cue 1
+bars 1
+expect scene 1
+expect pltype2 0
+expect genmask 0
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.2 0
+expect pltype2 6
+expect spat1.2 1
+bars 1
+expect pat2 1
+expect genmask 2
+# redo while it plays: the pattern at the bar, the player off with it (live until then)
+press HOME
+tap PLAY
+release HOME
+wait 20
+expect spat1.2 2
+expect machbaked1.2 0
+expect pltype2 6
+bars 1
+wait 20
+expect machbaked1.2 2
+expect pltype2 0
+expect genmask 0
+# t_bake_undo_mid_record (review I1): undone again (pattern 2 free), baked again into it; a redo while it records is
+# refused (the stage's pattern is the one being recorded into), the new bake lands
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.2 0
+expect pltype2 6
+bars 1
+expect page Stars
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 1.25
+expect bakestate 2
+press HOME
+tap PLAY
+release HOME
+wait 20
+said BAKING
+expect bakestate 2
+expect machbaked1.2 0
+bars 1
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked1.2 2
+expect spat1.2 2
+expect patsteps2.2 >0
+# t_k1_unbakes (review I3): the player knob on the baked track: live again with that player and the scene back on its
+# pattern from before the bake (1), together at the bar (Task 7), the baked pattern kept but not in force; undo: its
+# player back at once, the baked pattern and the baked byte at the bar; redo: live again at the bar; undo
+expect page Players
+turn K1 1
+wait 120
+expect machbaked1.2 2
+expect machpl1.2 1
+expect pltype2 1
+expect spat1.2 1
+expect patsteps2.2 >0
+bars 1
+expect pat2 1
+expect machbaked1.2 0
+expect pltype2 1
+press HOME
+tap REC
+release HOME
+wait 20
+expect machpl1.2 6
+expect spat1.2 2
+expect machbaked1.2 0
+bars 1
+wait 20
+expect machbaked1.2 2
+expect pat2 2
+expect pltype2 0
+press HOME
+tap PLAY
+release HOME
+wait 20
+expect machbaked1.2 2
+expect machpl1.2 1
+expect spat1.2 1
+press HOME
+tap REC
+release HOME
+wait 20
+bars 1
+wait 20
+expect machbaked1.2 2
+expect machpl1.2 6
+expect spat1.2 2
+expect patsteps2.2 >0
+# t_bake_interrupted: in scene 2, the transport stopped while it records
+cue 2
+bars 1
+expect scene 2
+expect page Stars
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 1.5
+expect bakestate 2
+tap PLAY
+wait 60
+said BAKE LOST
+expect playing 0
+expect bakestate 0
+expect machbaked2.2 0
+expect spat2.2 1
+expect patsteps2.3 0
+expect machbaked1.2 2
+# t_bake_undo_clear (review I1): pattern 3 of track 2 played and cleared in scene 2 (its stage holds the notes), scene 2
+# back on pattern 1; a bake takes pattern 3 (free); undo of the clear while it records is refused, the bake lands intact;
+# then its undo: scene 2 live again, pattern 3 empty
+scenedef 2 1 3
+scene 2
+wait 50
+notes 2 3 1 4 100 60
+notes 2 3 9 4 100 64
+expect patsteps2.3 2
+# (Steps is compose mode's: a machine mode's SEQ has Arrange and Song only, S2; the machine scenes play the same, S13)
+machmode 0
+tap SEQ
+tap SEL
+row CLEAR
+wait 60
+tap SEL
+wait 60
+expect patsteps2.3 0
+scenedef 2 1 1
+scene 2
+wait 50
+expect spat2.2 1
+tap ARP
+expect page Stars
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 1
+expect bakestate 2
+press HOME
+tap REC
+release HOME
+wait 20
+said BAKING
+expect bakestate 2
+# (review I1, round 2) the pattern it records into is never shown, so no edit reaches it: PATTERN onto it is refused (2
+# is taken, 3 refused), and
+# LENGTH and a step key edit the pattern shown (1)
+tap SEQ
+expect page Steps
+turn K1 2
+wait 120
+said BAKING
+expect pat2 2
+turn K1 -1
+wait 120
+expect pat2 1
+turn K2 -4
+wait 120
+expect loop 2 1 12
+expect patsteps2.1 0
+tapkey w2
+wait 60
+expect patsteps2.1 1
+expect bakestate 2
+tap ARP
+bars 1
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked2.2 3
+expect loop 2 1 16
+expect spat2.2 3
+expect patsteps2.3 >0
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked2.2 0
+expect spat2.2 1
+expect patsteps2.3 0
+tap PLAY
+wait 100
+# t_bake_full: patterns 3 to 8 of track 2 get a note (1 is the scenes', 2 scene 1's bake)
+notes 2 3 1 4 100 60
+notes 2 4 1 4 100 60
+notes 2 5 1 4 100 60
+notes 2 6 1 4 100 60
+notes 2 7 1 4 100 60
+notes 2 8 1 4 100 60
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said PATTERNS FULL
+expect bakestate 0
+bars 2
+expect machbaked2.2 0
+expect spat2.2 1
+expect genmask 2
+# t_bake_locks_full: track 1 on Euclid in scene 2 (sounds 1 and 2 on steps 1 5 9 13, at 100 and 60), locks 95 of 96
+machset 2 1 pl 5
+genset 1 e187000c903f04a080e7210007640f01482003
+lanefill 95
+expect lanes 95
+turn ALGO -1
+expect trk 1
+expect page Euclid
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect lanes 96
+bars 2.25
+wait 20
+expect bakestate 0
+said LOCKS FULL
+expect machbaked2.1 2
+expect spat2.1 2
+expect patsteps1.2 4
+expect note 1 2 1 1
+expect note 1 2 5 1
+expect kvel1.2.1.2 0
+expect lanes 95
+expect machbaked2.2 0
+tap PLAY
+wait 100
+# saved and loaded: the baked bytes and the patterns kept
+projsave 1 bakesc
+reboot
+wait 400
+expect machbaked1.2 2
+expect machbaked2.1 2
+expect spat1.2 2
+expect patsteps2.2 >0

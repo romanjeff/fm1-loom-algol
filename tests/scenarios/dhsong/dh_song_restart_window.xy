@@ -1,0 +1,154 @@
+# Song machine Task 18c (carry-alongs a and b of the 18b fix 1 re-review): SEL's PLAY SONG while playing asks for the
+# stop and leaves a restart pending (ui.c song_top: song_top_poll starts slot 1 once the transport is stopped). Nothing
+# else may inherit that pending restart:
+#   t_load       a project load inside the window (do_load_proj; host.c projload, no time run): the loaded project's
+#                song does not start (after_load clears song_top)
+#   t_new        NEW PROJECT inside the window (do_new_proj): nothing starts, no "NO SONG" from a start nobody asked for
+#   t_restore    a backup restored inside the window, the stop already taken and no frame since (app_backup_restored):
+#                the restored project's song does not start
+#   t_play_during  the user's own PLAY while the stop is still pending (play_press: a stop press): it stays stopped,
+#                no restart left pending (play_press's song_top = 0)
+#   t_play_after   the user's own PLAY after the stop, before the restart's poll (play_press from a stop: the song
+#                starts as the user asked): no second restart left pending
+# Each case starts from slot 2's project loaded, stopped. playsong / playpress / projload run no time, so each is taken
+# before the interrupt's next block (the stop's) and before the next frame's poll; "expect songtop" reads the pending restart itself. On the Deep Hauser demo's configuration.
+wait 300
+listen
+tap HOME
+expect page Mode
+tap SEL
+wait 20
+row NEW PROJECT
+wait 20
+tap SEL
+wait 60
+said NEW PROJECT? SEL: yes
+tap SEL
+wait 60
+said NEW PROJECT
+expect page Mode
+turn K1 1
+expect machmode 2
+wait 300
+tapkey b1
+wait 60
+expect scene 2
+turn ALGO 3
+expect machstyle2 3
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+tapkey w0
+wait 40
+said INSERTED S1
+tapkey w1
+wait 40
+said INSERTED S2
+expect songlen 2
+projsave 2
+expect projslot 2
+backup out:win.loom8
+wait 300
+expect playing 0
+expect songtop 0
+# t_load
+expect page Song
+tap PLAY
+bars 1
+expect playing 1
+playsong
+expect songtop 1
+projload 2
+said LOADED
+expect songtop 0
+wait 300
+expect playing 0
+expect songtop 0
+# t_new
+wait 300
+projload 2
+said LOADED
+wait 300
+expect playing 0
+expect songtop 0
+expect page Song
+tap PLAY
+bars 1
+expect playing 1
+playsong
+expect songtop 1
+projnew
+said NEW PROJECT
+expect songtop 0
+wait 300
+expect playing 0
+unsaid NO SONG
+expect songtop 0
+# t_restore
+wait 300
+projload 2
+said LOADED
+wait 300
+expect playing 0
+expect songtop 0
+expect page Song
+tap PLAY
+bars 1
+expect playing 1
+playsong
+expect songtop 1
+wait 8
+expect playing 0
+expect songtop 1
+restore out:win.loom8
+expect restore_rc 0
+said RESTORED
+expect songtop 0
+wait 300
+expect playing 0
+expect songtop 0
+expect songlen 2
+# t_play_during
+wait 300
+projload 2
+said LOADED
+wait 300
+expect playing 0
+expect songtop 0
+expect page Song
+tap PLAY
+bars 1
+expect playing 1
+playsong
+expect songtop 1
+playpress
+expect songtop 0
+wait 300
+expect playing 0
+expect songtop 0
+# t_play_after
+wait 300
+projload 2
+said LOADED
+wait 300
+expect playing 0
+expect songtop 0
+expect page Song
+tap PLAY
+bars 1
+expect playing 1
+playsong
+expect songtop 1
+wait 8
+expect playing 0
+expect songtop 1
+playpress
+expect songtop 0
+bars 1
+expect playing 1
+expect songtop 0
+tap PLAY
+wait 300
+expect playing 0
+expect songtop 0

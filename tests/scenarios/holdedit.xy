@@ -1,0 +1,22 @@
+# needs: voile
+# EDIT held: ALGORITHM changes the engine (not the track); undo brings the old engine back (on bellows, cane, then voile
+# or, in a build without it, the kit: tools/mods.py)
+wait 300
+turn ALGO 1
+expect trk 2
+param 2 engine 3
+tap EDIT
+expect page Engine
+press EDIT
+turn ALGO 1
+expect trk 2
+expect par2.engine 4
+wait 1200
+turn ALGO 1
+expect par2.engine 5
+release EDIT
+expect page Engine
+press HOME
+tap REC
+release HOME
+expect par2.engine 4

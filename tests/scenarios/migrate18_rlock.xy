@@ -1,0 +1,27 @@
+# sm B5 fix 1 (M4): a format 18 project with PR #13's random player and locks on its one octave knob (TP_P4 0..24;
+# tests/fixtures/make_v18_rlock.xy, saved by upstream ce38001): each lock split as the knob is (project.c OLD_OCT, migrate19_locks),
+# the octaves down in the lane, up in a new TP_RUP lane of the same pattern: 14 -> 0 down / 2 up, 16 -> 1/1, 24 -> 3/3,
+# step 13's "0" (the knob's name for its centre, 12) -> 0/0, 9 -> 3/0; an unlocked step none; the knob at its centre, 12 -> 0/0;
+# T4's arp HOLD locked on (TP_P4 1 on a track not random): as stored, no RUP lane (sm B5 fix 2, N6)
+storeload tests/fixtures/store_v18_rlock.bin
+reboot
+wait 400
+expect tempo 99
+expect par2.player 4
+expect par2.p4 0
+expect par2.rup 0
+expect lockv 2 1 1 p4 0
+expect lockv 2 1 1 rup 2
+expect lockv 2 1 5 p4 1
+expect lockv 2 1 5 rup 1
+expect lockv 2 1 9 p4 3
+expect lockv 2 1 9 rup 3
+expect lockv 2 1 13 p4 0
+expect lockv 2 1 13 rup 0
+expect lockv 2 1 2 p4 -1
+expect lockv 2 1 2 rup -1
+expect lockv 3 2 1 p4 3
+expect lockv 3 2 1 rup 0
+expect par4.player 1
+expect lockv 4 1 1 p4 1
+expect lockv 4 1 1 rup -1

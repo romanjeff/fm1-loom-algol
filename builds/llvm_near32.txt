@@ -1,0 +1,21 @@
+# builds/llvm_near32.txt (LOOM-8, up U12b): the reviewed 64-bit multiply sites of the open-LLVM builds that have a
+# load other than a 16-bit one near them, per function, with the most sites a build may have there.
+# - near32: a 32-bit, 8-bit or 64-bit load (a pop included) within 4 instructions of the multiply in its function;
+#   XNEAR: one across a call or a return (base/tools/build.py mul64_xscan's cross-boundary rule). Both count here.
+# - felucca-bsp docs/CPU.md: 32-bit loads beside such a multiply showed 2 errors in 4 billion; 16-bit loads are the
+#   fault class, and a HIT or an XHIT always blocks.
+# - base/tools/build.py's LLVM package gate (mul64_hits with xcall) blocks a package with a near32 or XNEAR site in a
+#   function not listed here, or more of them in one than its count; and an open edge site (a window reaching a
+#   function whose callers or return places are not all known) unless it is listed under `edge:`.
+# - Counts measured on the U12b LLVM images (DH+song, BN+song+photo) and on the U12 study's fugue rows (4658c9d,
+#   up/fixtures/U12): the same in all four. A JieLi image is not held to this list (no LLVM gate there).
+# One function a line: name count # reason.
+SBC_FastIDCT8 4 # SBC codec (base/bt/br/sbc/sbc_dct.c, Bluetooth audio); JieLi ships it with 7 such sites, RC1 soak clean
+arp_real 2 # the arpeggiator's real period (app/seq/seq.c); JieLi ships it (2), RC1 soak clean
+arp_sched 3 # the arpeggiator's next step (app/seq/seq.c); JieLi ships it (3, + 1 XNEAR), RC1 soak clean
+muladd 1 # uECC's multiply-accumulate (base/bt/br/uECC.c, Bluetooth pairing); JieLi ships it (1), RC1 soak clean
+seq_advance 1 # the sequencer's step (app/seq/seq.c); JieLi ships it (1), RC1 soak clean
+EncPacking 1 # new under LLVM: the SBC encoder's packing (Bluetooth audio out); accepted with a Bluetooth check (U12g)
+
+edge:
+# (none: no 64-bit multiply site of an LLVM image reaches a function whose callers or return places are not all known)

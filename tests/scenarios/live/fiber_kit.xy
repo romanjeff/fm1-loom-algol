@@ -1,0 +1,124 @@
+# fiber_kit (Fiber Art Task 10; a build carrying the pack, offered: the default build, Deep Hauser, the Loom-Roman
+# Edition): the factory kit "Fiber Art" is the last factory kit (Loom, then tools/gen_kits.py's: Fiber Art twentieth on, after the song module's nine style kits; the list skips their three syn twins while the
+# resource region is there, so 17 turns).
+# Its keys 1..8 are the listening variants the owner approved (tools/packs.py VARIANTS: sewing A/B, snip A/B, punch A/B,
+# knit A/B) and all sound; keys 9..11 are the kick at volume 0 (silent; a place to put a sound). The model knob walks
+# ... 909 crash, sewing, scissors, punch, knit, then (ps P9: PhotoSynthesis offered beside it in this simulator, every
+# pack) shutter, flash, advance, rewind and stops there; a knob at full scale lands on the rewind (a MIDI CC over the
+# offered models: tests/host/dm_row_test.c t_dm_cc). The kit "PhotoSynthesis" comes after it, last (Fiber Art's place
+# unchanged: photo_kit.xy, PhotoSynthesis alone). (Its no-pack half: tests/scenarios/nopack/beatnick_no_fiber.xy)
+wait 300
+listen
+expect trk 1
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 17
+tap SEL
+wait 40
+said Fiber Art
+expect par1.d1.model 64
+expect par1.d2.model 64
+expect par1.d3.model 65
+expect par1.d4.model 65
+expect par1.d5.model 66
+expect par1.d6.model 66
+expect par1.d7.model 67
+expect par1.d8.model 67
+expect par1.d1.volume 80
+expect par1.d7.ftype 2
+expect par1.d7.cut 26
+expect par1.d9.model 0
+expect par1.d9.volume 0
+expect par1.d10.volume 0
+expect par1.d11.volume 0
+expect text 1 d1.model sewing
+expect text 1 d3.model scissors
+expect text 1 d5.model punch
+expect text 1 d7.model knit
+# keys 1..8 each sound
+peakreset
+tapkey b0
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b1
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b2
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b3
+wait 900
+expect peak_db_min -40
+peakreset
+tapkey b4
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b5
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b6
+wait 300
+expect peak_db_min -40
+peakreset
+tapkey b7
+wait 300
+expect peak_db_min -40
+wait 1000
+# keys 9..11: silent
+peakreset
+tapkey b8
+wait 200
+expect drumhits >0
+expect peak_db_max -90
+peakreset
+tapkey b9
+wait 200
+expect peak_db_max -90
+peakreset
+tapkey b10
+wait 200
+expect peak_db_max -90
+# the model knob (key 1 on the 909 ride first, so SELECT turns to its Key page: K1 the model): ride, crash, then the
+# pack's four, then PhotoSynthesis' first (ps P9), the rewind the last
+tapkey b0
+param 1 d1.model 28
+turn SELECT 1
+turn K1 1
+expect par1.d1.model 29
+expect text 1 d1.model 909_crash
+turn K1 1
+expect par1.d1.model 64
+expect text 1 d1.model sewing
+turn K1 1
+expect text 1 d1.model scissors
+turn K1 1
+expect text 1 d1.model punch
+turn K1 1
+expect par1.d1.model 67
+expect text 1 d1.model knit
+turn K1 1
+expect par1.d1.model 68
+expect text 1 d1.model shutter
+turn K1 3
+expect par1.d1.model 71
+turn K1 1
+expect par1.d1.model 71
+turn K1 -4
+expect par1.d1.model 67
+turn K1 -5
+expect par1.d1.model 28
+# a knob at full scale: the rewind (ps P9; no MIDI CC reaches the model knob yet: dm_from_cc is unit-tested only); a number in
+# the gap from a script: the next model the way it moved
+knob 1 d1.model 127
+expect par1.d1.model 71
+knob 1 d1.model 0
+knob 1 d1.model 40
+expect par1.d1.model 64
+turn SELECT -1

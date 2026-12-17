@@ -1,0 +1,103 @@
+# needs: dhfuguelive
+# The fugue merge (up round 13 FGM; the merge study review's M4): BAKE SCENE TRACK on track 1 of a song scene whose track
+# 1 plays a fugue voice (a mixed scene: tracks 2-4 the song's players, so fug_algo_sc is -1 and the per-voice bake is
+# offered), SIGNATURE on, on the Deep Hauser fugue-live simulator (the signature pack Fiber Art: SIG_BUILT). The pack's
+# lanes come from track 1's Groove alone (seq.c grv_play: t == 0 && sig_on), so a fugue voice there sends none: its bake
+# is track 1's alone and never asks track 5 for a copy (ui.c act_bake_scene, BK_SIG_ARM; sig SIG0 "Fugue": the fugue's
+# tracks untouched by the pack, and :424-427, sig_take's rule, applied to the bake). Before that rule the signature arm
+# ran on the fugue voice and refused its bake for track 5's sake ("NOT BAKED, track 5 can't repeat").
+#   t_fugue_entry  the merge study's hunk 6 (sig SIG0 :424-427, "sig_take must stay in the song branch only"): the
+#                  power-on project into the fugue takes no SIGNATURE (machsig 0, track 5's engine as it was); a new
+#                  project's first song entry does (machsig 3)
+#   t_groove_t1    control: track 5's pattern 1 holds a step and is 12 steps long (the 4-bar cycle no multiple of it:
+#                  sig_nop5 t_no_repeat); track 1 the style's Groove: the signature bake is refused as SIG1 has it (NOT
+#                  BAKED, track 5 can't repeat), nothing armed, nothing changed
+#   t_fugue_t1     the same scene, track 1 a synth playing the fugue (KNOB 2 on page 2): the voice's bake is armed
+#                  (BAKING) and lands a cycle on (BAKED): track 1 baked into its pattern 2, track 5 untouched (its pattern
+#                  1 in the scene with its step, no pre pattern kept, its pattern 2 empty)
+#   t_held         no note held once stopped (seqheld 0)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+# t_fugue_entry
+expect machsig 0
+expect par5.engine 0
+modeset 1
+wait 40
+expect machmode 1
+expect machsig 0
+expect par5.engine 0
+projnew
+bpm 120
+wait 100
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machsig 3
+tap HOME
+expect page Machine
+expect trk 1
+step 5 1 1 1 100
+pat 5 1 12
+tap ARP
+listen
+# t_groove_t1
+expect machpl1.1 12
+tap PLAY
+bars 0.25
+pmark
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said NOT BAKED track 5 can't repeat
+expect bakestate 0
+expect pmsame 1
+expect machbaked1.1 0
+expect spat1.5 1
+tap PLAY
+wait 100
+# t_fugue_t1
+tap HOME
+expect page Machine
+expect trk 1
+param 1 engine 0
+wait 40
+expect par1.engine 0
+turn K2 40
+wait 40
+expect machpl1.1 13
+expect machpl1.2 10
+tap ARP
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked1.1 2
+expect spat1.1 2
+expect spat1.5 1
+expect ppat5 1
+expect sigpre1 0
+expect patsteps5.1 1
+expect patsteps5.2 0
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

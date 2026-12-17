@@ -1,0 +1,26 @@
+# needs: jacquard   (the band's picks are the full preset list's: a build without Jacquard has fewer presets to pick from)
+# RANDOMIZE PRESETS (after NEW PROJECT on HOME's list), asked first: T2 a bass, mono; T3 polyphonic; T5 a lead (the draw
+# lands on acid's acid lead since song machine Task 11 added a preset before it: acid keeps its one mode, vmode 0).
+# (Split from projects.xy, song machine Task 1: the rest of it runs on every build)
+wait 300
+tap HOME
+tap SEL
+row NEW PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 200
+tap HOME
+wait 50
+tap SEL
+row RANDOMIZE PRESETS
+tap SEL
+wait 100
+tap SEL
+wait 200
+expect par2.vmode 1
+expect par3.vmode 0
+expect par5.engine 10
+expect par5.vmode 0
+expect par1.engine 8
+expect dirty 1

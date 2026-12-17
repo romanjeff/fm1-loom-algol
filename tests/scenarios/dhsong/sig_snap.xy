@@ -1,0 +1,118 @@
+# sig SIG1 fix 3 (fix 2 re-review I-1, the redesign): a signature bake tells track 5's own steps from the snapshot taken at
+# the arm (seq.h bk_own5: ui.c bake_sig_arm records one bit a step of the copy), never from the live source pattern, so
+# its correctness does not hang on every edit path being refused. The source edited during the take by the simulator's
+# own step command (no UI guard on that path: any edit path the BAKING guards miss):
+#   t_added       a step added to the source (step 11, the pack's key 8) is no step of its own for the bake: the pack's
+#                 hits there bake as a step of none (their own velocity, not 0: the fix 1 re-review's accent); its
+#                 repeats too
+#   t_deleted     a step of its own deleted from the source (step 3, key 8) stays one for the bake: the pack's key-8 hits
+#                 there dropped, as at the arm (no roll added on top of the copied key)
+#   t_landed      BAKED P2; track 5's pattern 3 the arm-time copy + the pack's hits; the source keeps the simulator's edits
+#   t_again       stopped, the bake undone (track 5 back on its pattern 1, as the simulator left it: step 11 key 8, no
+#                 step 3), baked again: the snapshot is this arm's alone (step 3 no step of its own any more: the pack's
+#                 key-8 hit bakes there at its own velocity; step 11 one now: the pack's key-8 hit dropped)
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 9 1 90
+lock 5 1 9 cut 40
+step 5 1 3 8 100
+step 5 1 7 1 100
+trick 5 1 7 pulse 2
+step 5 2 16 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+bars 3.75
+bars 0.03
+expect bakestate 2
+# t_added, t_deleted (the source's step 11 gets key 8, its step 3 goes: the simulator's step, no guard)
+step 5 1 11 8 100
+step 5 1 3 0
+expect note 5 1 11 8
+expect note 5 1 3 0
+bars 4
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED P2
+expect spat1.5 3
+expect ppat5 3
+expect note 5 3 1 1
+expect note 5 3 3 8
+expect note 5 3 11 8
+expect note 5 3 27 8
+expect note 5 3 43 8
+expect note 5 3 59 8
+expect stepvel 5 3 11 42
+expect stepvel 5 3 27 44
+expect stepvel 5 3 43 40
+expect stepvel 5 3 59 42
+expect stepvel 5 3 3 100
+expect stepvel 5 3 19 100
+expect stepvel 5 3 35 100
+expect stepvel 5 3 51 100
+expect kmask5.3.3 128
+expect kmask5.3.19 128
+expect ktrick5.3.3.8 0
+expect ktrick5.3.19.8 0
+expect ktrick5.3.35.8 0
+expect ktrick5.3.51.8 0
+expect ktrick5.3.7.1 1
+expect note 5 1 11 8
+expect note 5 1 3 0
+# t_again
+tap PLAY
+wait 100
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.1 0
+expect spat1.5 1
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect spat1.5 4
+expect kmask5.4.3 128
+expect stepvel 5 4 3 39
+expect stepvel 5 4 19 44
+expect kmask5.4.11 128
+expect stepvel 5 4 11 100
+expect ktrick5.4.11.8 0
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

@@ -1,0 +1,172 @@
+# needs: fuguelive
+# up R1 fix (review C: data loss): hand-made sounds on tracks 1-4 and no step, saved with SAVE: one click of KNOB 1 made
+# the project a song with no question, and the autosave wrote the machine's sounds over the saved ones. Only a project
+# made new, never saved by hand nor loaded, with tracks 1-4's sounds as it was made goes in without a question now
+# (ui.c idea_blank). RED on 8c02d3a.
+#   t_saved_song    sounds made, SAVE, KNOB 1: it asks; HOME, and the slot keeps every sound past the autosave's time
+#   t_saved_fugue   the same on to the fugue
+#   t_boot          the same project after a power cycle: it asks still
+#   t_load          and after LOAD PROJECT
+#   t_new_answer    NEW PROJECT: the song in slot 2, slot 1 as saved
+#   t_this_answer   THIS PROJECT on a project whose sounds alone were the question: the entry a blank one has (the fugue at 60)
+#   t_unsaved       sounds made and never saved by hand: it asks too
+#   t_saved_plain   a new project untouched, saved by hand: it asks (what SAVE kept is not replaced without a question)
+#   t_load_plain    a new project untouched, autosaved, then loaded again: it asks (a loaded project is not a new one)
+#   t_new           a new project untouched, autosaved or not: no question, as before; and one with its tempo set
+#   t_fresh_compose an untouched song, back to compose and on: the same song, no question, then the fugue in place (M)
+#   t_new_fresh     the song NEW PROJECT made from the question is untouched too: on to the fugue in place (M)
+wait 300
+listen
+projnew
+wait 100
+param 1 d3.decay 99
+param 2 engine 2
+param 2 send1 77
+param 3 engine 2
+param 4 send1 79
+tap SAVE
+wait 100
+said SAVED
+tap HOME
+expect page Mode
+# t_saved_song
+turn K1 1
+expect listopen 1
+expect machmode 0
+turn K1 -1
+expect listopen 0
+wait 6500
+expect storedpar 1 1 engine 8
+expect storedpar 1 1 d3.decay 99
+expect storedpar 1 2 engine 2
+expect storedpar 1 2 send1 77
+expect storedpar 1 3 engine 2
+expect storedpar 1 4 send1 79
+# t_saved_fugue
+turn K1 1
+turn K1 1
+expect listopen 1
+expect machmode 0
+expect par2.engine 2
+turn K1 -1
+turn K1 -1
+expect listopen 0
+# t_boot
+bootload 1
+wait 300
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 1
+expect machmode 0
+turn K1 -1
+# t_load
+projload 1
+wait 300
+expect page Mode
+turn K1 1
+expect listopen 1
+expect machmode 0
+# t_new_answer
+tap SEL
+wait 300
+expect machmode 2
+expect projslot 2
+wait 6500
+expect storedpar 1 1 d3.decay 99
+expect storedpar 1 2 engine 2
+expect storedpar 1 3 engine 2
+# t_this_answer
+projload 1
+wait 300
+turn K1 1
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 300
+expect machmode 1
+expect machscenes 1
+expect tempo 60
+expect projslot 1
+# t_unsaved
+projnew
+wait 100
+param 2 engine 2
+param 2 send1 77
+expect page Mode
+turn K1 1
+expect listopen 1
+expect machmode 0
+turn K1 -1
+# t_saved_plain
+projnew
+wait 100
+tap SAVE
+wait 100
+said SAVED
+turn K1 1
+expect listopen 1
+turn K1 -1
+# t_load_plain
+projnew
+wait 100
+projput 2
+projload 2
+wait 300
+turn K1 1
+expect listopen 1
+turn K1 -1
+# t_new
+projnew
+wait 100
+projput 2
+turn K1 1
+expect listopen 0
+expect machmode 2
+projnew
+wait 100
+projput 2
+turn K4 4
+turn K1 1
+expect listopen 0
+expect machmode 2
+# t_fresh_compose
+projnew
+wait 100
+projput 2
+turn K1 1
+expect machmode 2
+seedmark
+turn K1 -1
+expect machmode 0
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect seedchg1 0
+turn K1 1
+expect listopen 0
+expect machmode 1
+turn K1 -1
+expect machmode 2
+turn K1 -1
+expect machmode 0
+turn K1 1
+expect listopen 0
+expect machmode 2
+drumreset
+tap PLAY
+wait 6000
+expect drumhits1 >0
+tap PLAY
+wait 300
+# (an edit ends it, in compose too)
+turn K1 -1
+expect machmode 0
+step 5 1 1 60 100
+param 2 send1 77
+tap SAVE
+wait 100
+turn K1 1
+expect listopen 1
+turn K1 -1

@@ -1,0 +1,48 @@
+# t_user_preset_sample_knit: a user preset that holds slice (7) or sample (6) (both removed by cut 1, 2026-11-04; their
+# factory presets gone) loads as knit with E1-E4 / X1-X4 at knit's defaults, the rest of the sound kept; PRESETS on a
+# knit track offers it among knit's sounds (ui.c preset_engine)
+wait 300
+spin ALGO 2
+expect trk 3
+knob 3 engine rayon
+param 3 engine 7
+param 3 e1 13
+param 3 e2 2
+knob 3 volume 100
+usersave 3 5
+knob 3 engine knit
+preset 3 U5
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20
+expect par3.volume 100
+knob 3 engine rayon
+param 3 engine 6
+param 3 e1 5
+param 3 e4 1
+param 3 x1 40
+knob 3 volume 90
+usersave 3 6
+knob 3 engine rayon
+preset 3 U6
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20
+expect par3.e4 0
+expect par3.x1 64
+expect par3.volume 90
+# PRESETS on a knit track walks knit's factory sounds, then U5 and U6 (held as slice and sample: offered as knit's)
+knob 3 engine rayon
+knob 3 engine knit
+tap EDIT
+listen
+turn PRESET -1
+wait 40
+said PRESET 16/16
+expect par3.engine 0
+expect par3.volume 90
+turn PRESET -1
+wait 40
+said PRESET 15/16
+expect par3.engine 0
+expect par3.volume 100

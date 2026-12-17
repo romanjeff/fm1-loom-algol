@@ -1,0 +1,61 @@
+# needs: songlive
+# Song machine Task 18 (Task 17's re-review ruling): HOME page 2 says a baked track as its row shows it, "PLAYER baked P<n>"
+# (its pattern) and no speed (machpages.c mach_knobs_say, ui.c sp_knobs); a live track keeps its player and speed.
+#   t_algo_baked     ALGO onto baked track 2: "PLAYER baked P2", no SPEED
+#   t_summary_baked  the page's summary (HOME away and back): "PLAYER baked P2, ENTROPY ..." (no speed between)
+#   t_live_speed     ALGO onto live track 3: its player and its speed, as before
+#   t_k3_baked_inert KNOB 3 on baked track 2: inert (no write, no undo stage, not dirty), SPEED drawn "-" (fix 1, m1)
+wait 300
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+tap HOME
+expect page Machine
+machset 1 2 baked 2
+wait 400
+# t_algo_baked
+turn ALGO 1
+expect trk 2
+wait 400
+said PLAYER baked P2
+# t_summary_baked
+tap HOME
+expect page Mode
+wait 400
+tap HOME
+expect page Machine
+wait 400
+said PLAYER baked P2, ENTROPY
+# t_live_speed
+turn ALGO 1
+expect trk 3
+wait 400
+said PLAYER chords, SPEED
+# t_k3_baked_inert (fix 1, review m1): KNOB 3 on the baked track does nothing: no speed written (the store byte-equal),
+# no undo stage (undo then takes back the entropy turned before it), nothing marked to save; the knob band draws SPEED
+# "-" (as for a player with a fixed speed); nothing said for it
+turn ALGO -1
+expect trk 2
+machset 1 2 entropy 40
+turn K4 5
+expect machent1.2 45
+wait 1100
+projsave 1
+expect dirty 0
+expect machspeed1.2 2
+patsmark
+turn K3 1
+wait 400
+expect patssame 1
+expect machspeed1.2 2
+expect dirty 0
+drawnclear
+wait 100
+drawn SPEED|-|
+press HOME
+tap REC
+release HOME
+wait 40
+expect machent1.2 40

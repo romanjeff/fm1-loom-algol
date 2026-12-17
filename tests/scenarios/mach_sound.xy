@@ -1,0 +1,278 @@
+# needs: song
+# Song machine Task 5 (spec S12; the plan's risk): a machine scene's sound (an engine and a preset per track) loads at
+# its bar line, staged by the main loop for the scene starting next and landed by the sequencer's pass that starts it
+# (engine.h eng_stage_sound), so the line's first note already plays it; an equal sound loads nothing:
+#   t_stopped           stopped, the scene in force with its sound not loaded: loaded at once (not late)
+#   t_stage_at_bar      scene 1 knit "reese" (cut 70), scene 2 "round sub" (cut 48) on track 2; cue 2: staged in the bar
+#                       (A still sounding), the line's note plays B's cut, B in force, nothing late
+#   t_no_reload_equal   scene 3 the same sound as scene 2: no load across the change
+#   t_edited_not_equal  a knob edit (cut 60), then scene 2 (the reference loaded before the edit): loaded again
+#   t_edit_while_staged  a knob turned while a stage is pending: the stage ended first, made again
+#   t_range             a reference no preset of the scene's engine has (a rayon preset named on knit): the track's sound
+#                       kept, nothing staged; a project load zeroes it (mach.h: range-checked as the ruling M6 asks)
+#   t_user              a user preset as a scene's sound (SND_USER + slot): loaded with its fine tune
+#   t_stage_song_chain  a song of 11 machine scenes, a bar each, a different knit preset each on track 2, at 300 BPM:
+#                       every change loads at its line (no late load), loads = changes
+wait 300
+bpm 120
+expect par2.engine 0
+expect sndcollide 0
+pat 2 1 16
+step 2 1 1 48 100
+step 2 1 9 52 100
+machnew 1
+machnew 2
+machnew 3
+machnew 4
+machset 1 1 pl 0
+machset 1 2 pl 0
+machset 1 3 pl 0
+machset 1 4 pl 0
+machnew 2 1
+machnew 3 1
+machnew 4 1
+machsnd 1 2 knit reese
+machsnd 2 2 knit round_sub
+machsnd 3 2 knit round_sub
+expect machsnd1.2 >0
+expect machpl2.2 0
+# t_stopped
+scene 1
+wait 50
+expect scene 1
+expect par2.cut 70
+expect epar2.cut 70
+expect sndloads 1
+expect sndlate 0
+expect sndloaded2 >0
+expect sndstage2 0
+# t_stage_at_bar
+tap PLAY
+bars 0.75
+heardreset
+cue 2
+bars 0.125
+expect sndstage2 1
+expect epar2.cut 70
+expect par2.cut 70
+expect notepar2.cut 70
+bars 0.125
+expect scene 1
+expect par2.cut 70
+bars 0.0625
+wait 20
+expect scene 2
+expect heard2.48 1
+expect notepar2.cut 48
+expect epar2.cut 48
+expect par2.cut 48
+expect par2.res 5
+expect sndstage2 0
+expect sndloads 2
+expect sndlate 0
+# t_no_reload_equal
+cue 3
+bars 1
+wait 20
+expect scene 3
+expect sndstage2 0
+expect sndloads 2
+expect par2.cut 48
+# t_edited_not_equal
+param 2 cut 60
+wait 40
+expect sndloaded2 0
+expect par2.cut 60
+cue 2
+bars 1
+wait 20
+expect scene 2
+expect par2.cut 48
+expect sndloads 3
+expect sndlate 0
+# t_edit_while_staged: a knob turned while scene 1's sound is staged: the stage ends before the write (the main loop
+# never writes a pending track's sound), is made again, and the scene's sound lands at the line; then back to scene 2
+cue 1
+bars 0.5
+expect sndstage2 1
+param 2 cut 30
+expect par2.cut 30
+wait 40
+expect sndstage2 1
+bars 0.5
+wait 20
+expect scene 1
+expect par2.cut 70
+expect sndloads 4
+cue 2
+bars 1
+wait 20
+expect scene 2
+expect sndloads 5
+expect sndlate 0
+# t_range: "dx bass" is rayon's; named on knit, no preset has it
+machsnd 4 2 knit dx_bass
+cue 4
+bars 1
+wait 20
+expect scene 4
+expect sndstage2 0
+expect sndloads 5
+expect par2.cut 48
+# t_user: user slot 1 = "acid" with its osc 2 fine at 80, then scene 3 asks for it
+tap PLAY
+wait 50
+preset 3 acid
+param 3 316 80
+usersave 3 1
+machsnd 3 2 knit U1
+tap PLAY
+bars 0.5
+cue 3
+bars 1
+wait 20
+expect scene 3
+expect par2.cut 48
+expect par2.res 100
+expect par2.316 80
+expect sndloads 6
+expect sndlate 0
+tap PLAY
+wait 50
+# t_stage_song_chain: 11 machine scenes, a bar each, a different knit preset on track 2 each, 300 BPM
+machnew 5 1
+machnew 6 1
+machnew 7 1
+machnew 8 1
+machnew 9 1
+machnew 10 1
+machnew 11 1
+machsnd 1 2 knit knit
+machsnd 2 2 knit ribbon
+machsnd 3 2 knit brass_swell
+machsnd 4 2 knit reese
+machsnd 5 2 knit round_sub
+machsnd 6 2 knit house_stab
+machsnd 7 2 knit acid
+machsnd 8 2 knit finger_bass
+machsnd 9 2 knit knit_pluck
+machsnd 10 2 knit soft_lead
+machsnd 11 2 knit dusty_pad
+song 1:1 2:1 3:1 4:1 5:1 6:1 7:1 8:1 9:1 10:1 11:1
+songloop 1
+seqbpm 300
+tap HOME
+tap HOME
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn K1 -12
+scene 1
+wait 50
+expect sndloads 8
+expect par2.cut 66
+# (the song from slot 1, scene 1's sound in force: 11 bars = 10 changes, each loaded at its line)
+tap PLAY
+wait 20
+bars 11
+wait 20
+expect songpos 11
+expect sndlate 0
+expect sndloads 18
+expect par2.9 85
+expect notepar2.9 85
+expect sndstage2 1
+# (round again: 11 more lines, 11 more loads, slot 11 again)
+bars 11
+wait 20
+expect songpos 11
+expect sndlate 0
+expect sndloads 29
+expect notepar2.9 85
+tap PLAY
+wait 50
+expect sndlate 0
+# t_kit (review ruling 3): track 1's kit per scene: a factory kit by name, a user kit slot; staged, landing at the line
+# with the ringing hits choked on their old keys; an equal kit loads nothing; a kit slot saved again is not equal
+song
+tap HOME
+tap HOME
+expect page Arrange
+pat 1 1 16
+hits 1 1 1 x...x...x...x...
+hits 1 1 4 ..............x.
+machsnd 1 1 kit Loom
+machsnd 2 1 kit Nylon
+machsnd 3 1 kit Nylon
+scene 1
+wait 50
+expect scene 1
+expect par1.engine 8
+expect sndloaded1 >0
+expect par1.d1.model 0
+tap PLAY
+bars 0.5
+cue 2
+bars 0.25
+expect sndstage1 1
+expect par1.d1.model 0
+bars 0.25
+bars 0.0625
+wait 20
+expect scene 2
+expect par1.d1.model 11
+expect kitheld >0
+expect sndlate 0
+cue 3
+bars 1
+wait 20
+expect scene 3
+expect sndstage1 0
+expect sndloaded1 >0
+# a user kit: slot 1 = Nylon with its kick louder; scenes 1 and 3 name it; saved again: scene 3 loads it again
+param 1 d1.volume 100
+kitsave 1 1
+machsnd 1 1 kit U1
+machsnd 3 1 kit U1
+cue 1
+bars 1
+wait 20
+expect scene 1
+expect sndloaded1 32768
+expect par1.d1.volume 100
+kitsave 1 1
+expect sndloaded1 0
+cue 3
+bars 1
+wait 20
+expect scene 3
+expect sndloaded1 32768
+# t_kind_refused (review ruling 2): a knit preset named for kit track 1, a kit for synth track 2: refused, counted, kept
+machsnd 2 1 knit knit
+machsnd 2 2 kit Loom
+cue 2
+bars 1
+wait 20
+expect scene 2
+expect par1.engine 8
+expect par2.engine 0
+expect sndrefused 2
+cue 3
+bars 1
+cue 2
+bars 1
+wait 20
+expect sndrefused 2
+tap PLAY
+wait 50
+# t_range at a load: a factory reference no preset of the scene's engine has is zeroed; the others kept (a user slot's too)
+machsnd 4 2 knit dx_bass
+machsnd 5 2 knit U1
+expect machsnd4.2 >0
+projsave 1 sndref
+reboot
+wait 400
+expect machsnd4.2 0
+expect machsnd5.2 32768
+expect machsnd2.2 >0
+expect macheng4.2 0

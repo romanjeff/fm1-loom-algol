@@ -1,0 +1,109 @@
+# needs: songlive
+# Song machine Task 8 fix (rulings I1, I2): a style change is one undo stage for the whole scene, a run of ALGO's turns
+# one stage; it moves only the tracks that still hold the previous style's sounds and players (a page-2 choice stays);
+# and the family's sounds follow a new triple (ui.c style_sounds_follow: Task 9 calls it; the host's stylefollow here).
+# References (snd_ref_factory): Corduroy 30453, Jersey 22009; knit pluck 14344, mellow ep 20038, breath lead 7292,
+# soft lead 32566, dusty pad 7422, temple bell 31266, trap bass 25491.
+#   t_page2_keeps  hip hop at 90; page 2 sets track 2 to knit pluck (KNOB 1 one on from finger bass); ALGO three styles
+#                  on to house: the kit and tracks 3-4 take house's, track 2 keeps knit pluck
+#   t_one_undo     one undo: hip hop again, every track as before the scroll (track 2 still knit pluck)
+#   t_follow       140 BPM: the family is trap's; the untouched tracks take trap's sounds, track 2 keeps its choice; the
+#                  same triple again does nothing
+#   t_undo_playing (Task 14) playing, a style change mid-bar: the new sounds wait for the bar line (staged, not late);
+#                  its undo inside the next bar: the old sound back in the scene at once, landing at the bar line after
+#   t_run_split    (Task 14) a page-2 edit between two style turns splits ALGO's run: one undo takes back the second only
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+# (Task 16p: track 1's seed 27 picks every pool's first member, the style's one sound before the pools)
+machset 1 1 seed 27
+stylefollow 1
+expect machsnd1.2 24598
+# t_page2_keeps
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+turn K1 1
+wait 1100
+expect machsnd1.2 14344
+tap HOME
+expect page Mode
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.1 22009
+expect machsnd1.2 14344
+expect machsnd1.3 20038
+expect machsnd1.4 32566
+expect machpl1.2 10
+# t_one_undo
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 0
+expect machsnd1.1 30453
+expect machsnd1.2 14344
+expect machsnd1.3 20038
+expect machsnd1.4 7292
+# t_follow
+bpm 140
+stylefollow 1
+expect stylefollowed 1
+expect machsnd1.1 30453
+expect machsnd1.2 14344
+expect machsnd1.3 7422
+expect machsnd1.4 31266
+stylefollow 1
+expect stylefollowed 0
+# t_undo_playing (Task 14, owed from Task 8): playing, ALGO three styles on mid-bar (house: track 4's sound staged for the
+# bar line, landed on it); undo inside the next bar: the scene's sound back at once in the block, the engine's stage
+# pending until the bar line and landed on it (the old sound loaded meanwhile), never late
+tap PLAY
+bars 1.5
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.4 32566
+expect sndstage4 1
+expect sndloaded4 31266
+bars 1
+expect sndloaded4 32566
+expect sndstage4 0
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 0
+expect machsnd1.4 31266
+expect sndstage4 1
+expect sndloaded4 32566
+bars 0.75
+expect sndloaded4 31266
+expect sndstage4 0
+expect sndlate 0
+tap PLAY
+wait 200
+# t_run_split (Task 14, owed from Task 8): ALGO one style on (new wave), a page-2 edit (track 2's entropy), ALGO one more
+# (goth), all inside a run's second: the edit split the run, so one undo takes goth back to new wave (the edit kept), not
+# to hip hop
+expect page Mode
+turn ALGO 1
+expect machstyle1 1
+tap HOME
+expect page Machine
+expect trk 2
+turn K4 5
+expect machent1.2 35
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle1 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 1
+expect machent1.2 35

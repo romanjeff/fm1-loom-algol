@@ -1,0 +1,186 @@
+# needs: songlive
+# Song machine Task 11 (spec S7, section 3 "Harmony"), with the song machine live: the Bass player, a synth's, and the
+# conductor following it.
+#   t_page              track 2 (a synth) with the Bass (player 10): its pages are Bass, Bass 2, Bass 3 (three dots), the
+#                       header names it; NOTES, ANCHOR, LEAP (the interval spread) / OCTAVES, LENGTH, OCTAVE, STYLE / FAMILY, SPEED, ENTROPY,
+#                       SEED: the record's defaults shown, turned, written (an EXTENDED record); PRESET steps the seed
+#   t_plays             played in compose: track 2 generates, its notes sound
+#   t_scene_knobs       a machine scene (the mode: song machine; FOLLOW = track 2): the Bass 3 page shows the scene's
+#                       entropy and writes it (machent), the record's knobs (LENGTH) stay the record's
+#   t_harmony_live      the scene played: the conductor's chord moves with the Bass's progression (brainmoved)
+#   t_bass_baked_drives BAKE SCENE TRACK on the Bass (entropy 0, a 2-bar progression: its cycle 32 sixteenths): the two
+#                       bars it records, then the baked pattern's first two, the same notes at the same song ticks
+#                       (notelogpair); then compose mode: the scene's baked pattern plays, and the conductor follows the
+#                       baked notes (brainfollows2 just after a bar line: its chord is the one the bar's first note set,
+#                       Task 14: in a machine scene the chord moves once a bar; brainmoved)
+#   t_trance_pump       a scene turned to trance: track 2 the pumped sub (its own LT_PUMP from track 1)
+wait 300
+bpm 90
+listen
+turn ALGO 1
+expect trk 2
+param 2 player 10
+tap ARP
+wait 60
+expect par2.player 10
+expect page Bass
+expect genkind 2 0
+# t_page (Bass: the record's defaults)
+drawnclear
+wait 100
+drawn NOTES|50%|
+drawn ANCHOR|50%|
+drawn LEAP|2_steps|
+turn K2 20
+turn K3 -50
+turn K4 2
+wait 60
+expect genkind 2 3
+drawnclear
+wait 100
+drawn NOTES|70%|
+drawn ANCHOR|0%|
+drawn LEAP|4_steps|
+turn SELECT 1
+expect page Bass_2
+drawnclear
+wait 100
+drawn OCTAVES|off|
+drawn LENGTH|4_bars|
+drawn OCTAVE|E1|
+drawn STYLE|hip_hop|
+turn K2 -1
+turn K1 1
+wait 60
+drawnclear
+wait 100
+drawn LENGTH|2_bars|
+drawn OCTAVES|+1_oct|
+turn SELECT 1
+expect page Bass_3
+drawnclear
+wait 100
+drawn FAMILY|auto|
+drawn SPEED|1x|
+drawn ENTROPY|30%|
+drawn SEED|0|
+turn PRESET 1
+wait 60
+said SEED
+drawnclear
+wait 100
+drawn SEED|1|
+turn SELECT 1
+expect page Bass
+# t_plays
+tap PLAY
+bars 2
+expect genmask 2
+expect noteons >4
+tap PLAY
+wait 200
+# t_scene_knobs: a machine scene (hip hop; Groove / Bass / Chords / the lead; FOLLOW = track 2)
+tap HOME
+turn K1 1
+# (the project has a player on a track: the "new idea" question, Task 13 review I2; THIS PROJECT)
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 60
+expect machmode 2
+expect machpl1.2 10
+expect par9.e1 2
+machset 1 1 pl 0
+machset 1 3 pl 0
+machset 1 4 pl 0
+tap ARP
+expect page Bass
+turn SELECT 2
+expect page Bass_3
+turn K3 -30
+expect machent1.2 0
+drawnclear
+wait 100
+drawn ENTROPY|0%|
+turn SELECT -1
+expect page Bass_2
+drawnclear
+wait 100
+drawn LENGTH|2_bars|
+turn SELECT -1
+expect page Bass
+# t_harmony_live (the conductor follows the Bass's progression: a 2-bar one, its second chord in bar 2; then bar 3 is
+# the progression's first bar again, its chord the first's)
+tap PLAY
+bars 0.5
+brainmark
+bars 1
+expect brainmoved 1
+bars 1
+expect brainmoved 0
+tap PLAY
+wait 200
+# t_bass_baked_drives: armed a quarter bar in, it records the scene's next cycle (bars 3-4: 32 sixteenths, the progression's
+# 2 bars) and lands at bar 5's line; bars 3-4 and bars 5-6 (the baked pattern's first pass), each note at its song tick
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+notelogpair 3 5 2
+bars 3
+expect bakestate 2
+bars 4
+expect bakestate 0
+expect machbaked1.2 >0
+expect pltype2 0
+expect notelogpair >4
+expect notelogpairsame 1
+tap PLAY
+wait 200
+# compose mode: the scene's settings in force (S13): its baked pattern plays on track 2, the conductor follows its notes
+tap HOME
+turn K1 -1
+expect machmode 0
+tap PLAY
+bars 1.1
+expect brainfollows2 1
+brainmark
+bars 1
+expect brainfollows2 1
+bars 2
+expect brainmoved 1
+expect brainfollows2 1
+tap PLAY
+wait 200
+# the trance bass's own pump (Task 8's ruling for Task 11: no master pump): a scene turned to trance, its family pinned to
+# uplifting (classic's bass is the acid line) gives track 2 the pumped sub, its LFO the pump (type 4) on any kit's kick
+# (source 11: not the kit's every hit, its 16th shaker) (HOME page 1 still shown). Back from compose to song on this
+# project (steps now): the "new idea" question (Task 13), THIS PROJECT
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 60
+expect machmode 2
+machset 1 1 pl 12
+turn ALGO 4
+wait 300
+expect machstyle1 4
+tap ARP
+turn ALGO -1
+expect trk 1
+expect page Groove
+turn K3 1
+bpm 136
+tap PLAY
+bars 1.25
+expect machsnd1.2 29517
+expect par2.ltype 4
+expect par2.lspeed 11
+tap PLAY
+wait 200

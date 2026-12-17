@@ -1,0 +1,38 @@
+# t_beatnick_no_fiber (Fiber Art Task 10): a build without the pack (BeatNick, Algol: LOOM_PACKS empty) offers none of
+# it: no factory kit "Fiber Art" (twenty on from Loom, past the song module's nine style kits, is the first user kit, empty; 17 turns: the list skips the three syn twins), the model knob stops at the 909
+# crash, a knob at full scale too, and a stored 64 (a project or a kit from a Deep Hauser) shows "-" and plays silence,
+# the kit's other keys playing on. (Its pack half: tests/scenarios/live/fiber_kit.xy)
+wait 300
+listen
+expect trk 1
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 17
+tap SEL
+wait 40
+said NO KIT
+expect par1.d1.model 0
+tapkey b0
+turn SELECT 1
+param 1 d1.model 28
+turn K1 1
+expect par1.d1.model 29
+expect text 1 d1.model 909_crash
+turn K1 1
+expect par1.d1.model 29
+knob 1 d1.model 127
+expect par1.d1.model 29
+turn SELECT -1
+param 1 d1.model 64
+expect text 1 d1.model -
+peakreset
+tapkey b0
+wait 200
+expect drumhits >0
+expect peak_db_max -90
+peakreset
+tapkey b1
+wait 200
+expect peak_db_min -40

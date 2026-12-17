@@ -1,0 +1,71 @@
+# the generator block and the older formats (tests/fixtures/store_v10.bin, store_v11.bin, store_v14.bin): each loads with
+# every generator off (the stream is a prefix of the current layout, its tail zeroed), keeps what it held, and is saved
+# whole as format 22 with the 72,230-byte stream (21 before the song machine's block) at its first save
+storeload tests/fixtures/store_v10.bin
+reboot
+wait 400
+# (the fixture's last save is slot 2, "second": it loads at the restart; slot 1, the v10 project, through HOME's LOAD row, as migrate.xy does)
+expect note 3 1 9 57
+tap HOME
+tap SEL
+row LOAD PROJECT
+wait 40
+turn ALGO -1
+tap SEL
+wait 400
+expect ask 0
+expect tempo 97
+expect note 2 1 1 60
+expect genver 0
+expect genraw 1 00000000000000000000000000000000000000
+expect genraw 8 00000000000000000000000000000000000000
+projsave 1
+expect storefmt 1 24
+expect streamlen 1 72230
+
+storeload tests/fixtures/store_v11.bin
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 1 60
+expect used 524291
+expect genver 0
+expect genraw 3 00000000000000000000000000000000000000
+projsave 1
+expect storefmt 1 24
+expect streamlen 1 72230
+
+storeload tests/fixtures/store_v14.bin
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 1 60
+expect note 2 1 5 64
+expect used 524291
+expect scene 20
+expect kmute 4
+expect genver 0
+expect genraw 1 00000000000000000000000000000000000000
+expect genraw 8 00000000000000000000000000000000000000
+projsave 1
+expect storefmt 1 24
+expect streamlen 1 72230
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 5 64
+expect genver 0
+
+# upstream's v15 fixture (packed settings object, 71,332-byte stream): the same, and saved whole as format 22
+storeload tests/fixtures/store_v15.bin
+reboot
+wait 400
+expect tempo 103
+expect par2.x1 71
+expect par8.x1 52
+expect genver 0
+expect genraw 1 00000000000000000000000000000000000000
+expect genraw 8 00000000000000000000000000000000000000
+projsave 1
+expect storefmt 1 24
+expect streamlen 1 72230

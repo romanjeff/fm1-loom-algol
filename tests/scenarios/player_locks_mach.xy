@@ -1,0 +1,257 @@
+# needs: songlive
+# sm B5: a player's lock in the song machine, live. mach_steprec_lock.xy's set-up (machine scene 3: groove, bass and chords
+# on tracks 1-3, the arp lead on track 4; back in compose, the scenes stay machine scenes), then
+#   t_mach_track: track 4's own pattern given SPEED, LENGTH and STEREO locks on every step and a cutoff lock on step 1: the
+#   machine scene's lead plays the same notes at the same ticks, and no lock is in force on track 4 while it plays (an
+#   unbaked machine scene applies no lock of tracks 1-4: seq.c mach_nopat, spec section 3; this scene's lead is a melodic
+#   one, which reads no player knob, so the locks' absence is checked directly: engine_live, sm B5 fix 1, M6)
+#   t_lead_tempo: a tempo edit under the lead: the same notes in the same sixteenths (sm B5 fix 4, Q6)
+#   t_lead_release: a held SPEED lane let go under the lead (a scene change, a nudged step): no doubled note (Q6)
+#   t_free_track: track 5 (no machine player: its pattern plays in the machine scene) an arp at 1/16 over its steps' C; locked
+#   to 1/64 on every step it plays four notes a sixteenth while the step's note is held (half a step: two of them; 32 notes
+#   unlocked, 63 locked here; 32 before B5: seq.c pl_par)
+#   t_pristine: the knob's own values are left as they were (a lock is the step's only)
+wait 300
+bpm 120
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+tap HOME
+expect page Machine
+tapkey b2
+wait 60
+expect scene 3
+expect machscenes 5
+tap HOME
+expect page Mode
+turn K1 -1
+expect machmode 0
+expect machscenes 5
+expect scene 3
+# t_mach_track: the scene's notes for two bars, then again with track 4's SPEED locked (1/64) on all 16 steps
+tap PLAY
+notelog 4000
+bars 2
+notelogsave
+expect notelog >20
+tap PLAY
+wait 200
+lock 4 1 1 p1 10
+lock 4 1 2 p1 10
+lock 4 1 3 p1 10
+lock 4 1 4 p1 10
+lock 4 1 5 p1 10
+lock 4 1 6 p1 10
+lock 4 1 7 p1 10
+lock 4 1 8 p1 10
+lock 4 1 9 p1 10
+lock 4 1 10 p1 10
+lock 4 1 11 p1 10
+lock 4 1 12 p1 10
+lock 4 1 13 p1 10
+lock 4 1 14 p1 10
+lock 4 1 15 p1 10
+lock 4 1 16 p1 10
+expect lockv 4 1 1 p1 10
+lock 4 1 1 ap1 2
+lock 4 1 1 ap4 2
+lock 4 1 2 ap1 2
+lock 4 1 2 ap4 2
+lock 4 1 3 ap1 2
+lock 4 1 3 ap4 2
+lock 4 1 4 ap1 2
+lock 4 1 4 ap4 2
+lock 4 1 5 ap1 2
+lock 4 1 5 ap4 2
+lock 4 1 6 ap1 2
+lock 4 1 6 ap4 2
+lock 4 1 7 ap1 2
+lock 4 1 7 ap4 2
+lock 4 1 8 ap1 2
+lock 4 1 8 ap4 2
+lock 4 1 9 ap1 2
+lock 4 1 9 ap4 2
+lock 4 1 10 ap1 2
+lock 4 1 10 ap4 2
+lock 4 1 11 ap1 2
+lock 4 1 11 ap4 2
+lock 4 1 12 ap1 2
+lock 4 1 12 ap4 2
+lock 4 1 13 ap1 2
+lock 4 1 13 ap4 2
+lock 4 1 14 ap1 2
+lock 4 1 14 ap4 2
+lock 4 1 15 ap1 2
+lock 4 1 15 ap4 2
+lock 4 1 16 ap1 2
+lock 4 1 16 ap4 2
+lock 4 1 1 cut 30
+expect lockv 4 1 9 ap4 2
+tap PLAY
+notelog 4000
+bars 2
+expect notelogsame 1
+expect live4.ap4 -1
+expect live4.cut -1
+tap PLAY
+wait 200
+# t_lead_tempo (sm B5 fix 4, Q6): a tempo edit half a bar in, then track 4's own SPEED byte turned at the start of eight
+# sixteenths running (bars stops a millisecond past a tick: each turn just after a lead line, where fix 3's reschedule
+# fired the melodic lead's line again, a doubled note; the knob is inert under the lead), under the machine scene's lead
+# (and its groove, bass, chords): the same notes, as many, in the same sixteenths as the steady two bars above (the lead
+# keeps its own clock: arp_resched leaves it, no reschedule and no doubled note)
+tap PLAY
+notelog 4000
+bars 0.5
+bpm 97
+bars 0.3125
+knob 4 p1 10
+bars 0.0625
+knob 4 p1 2
+bars 0.0625
+knob 4 p1 10
+bars 0.0625
+knob 4 p1 2
+bars 0.0625
+knob 4 p1 10
+bars 0.0625
+knob 4 p1 2
+bars 0.0625
+knob 4 p1 10
+bars 0.0625
+knob 4 p1 2
+bars 0.75
+expect notelogsetsame 1
+tap PLAY
+wait 200
+bpm 120
+# t_lead_release (sm B5 fix 4, Q6; the finding's own path): track 4's pattern 2 played in plain scene 9, a C on each step
+# nudged 2/24 late, then machine scene 3 a few milliseconds before a beat line: the lead starts on that line, and track 4's
+# first step there (2/24 later, nopat) lets its held lane go. With a SPEED lock on every step (in force when the scene
+# changes), the release is a SPEED change under the melodic lead: fix 3 rescheduled the lead there (arp_since never set
+# by mel_fire: "now"), a doubled note. The same notes, as many, in the same sixteenths as with no lock
+scenedef 9 1 1 1 2 1 1 1 1 1 1
+step 4 2 1 100
+nudge 4 2 1 2
+step 4 2 2 100
+nudge 4 2 2 2
+step 4 2 3 100
+nudge 4 2 3 2
+step 4 2 4 100
+nudge 4 2 4 2
+step 4 2 5 100
+nudge 4 2 5 2
+step 4 2 6 100
+nudge 4 2 6 2
+step 4 2 7 100
+nudge 4 2 7 2
+step 4 2 8 100
+nudge 4 2 8 2
+step 4 2 9 100
+nudge 4 2 9 2
+step 4 2 10 100
+nudge 4 2 10 2
+step 4 2 11 100
+nudge 4 2 11 2
+step 4 2 12 100
+nudge 4 2 12 2
+step 4 2 13 100
+nudge 4 2 13 2
+step 4 2 14 100
+nudge 4 2 14 2
+step 4 2 15 100
+nudge 4 2 15 2
+step 4 2 16 100
+nudge 4 2 16 2
+scene 9
+tap PLAY
+notelog 4000
+bars 1.75
+wait 25
+scene 3
+bars 1.25
+notelogsave
+tap PLAY
+wait 200
+lock 4 2 1 p1 10
+lock 4 2 2 p1 10
+lock 4 2 3 p1 10
+lock 4 2 4 p1 10
+lock 4 2 5 p1 10
+lock 4 2 6 p1 10
+lock 4 2 7 p1 10
+lock 4 2 8 p1 10
+lock 4 2 9 p1 10
+lock 4 2 10 p1 10
+lock 4 2 11 p1 10
+lock 4 2 12 p1 10
+lock 4 2 13 p1 10
+lock 4 2 14 p1 10
+lock 4 2 15 p1 10
+lock 4 2 16 p1 10
+scene 9
+tap PLAY
+notelog 4000
+bars 1.75
+wait 25
+scene 3
+bars 1.25
+expect notelogsetsame 1
+tap PLAY
+wait 200
+scene 3
+# t_free_track: track 5 an arp at 1/16, a C on each of its 16 steps
+knob 5 engine knit
+knob 5 player arp
+knob 5 p1 6
+knob 5 p3 1
+step 5 1 1 60
+step 5 1 2 60
+step 5 1 3 60
+step 5 1 4 60
+step 5 1 5 60
+step 5 1 6 60
+step 5 1 7 60
+step 5 1 8 60
+step 5 1 9 60
+step 5 1 10 60
+step 5 1 11 60
+step 5 1 12 60
+step 5 1 13 60
+step 5 1 14 60
+step 5 1 15 60
+step 5 1 16 60
+heardreset
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect heard5.60 >28
+expect heard5.60 <40
+lock 5 1 1 p1 10
+lock 5 1 2 p1 10
+lock 5 1 3 p1 10
+lock 5 1 4 p1 10
+lock 5 1 5 p1 10
+lock 5 1 6 p1 10
+lock 5 1 7 p1 10
+lock 5 1 8 p1 10
+lock 5 1 9 p1 10
+lock 5 1 10 p1 10
+lock 5 1 11 p1 10
+lock 5 1 12 p1 10
+lock 5 1 13 p1 10
+lock 5 1 14 p1 10
+lock 5 1 15 p1 10
+lock 5 1 16 p1 10
+heardreset
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect heard5.60 >56
+# t_pristine
+expect par5.p1 6

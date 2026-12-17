@@ -1,0 +1,24 @@
+# a format 22 project whose track 8 is Voile (the new project's own sound there), its model, timbre, volume and cutoff
+# moved off it, two notes on it, T8 selected, and user preset 6 saved from it. For the song machine Task 6b (Voile out
+# of BeatNick and Deep Hauser, owner 2026-11-08): tests/scenarios/lean/voile_absent.xy (the build without it: track 8
+# and the user preset load as knit). Made once by the full simulator (every module), before the switch:
+#   app/build/host/loom_host tests/fixtures/make_f22_voile.xy OUT
+wait 300
+expect trk 1
+turn ALGO 7
+expect trk 8
+bpm 98
+expect par8.engine 5
+knob 8 e1 2
+knob 8 e2 77
+knob 8 volume 101
+knob 8 cut 90
+expect par8.e1 2
+usersave 8 6
+pat 8 1 16
+step 8 1 1 60
+step 8 1 9 67
+expect trk 8
+wait 40
+projsave 1 f22_voile
+storesave tests/fixtures/f22_voile.proj

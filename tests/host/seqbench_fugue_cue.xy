@@ -1,0 +1,321 @@
+# needs: fuguelive
+# tests/host/eng_bench.sh fugue (fugue T6 fix 1): the sequencer's cost a 256-frame block on the Deep Hauser fugue simulator
+# (LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber, the seq/* units as the firmware's IR route
+# builds them: seq_lvl_host.py). seqblocks (app/host.c): a copy of the sequencer run on block by block, [HOST]
+# instructions; sbev: the events the copy meets at its sixteenths. Generated (the fugue ledger's fg/gen_bench_T6fix1.py).
+# This file: a cue cancelled, or switched to another scene, after the cue lane began (fix 1)
+wait 300
+bpm 120
+knob 1 engine knit
+knob 2 engine knit
+knob 3 engine knit
+knob 4 engine knit
+knob 5 engine knit
+knob 6 engine knit
+knob 7 engine knit
+knob 8 engine knit
+machnew 1
+machnew 2
+machnew 3
+machmode 1
+machset 1 1 pl 13
+machset 1 1 speed 3
+machset 1 1 entropy 100
+machset 1 1 seed 1337
+machset 1 2 pl 13
+machset 1 2 speed 3
+machset 1 2 entropy 100
+machset 1 2 seed 1374
+machset 1 3 pl 13
+machset 1 3 speed 3
+machset 1 3 entropy 100
+machset 1 3 seed 1411
+machset 1 4 pl 13
+machset 1 4 speed 3
+machset 1 4 entropy 100
+machset 1 4 seed 1448
+machset 1 1 rsv 101
+machset 2 1 pl 13
+machset 2 1 speed 3
+machset 2 1 entropy 100
+machset 2 1 seed 2337
+machset 2 2 pl 13
+machset 2 2 speed 3
+machset 2 2 entropy 100
+machset 2 2 seed 2374
+machset 2 3 pl 13
+machset 2 3 speed 3
+machset 2 3 entropy 100
+machset 2 3 seed 2411
+machset 2 4 pl 13
+machset 2 4 speed 3
+machset 2 4 entropy 100
+machset 2 4 seed 2448
+machset 2 1 rsv 71
+machset 3 1 pl 13
+machset 3 1 speed 3
+machset 3 1 entropy 100
+machset 3 1 seed 3337
+machset 3 2 pl 13
+machset 3 2 speed 3
+machset 3 2 entropy 100
+machset 3 2 seed 3374
+machset 3 3 pl 13
+machset 3 3 speed 3
+machset 3 3 entropy 100
+machset 3 3 seed 3411
+machset 3 4 pl 13
+machset 3 4 speed 3
+machset 3 4 entropy 100
+machset 3 4 seed 3448
+machset 3 1 rsv 36
+step 5 1 1 64
+step 5 1 2 65
+step 5 1 3 66
+step 5 1 4 67
+step 5 1 5 63
+step 5 1 6 64
+step 5 1 7 65
+step 5 1 8 66
+step 5 1 9 67
+step 5 1 10 63
+step 5 1 11 64
+step 5 1 12 65
+step 5 1 13 66
+step 5 1 14 67
+step 5 1 15 63
+step 5 1 16 64
+step 6 1 1 67
+step 6 1 2 68
+step 6 1 3 69
+step 6 1 4 70
+step 6 1 5 66
+step 6 1 6 67
+step 6 1 7 68
+step 6 1 8 69
+step 6 1 9 70
+step 6 1 10 66
+step 6 1 11 67
+step 6 1 12 68
+step 6 1 13 69
+step 6 1 14 70
+step 6 1 15 66
+step 6 1 16 67
+step 7 1 1 70
+step 7 1 2 71
+step 7 1 3 72
+step 7 1 4 73
+step 7 1 5 69
+step 7 1 6 70
+step 7 1 7 71
+step 7 1 8 72
+step 7 1 9 73
+step 7 1 10 69
+step 7 1 11 70
+step 7 1 12 71
+step 7 1 13 72
+step 7 1 14 73
+step 7 1 15 69
+step 7 1 16 70
+step 8 1 1 73
+step 8 1 2 74
+step 8 1 3 75
+step 8 1 4 76
+step 8 1 5 72
+step 8 1 6 73
+step 8 1 7 74
+step 8 1 8 75
+step 8 1 9 76
+step 8 1 10 72
+step 8 1 11 73
+step 8 1 12 74
+step 8 1 13 75
+step 8 1 14 76
+step 8 1 15 72
+step 8 1 16 73
+scene 1
+wait 100
+seqbpm 220
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 220
+seqbpm 220
+bars 3
+wait 26
+expect scene 1
+expect genmask 15
+sbev 0:c:2 2:c:1
+seqblocks 3 fg.cancel.M2.220bpm
+bars 3
+wait 65
+expect scene 1
+expect genmask 15
+sbev 0:c:2 5:c:1
+seqblocks 3 fg.cancel.M5.220bpm
+bars 3
+wait 104
+expect scene 1
+expect genmask 15
+sbev 0:c:2 8:c:1
+seqblocks 3 fg.cancel.M8.220bpm
+bars 3
+wait 143
+expect scene 1
+expect genmask 15
+sbev 0:c:2 11:c:1
+seqblocks 3 fg.cancel.M11.220bpm
+bars 3
+wait 169
+expect scene 1
+expect genmask 15
+sbev 0:c:2 13:c:1
+seqblocks 3 fg.cancel.M13.220bpm
+bars 3
+wait 182
+expect scene 1
+expect genmask 15
+sbev 0:c:2 14:c:1
+seqblocks 3 fg.cancel.M14.220bpm
+bars 3
+wait 195
+expect scene 1
+expect genmask 15
+sbev 0:c:2 15:c:1
+seqblocks 3 fg.cancel.M15.220bpm
+bars 3
+wait 26
+expect scene 1
+expect genmask 15
+sbev 0:c:2 2:c:3
+seqblocks 3 fg.switch.M2.220bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 65
+expect scene 1
+expect genmask 15
+sbev 0:c:2 5:c:3
+seqblocks 3 fg.switch.M5.220bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 104
+expect scene 1
+expect genmask 15
+sbev 0:c:2 8:c:3
+seqblocks 3 fg.switch.M8.220bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 143
+expect scene 1
+expect genmask 15
+sbev 0:c:2 11:c:3
+seqblocks 3 fg.switch.M11.220bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 169
+expect scene 1
+expect genmask 15
+sbev 0:c:2 13:c:3
+seqblocks 3 fg.switch.M13.220bpm
+scene 1
+bars 2
+expect scene 1
+seqbpm 300
+bars 3
+wait 26
+expect scene 1
+expect genmask 15
+sbev 0:c:2 2:c:1
+seqblocks 3 fg.cancel.M2.300bpm
+bars 3
+wait 65
+expect scene 1
+expect genmask 15
+sbev 0:c:2 5:c:1
+seqblocks 3 fg.cancel.M5.300bpm
+bars 3
+wait 104
+expect scene 1
+expect genmask 15
+sbev 0:c:2 8:c:1
+seqblocks 3 fg.cancel.M8.300bpm
+bars 3
+wait 143
+expect scene 1
+expect genmask 15
+sbev 0:c:2 11:c:1
+seqblocks 3 fg.cancel.M11.300bpm
+bars 3
+wait 169
+expect scene 1
+expect genmask 15
+sbev 0:c:2 13:c:1
+seqblocks 3 fg.cancel.M13.300bpm
+bars 3
+wait 182
+expect scene 1
+expect genmask 15
+sbev 0:c:2 14:c:1
+seqblocks 3 fg.cancel.M14.300bpm
+bars 3
+wait 195
+expect scene 1
+expect genmask 15
+sbev 0:c:2 15:c:1
+seqblocks 3 fg.cancel.M15.300bpm
+bars 3
+wait 26
+expect scene 1
+expect genmask 15
+sbev 0:c:2 2:c:3
+seqblocks 3 fg.switch.M2.300bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 65
+expect scene 1
+expect genmask 15
+sbev 0:c:2 5:c:3
+seqblocks 3 fg.switch.M5.300bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 104
+expect scene 1
+expect genmask 15
+sbev 0:c:2 8:c:3
+seqblocks 3 fg.switch.M8.300bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 143
+expect scene 1
+expect genmask 15
+sbev 0:c:2 11:c:3
+seqblocks 3 fg.switch.M11.300bpm
+scene 1
+bars 2
+expect scene 1
+bars 3
+wait 169
+expect scene 1
+expect genmask 15
+sbev 0:c:2 13:c:3
+seqblocks 3 fg.switch.M13.300bpm
+scene 1
+bars 2
+expect scene 1
+tap PLAY
+wait 20
+expect playing 0

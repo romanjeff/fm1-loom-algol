@@ -1,0 +1,31 @@
+# a kit with a generator (merge Task 7: upstream's kit EDIT keys beside our generators): Stars on T1. On the kit's EDIT
+# page the white keys still put the key shown on the bar's steps (as kitedit.xy, no player); on Players page 3 the black
+# keys still toggle the Stars' sounds (as gen_kit.xy)
+wait 300
+expect trk 1
+tap ARP
+turn K1 2
+wait 120
+expect par1.player 6
+expect page Stars
+tap EDIT
+expect page Engine
+tapkey b1
+expect note 1 1 6 0
+tapkey w5
+expect note 1 1 6 2
+tapkey w5
+expect note 1 1 6 0
+tapkey w3
+expect note 1 1 4 2
+expect par1.player 6
+tap ARP
+turn SELECT 2
+expect page Stars_3
+tapkey b0
+wait 40
+expect genbits 1 57 1 0
+tapkey b0
+wait 40
+expect genbits 1 57 1 1
+expect note 1 1 4 2

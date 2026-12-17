@@ -1,0 +1,39 @@
+# The Nebula's gas (Task 13, the owner's G1): a soft glow behind each particle, dimmed as COUNT rises. T3 (the drone halo shows),
+# playing from the defaults. expect neb_glow_px N PCT: the blended pixels of the glow in the last frame (a few percent of slack:
+# the positions move a little between runs of the same frame); expect neb_work_px <N: the glow's and the plane ring's and
+# orbits' pixels together. The old picture's worst frame (32 particles, 512 orbit segments) is 12.5 k blended pixels; the
+# limit is twice that. Measured: 16 particles 3.8 k + 6.4 k, 32: 6.5 k + 12.5 k (19.0 k, the worst, 1.5x), 64: 16.8 k + 0.7 k.
+wait 300
+bpm 117
+turn ALGO 2
+expect trk 3
+tap ARP
+expect page Players
+spin K1 7
+wait 120
+expect page Nebula
+tap PLAY
+wait 23640
+expect playing 1
+wait 21
+expect neb_glow_px 3836 8
+expect neb_work_px <25070
+nebprobe
+spin K2 16
+wait 200
+expect neb_glow_px 6456 8
+expect neb_work_px <25070
+nebprobe
+spin K2 32
+spin K3 100
+spin K4 25
+wait 1520
+expect neb_glow_px 16809 10
+expect neb_work_px <25070
+nebprobe
+large 1
+wait 200
+nebprobe
+large 0
+tap PLAY
+wait 300

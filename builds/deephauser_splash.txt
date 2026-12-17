@@ -1,0 +1,23 @@
+# Deep Hauser boot card (tools/gen_splash.py, via the build manifest's LOOM_SPLASH_ART). One line per screen row,
+# exactly 20 rows after these comment lines; up to 40 characters each, spaced as in Notepad. A dachshund, for now.
+# TODO (with the Deep Hauser build): rows 1-8 are the title and should all draw gold (today only rows 1-4 do).
+           ___  ___ ___ ___
+          |   \| __| __| _ \
+          | |) | _|| _||  _/
+          |___/|___|___|_|
+      _  _   _  _   _ ___ ___ ___
+     | || | /_\| | | / __| __| _ \
+     | __ |/ _ \ |_| \__ \ _||   /
+     |_||_/_/ \_\___/|___/___|_|_\
+
+                               ___
+                              /  o\___
+                             /   (    \O
+        \_____________________/    ____/
+        /                        /
+       |                         |
+        \___   ______________   _/
+            |_|             |_|
+            '-'             '-'
+
+            built on LOOM-8

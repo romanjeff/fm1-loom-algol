@@ -1,0 +1,103 @@
+# decision 2 (owner, merge Task 7): a generator takes the key and scale itself, so harmony and ch. deg do nothing on its
+# track: FOLLOWS CONDUCTOR does not offer them while a generator plays the track. A value already stored is kept (no
+# coercion): inert under the generator (its row shows it in brackets), in force again when the track's player is no
+# generator (docs/MANUAL.md)
+wait 300
+turn ALGO 1
+expect trk 2
+knob 2 player stars
+expect par2.player 6
+tap EDIT
+tap SEL
+row FOLLOWS CONDUCTOR
+expect par2.brain 1
+turn ALGO 1
+expect par2.brain 2
+turn ALGO 1
+expect par2.brain 0
+turn ALGO 1
+expect par2.brain 1
+turn ALGO -1
+expect par2.brain 0
+turn ALGO -1
+expect par2.brain 2
+tap HOME
+# a Euclid track too (every generator)
+knob 2 player euclid
+tap EDIT
+tap SEL
+row FOLLOWS CONDUCTOR
+knob 2 brain 2
+turn ALGO 1
+expect par2.brain 0
+tap HOME
+# no player: all five
+knob 2 player off
+knob 2 brain no
+tap EDIT
+tap SEL
+row FOLLOWS CONDUCTOR
+turn ALGO 1
+expect par2.brain 1
+turn ALGO 1
+expect par2.brain 2
+turn ALGO 1
+expect par2.brain 3
+turn ALGO 1
+expect par2.brain 4
+turn ALGO 1
+expect par2.brain 0
+tap HOME
+# harmony set with no player, then Stars: kept (inert); a turn from it walks on to the next offered (no, wrapping)
+knob 2 brain harmony
+expect par2.brain 3
+knob 2 player stars
+expect par2.player 6
+expect par2.brain 3
+tap EDIT
+tap SEL
+expect listval FOLLOWS_CONDUCTOR (harmony)
+tap HOME
+knob 2 player off
+expect par2.player 0
+expect par2.brain 3
+# shown and in force again: the row says harmony; with the conductor holding G B D (its white keys 2, 4, 6) an E snaps
+# to the nearest chord tone, D (diatonic moves it by the chord root degree instead: B below)
+tap EDIT
+tap SEL
+expect listval FOLLOWS_CONDUCTOR harmony
+tap HOME
+spin ALGO 7
+expect trk 9
+tap EDIT
+key w1 down
+key w3 down
+key w5 down
+wait 40
+expect brainnote 2 64 62
+knob 2 brain diatonic
+wait 20
+expect brainnote 2 64 59
+knob 2 brain harmony
+wait 20
+key w1 up
+key w3 up
+key w5 up
+wait 40
+spin ALGO -7
+expect trk 2
+# back with no player, harmony is offered again: the walk goes on to ch. deg
+tap EDIT
+tap SEL
+row FOLLOWS CONDUCTOR
+turn ALGO 1
+expect par2.brain 4
+turn ALGO -1
+expect par2.brain 3
+tap HOME
+knob 2 player stars
+tap EDIT
+tap SEL
+row FOLLOWS CONDUCTOR
+turn ALGO 1
+expect par2.brain 0

@@ -1,0 +1,173 @@
+# needs: fuguelive
+# Fugue Task 12 (the plan's NEW THEME, keep-theme black keys, a development scene's start; the design's Q4, Q5), on the
+# fuguelive simulator. NEW THEME (HOME page 2's SEL in a fugue scene, every voice's): four new seeds and ENTRY
+# exposition, one undo step; playing, the exposition restarts at the next bar line (seq_t.fug_restart_req, consumed by
+# the interrupt: fug_t.l0 there). A black key in fugue mode makes a scene from the one playing that keeps the theme (the
+# leader's seed), with fresh seeds for the other voices and ENTRY development. The probes (app/host.c): fgfb the fugue
+# bar sounding (the song bar less l0), fgreq the request waiting, fgmark / fgsameV the score (V 0 the subject),
+# seedmark / seedchgS the scene's seeds, machseedsameS.R the tracks whose seeds two scenes share.
+#   t_new_theme_row      the fugue's SEL on page 2: the "fugue" heading and NEW THEME (value "exposition") on the soprano
+#                        too, drawn; REROLL VOICE not on the soprano
+#   t_new_theme_stopped  stopped, a development scene (rsv 209): NEW THEME gives four new seeds and the subject changes,
+#                        ENTRY exposition (rsv 81), said "NEW THEME|exposition" and drawn (the header); no request while stopped;
+#                        one undo: the seeds, the subject and ENTRY back
+#   t_new_theme_restart  playing, NEW THEME in bar 2's last sixteenth: the request waits, the next line is the fugue's
+#                        bar 0 (fgfb 0) and the bar after its bar 1; the scene's bar count goes on (scbar not reset)
+#   t_new_theme_redo     (T12 fix M1) playing: UNDO of that NEW THEME posts no restart (the old theme from the next bar
+#                        built), REDO is NEW THEME again: the request waits and the next line is the fugue's bar 0
+#   t_black_keep_theme   stopped, black key 2 on HOME: scene 2 made from scene 1, said "NEW S2|episode" and drawn (its
+#                        development opens with an episode); only track 1's seed shared (machseedsame2.1 1), the subject
+#                        the same (fgsame0 1), ENTRY development with scene 1's Strictness (rsv 81 -> 209)
+#   t_black_soprano      that scene's soprano: PRESET refused there too, "SEED|the theme's" (NEW THEME is the theme's)
+#   t_cue_prep           (fg T13 fix M1) scene 1 cued while scene 2 plays: its score made ahead by the main loop (fgpreok)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 100
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machrsv1 0
+expect machpl1.4 13
+# t_new_theme_row
+tap HOME
+expect page Machine
+expect trk 1
+tap SEL
+expect listopen 1
+expect listhas fugue 1
+expect listhas NEW_THEME 1
+expect listhas REROLL_VOICE 0
+drawnclear
+wait 60
+drawn NEW_THEME
+drawn exposition
+tap HOME
+expect listopen 0
+turn ALGO 2
+expect trk 3
+tap SEL
+expect listhas NEW_THEME 1
+expect listhas REROLL_VOICE 1
+tap HOME
+turn ALGO -2
+expect trk 1
+# t_new_theme_stopped
+machset 1 1 rsv 209
+expect machrsv1 209
+seedmark
+fgmark
+expect fgsame0 1
+tap SEL
+row NEW THEME
+tap SEL
+wait 60
+expect listopen 0
+lastsaid NEW THEME|exposition
+said exposition
+expect seedchg1 4
+expect fgsame0 0
+expect machrsv1 81
+expect fgreq 0
+drawnclear
+wait 60
+drawn EXPOSITION
+notdrawn REROLL
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 0
+expect fgsame0 1
+expect machrsv1 209
+machset 1 1 rsv 0
+# t_new_theme_restart
+tap PLAY
+bars 3
+expect playing 1
+expect fgfb 2
+expect scbar >1
+actrun NEW_THEME
+expect fgreq 1
+bars 1
+expect fgreq 0
+expect fgfb 0
+expect scbar >2
+bars 1
+expect fgfb 1
+# t_new_theme_redo
+bars 2
+expect fgfb >2
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 seeds
+expect fgreq 0
+bars 1
+expect fgfb >3
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 seeds
+expect fgreq 1
+bars 1
+expect fgreq 0
+expect fgfb 0
+expect playing 1
+tap PLAY
+wait 300
+expect playing 0
+# t_black_keep_theme
+fgmark
+seedmark
+expect machscenes 1
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect machscenes 3
+lastsaid NEW S2|episode
+said episode
+drawnclear
+wait 60
+drawn EPISODE
+expect machrsv1 81
+expect machrsv2 209
+expect machseedsame2.1 1
+expect fgsame0 1
+# t_black_soprano
+expect page Machine
+expect trk 1
+tap ARP
+wait 100
+expect page Fugue
+turn PRESET 1
+wait 60
+lastsaid SEED|the theme's
+expect machseedsame2.1 1
+tap HOME
+# t_cue_prep (fg T13 fix M1): playing scene 2 (the black key's), scene 1 cued: the main loop made its
+# score ahead (app/engine.c engine_scene's fug_cue_prep: seq_t.fug_pre_ok), and the scene comes at the line
+tap PLAY
+bars 1
+expect scene 2
+cue 1
+expect fgpreok 1
+bars 2
+expect scene 1
+tap PLAY
+wait 300
+expect playing 0

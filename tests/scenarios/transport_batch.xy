@@ -1,0 +1,23 @@
+# Setup's CLOCK receiving (a new project's): a host's Stop, Song Position and Continue in one block (a DAW's loop
+# seek) leave LOOM-8 playing; a Stop last in the block wins (upstream 6d792ff: a Start or Continue queued after a Stop
+# was lost when the Stop was served)
+wait 300
+expect clock 2
+midi FA
+wait 50
+expect playing 1
+midiq FC F2:00:00 FB
+wait 50
+expect playing 1
+midiq FB FC
+wait 50
+expect playing 0
+midiq FC FA
+wait 50
+expect playing 1
+midiq FB FC FB
+wait 50
+expect playing 1
+midi FC
+wait 50
+expect playing 0

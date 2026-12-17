@@ -1,0 +1,50 @@
+# A page that the player no longer has: set_tp's guard and ui_frame's catch-all. Stars 3 with the SEL list open, K1's
+# row turned to off (list_change_do restores ui.page afterwards), then HOME.
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+turn K1 6
+wait 120
+expect par2.player 6
+turn SELECT 2
+expect page Stars_3
+tap SEL
+# (the generator's rows, then the pages' knobs: K1's player row picked by name (row is exact: the knob is "player"), v0.11's lists keep the row used last)
+# (one detent at a time, the player row picked again before each: v0.11's knob() steps a named value once per turn
+# event, and each step can change the page and so the list)
+row player
+turn ALGO -1
+row player
+turn ALGO -1
+row player
+turn ALGO -1
+row player
+turn ALGO -1
+row player
+turn ALGO -1
+row player
+turn ALGO -1
+wait 120
+expect par2.player 0
+tap HOME
+wait 60
+expect page Players
+# project load while on a generator page lands on a valid page (HOME's load runs from Arrange/Song; a generator page
+# is left first, so this is the ui_frame guard only)
+tap ARP
+turn K1 6
+wait 120
+turn SELECT 2
+expect page Stars_3
+param 2 player 0
+wait 60
+expect page Players
+# the list on Stars 3 offers RESET GENERATORS (its question is checked in gen_preset_rule's list walk and by hand)
+turn K1 6
+wait 120
+turn SELECT 2
+tap SEL
+expect listhas RESET_GENERATORS 1
+tap HOME
+expect page Stars_3

@@ -1,0 +1,22 @@
+# The sample bank written as from USB: the SysEx frames of LOOM-8's sounds (build/gen/factory_bank.syx, made by
+# tests/run_tests.sh: tests/host/make_banks.py factorysyx), each through samples.c (BEGIN, the pages, the header's parts,
+# END: its CRC checked); then an old bank (two user samples, then the factory set: LOOM-8 before Fiber Art Task 3b) as
+# it lies in flash: its factory entries read, its user entries ignored; then an upload whose header lists a user entry:
+# END refuses it (rc 5: samples.c sb_end, Task 3b), the bank left empty (BEGIN dropped it); the set uploaded again;
+# an upload with a factory-marked entry of a name no factory list has (a user sample flagged as the set's): refused
+# too (Fiber Art Task 4). (Every pack's set: live/allpacks_bank.xy; BeatNick's photo-factory-bank.bin: nopack/,
+# dhsong/, photolive/ photo_bank*.xy, ps P3b)
+expect bank 0
+upload build/gen/factory_bank.syx
+expect bank 12
+expect rate1 >0
+expect rate13 0
+readback build/gen/factory_bank.bin
+samples build/gen/legacy_bank.bin
+expect bank 12
+uploadbad build/gen/userentry.syx
+expect bank 0
+upload build/gen/factory_bank.syx
+expect bank 12
+uploadbad build/gen/strangename.syx
+expect bank 0

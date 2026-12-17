@@ -1,0 +1,186 @@
+# needs: fuguelive
+# tests/host/eng_bench.sh fugue (fugue Task 6): the sequencer's cost a 256-frame block with the fugue's four voices on
+# tracks 1-4 (machine scenes in fugue mode, BUSY high, entropy 100) and tracks 5-8 playing a note every sixteenth, on the
+# Deep Hauser fugue simulator (LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber, the seq/* units
+# as the firmware's IR route builds them: seq_lvl_host.py). seqblocks (app/host.c): a copy of the sequencer run on
+# block by block, [HOST] instructions. Generated (the fugue ledger's fg/gen_bench_T6b.py). This file: the plan's fugue case: an exposition and its first cycle bars, 4 voices at BUSY high
+wait 300
+bpm 120
+knob 1 engine knit
+knob 2 engine knit
+knob 3 engine knit
+knob 4 engine knit
+knob 5 engine knit
+knob 6 engine knit
+knob 7 engine knit
+knob 8 engine knit
+machnew 1
+machnew 2
+machnew 3
+machmode 1
+machset 1 1 pl 13
+machset 1 1 speed 3
+machset 1 1 entropy 100
+machset 1 1 seed 1037
+machset 1 2 pl 13
+machset 1 2 speed 3
+machset 1 2 entropy 100
+machset 1 2 seed 1074
+machset 1 3 pl 13
+machset 1 3 speed 3
+machset 1 3 entropy 100
+machset 1 3 seed 1111
+machset 1 4 pl 13
+machset 1 4 speed 3
+machset 1 4 entropy 100
+machset 1 4 seed 1148
+machset 1 1 rsv 101
+machset 2 1 pl 13
+machset 2 1 speed 3
+machset 2 1 entropy 100
+machset 2 1 seed 2037
+machset 2 2 pl 13
+machset 2 2 speed 3
+machset 2 2 entropy 100
+machset 2 2 seed 2074
+machset 2 3 pl 13
+machset 2 3 speed 3
+machset 2 3 entropy 100
+machset 2 3 seed 2111
+machset 2 4 pl 13
+machset 2 4 speed 3
+machset 2 4 entropy 100
+machset 2 4 seed 2148
+machset 2 1 rsv 71
+machset 3 1 pl 13
+machset 3 1 speed 3
+machset 3 1 entropy 100
+machset 3 1 seed 3037
+machset 3 2 pl 13
+machset 3 2 speed 3
+machset 3 2 entropy 100
+machset 3 2 seed 3074
+machset 3 3 pl 13
+machset 3 3 speed 3
+machset 3 3 entropy 100
+machset 3 3 seed 3111
+machset 3 4 pl 13
+machset 3 4 speed 3
+machset 3 4 entropy 100
+machset 3 4 seed 3148
+machset 3 1 rsv 36
+step 5 1 1 64
+step 5 1 2 65
+step 5 1 3 66
+step 5 1 4 67
+step 5 1 5 63
+step 5 1 6 64
+step 5 1 7 65
+step 5 1 8 66
+step 5 1 9 67
+step 5 1 10 63
+step 5 1 11 64
+step 5 1 12 65
+step 5 1 13 66
+step 5 1 14 67
+step 5 1 15 63
+step 5 1 16 64
+step 6 1 1 67
+step 6 1 2 68
+step 6 1 3 69
+step 6 1 4 70
+step 6 1 5 66
+step 6 1 6 67
+step 6 1 7 68
+step 6 1 8 69
+step 6 1 9 70
+step 6 1 10 66
+step 6 1 11 67
+step 6 1 12 68
+step 6 1 13 69
+step 6 1 14 70
+step 6 1 15 66
+step 6 1 16 67
+step 7 1 1 70
+step 7 1 2 71
+step 7 1 3 72
+step 7 1 4 73
+step 7 1 5 69
+step 7 1 6 70
+step 7 1 7 71
+step 7 1 8 72
+step 7 1 9 73
+step 7 1 10 69
+step 7 1 11 70
+step 7 1 12 71
+step 7 1 13 72
+step 7 1 14 73
+step 7 1 15 69
+step 7 1 16 70
+step 8 1 1 73
+step 8 1 2 74
+step 8 1 3 75
+step 8 1 4 76
+step 8 1 5 72
+step 8 1 6 73
+step 8 1 7 74
+step 8 1 8 75
+step 8 1 9 76
+step 8 1 10 72
+step 8 1 11 73
+step 8 1 12 74
+step 8 1 13 75
+step 8 1 14 76
+step 8 1 15 72
+step 8 1 16 73
+expect machmode 1
+expect machpl1.1 13
+expect machpl1.4 13
+scene 1
+wait 100
+seqbpm 220
+tap PLAY
+wait 20
+expect playing 1
+seqbpm 220
+seqbpm 220
+scene 1
+bars 2
+expect scene 1
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.220bpm.s100.sc1
+scene 2
+bars 2
+expect scene 2
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.220bpm.s70.sc2
+scene 3
+bars 2
+expect scene 3
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.220bpm.s35.sc3
+seqbpm 300
+scene 1
+bars 2
+expect scene 1
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.300bpm.s100.sc1
+scene 2
+bars 2
+expect scene 2
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.300bpm.s70.sc2
+scene 3
+bars 2
+expect scene 3
+expect playing 1
+expect genmask 15
+seqblocks 8 fg.300bpm.s35.sc3
+tap PLAY
+wait 20
+expect playing 0

@@ -1,0 +1,54 @@
+# up U15b (a fugue project between Deep Hauser and Algol): run by tests/host/fugue_xbuild_test.sh, first of four, on the
+# Deep Hauser fugue-live simulator (LOOM_MODS=jacquard,voile,song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1 LOOM_PACKS=fiber: the
+# FUGUE_TEST package's modules). A fugue project as fugue_saveload.xy makes it (KNOB 1 compose -> song -> fugue: the
+# song's first entry turns SIGNATURE on, track 5 the Fiber Art kit, as on the unit; the scene byte development +
+# Strictness 35, BUSY low/high on voices 2 and 3, sub-kind 7 records on tracks 2 and 3, a black key's development scene
+# 2), saved in slot 1 and loaded back (its state after a load: statehash, patshash; 8 bars' notes: noteloghx), the store
+# written to build/gen/xb_dh.store for xb_dh_make_nosig.xy
+# (up R1: the statehash pins moved once: projnew's random band, project.c project_random_sounds, draws from every
+# preset the build has, and Deep Hauser has Jacquard's and Voile's since up R1, so this scenario's new project holds other
+# sounds; patshash and the notes stayed. With those two left out of the draw the old pins hold, and the old list's
+# project opens here with its old state: private notes, tests/host/synth_add_test.sh)
+wait 300
+listen
+bpm 120
+tap HOME
+expect page Mode
+projnew
+wait 100
+turn K1 1
+expect machmode 2
+turn K1 1
+expect machmode 1
+machset 1 1 rsv 164
+machset 1 2 speed 1
+machset 1 3 speed 3
+genset 2 3f67da51341200000000000000000000000000
+genset 3 1f00ff00000000000000000000000000000000
+tap HOME
+expect page Machine
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect scene 2
+scene 1
+wait 100
+expect machsig 3
+projsave 1 xb_sig
+wait 100
+reboot
+wait 400
+projload 1
+wait 400
+expect machmode 1
+expect machsig 3
+expect statehash a7392525
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 620b6dcc ba4bf42b 135
+storesave build/gen/xb_dh.store

@@ -1,0 +1,42 @@
+# A key held while the player goes OFF -> EUCLID -> STARS -> OFF keeps sounding (no cut, no stuck note); to ARP it stops.
+# (The knob steps one detent at a time, so turning K1 from OFF to EUCLID passes through ARP, STRUM and HOLD and ARP stops the
+# key: the first group shows that. The jumps among OFF, EUCLID and STARS are made with `param`, the knob's final write.)
+wait 300
+turn ALGO 1
+expect trk 2
+play 2 C4 on
+wait 100
+expect voices 1
+tap ARP
+turn K1 1
+wait 120
+expect par2.player 1
+expect voices 0
+turn K1 -1
+wait 120
+expect par2.player 0
+play 2 C4 off
+wait 100
+play 2 C4 on
+wait 100
+expect voices 1
+param 2 player 5
+wait 120
+expect par2.player 5
+expect voices 1
+param 2 player 6
+wait 120
+expect par2.player 6
+expect voices 1
+param 2 player 5
+wait 120
+expect voices 1
+param 2 player 0
+wait 120
+expect par2.player 0
+expect voices 1
+param 2 player 1
+wait 400
+expect par2.player 1
+expect voices 0
+play 2 C4 off

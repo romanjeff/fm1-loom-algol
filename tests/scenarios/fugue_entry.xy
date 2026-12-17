@@ -1,0 +1,429 @@
+# needs: fuguelive
+# Fugue Task 9a (the plan's Q1, Q6; spec S13 between the machines), on the fuguelive simulator: fugue mode's entry and
+# exit through page 1's KNOB 1, the "new idea" question between song and fugue, the minor start, and the fugue scene's
+# defaults (ui.c mach_mode_go's fugue branch, seq/mach.c mach_scene_fugue). Through the real controls where they exist.
+#   t_blank_to_fugue   a blank project: KNOB 1 to song (no question), one detent more to fugue (no question: the fresh
+#                      song project made the fugue's in place, fg T14 fix); scene 1 a fugue scene (tracks 1-4 the fugue's
+#                      voices, BUSY mid, entropy 20, the scene byte 0: Strictness 80, exposition), tracks 1-4 synths
+#                      (track 1's kit switched once), FOLLOW 1, the scale natural minor (every scene's too), the leader's
+#                      record a fugue record with THEME 2; playing: the circle shows C minor, its i (C Eb G) and its V
+#                      with the raised 7th (G B D); ALL NOTES OFF while it plays, then stopped: no note held
+#   t_no_style_apply   no style written: every voice's player the fugue's, FOLLOW 1 (not the song's 2); (Task 9b) each
+#                      voice's sound the consort's (styles.h FUGUE_SND[0..3], not a style's pool pick), four different
+#                      ones, and once staged tracks 1-4 on the consort's engines (knit, rayon, bellows, bellows:
+#                      Task 10's retuning)
+#   t_mode_order       KNOB 1 walks compose -> song -> fugue (fg T14 fix: the owner's order; the stored mode numbers as
+#                      they were: compose 0, fugue 1, song 2): from fugue one more step up does nothing (the knob's end);
+#                      one step down asks for song (the question's heading "song machine"); back up over it: fugue (the
+#                      question gone); down again, and down once more under the question: compose at once (the songlive
+#                      simulator keeps compose -> song: home_pages_live.xy t_mode_new). (fg T13 fix: the project edited
+#                      first, the tempo turned up and back: a fresh fugue project, not edited since its entry, goes on to
+#                      the song in place: fugue_fresh.xy). Every turn one detent
+#   t_scale_sticks    back into fugue on this project (its machine scenes all fugue scenes: THIS PROJECT offered, no
+#                      second scene); SCALE turned to major there; played past a da capo: still major; NEW THEME and
+#                      a black key (Task 12): still major
+#   t_minor_not_reapplied   fugue -> compose -> fugue (THIS PROJECT) again: still major (Task 12: and after NEW THEME and
+#                      a black key's keep-theme scene)
+#   t_hand_major_kept  a new project, SCALE turned away and back to major in compose (chosen by hand: MACH_F_SCALE), then
+#                      KNOB 1 to fugue: major kept (the minor rule reads the flag)
+#   t_hand_scale_kept  a new project, SCALE turned to dorian in compose (by hand), then KNOB 1 to fugue: dorian kept
+#   t_fugue_to_song_asks    that fugue project, edited (the tempo turned up and back; fg T13 fix: not fresh), KNOB 1 down
+#                      to song: the question, NEW PROJECT only (the default), the reason shown ("fugue scenes stay here");
+#                      taken: a new project in song mode, this one saved
+#   t_song_to_fugue_new_project_minor   that song project, KNOB 1 up to fugue: NEW PROJECT only, "song scenes stay
+#                      here"; taken: a new project in fugue mode, minor
+#   t_this_project_with_song_scenes   the song project loaded, back to compose (KNOB 1 down once: fg T14 fix), then
+#                      KNOB 1 up past the song's question (THIS PROJECT offered there) to fugue: track 1 a kit with empty patterns, but THIS PROJECT absent (the
+#                      song scenes stay), the reason shown
+#   t_kit_steps_no_this     a compose project with a step on track 1's kit: THIS PROJECT absent, "kit in use here"
+#   t_compose_this_project_minor   a compose project with steps on tracks 5 and 8, track 1's kit empty, the scale never
+#                      turned (major): THIS PROJECT offered; taken: fugue, minor (fix 1 ruling 1's deviation, pinned),
+#                      the patterns and their lanes byte-equal
+#   t_kit_to_synth_clean    (the same entry) while playing, a kit sound held on track 1: no kit hit held after the switch,
+#                      no voice held on track 1 once stopped, no sequencer note held (the click: fugue_click_test.sh)
+#   t_this_project_old_dorian_kept   a compose project in dorian with the flag clear (a project from before the flag:
+#                      written past the knob), a step on track 5: THIS PROJECT keeps dorian
+#   t_compose_fugue_player_scale   the fugue's voice as a compose player on track 2 (no mode entry), played: the scale
+#                      is unchanged, compose kept
+#   t_song_scene_fugue_voice   a song scene's track 2 switched to the fugue on page 2 (KNOB 2): it plays at Strictness
+#                      80 (the scene byte 0), voice 2 alone
+wait 300
+listen
+bpm 120
+tap HOME
+expect page Mode
+expect machmode 0
+expect par9.e3 0
+expect par1.engine 8
+# t_blank_to_fugue
+# (fg T14 fix: compose -> song -> fugue, one detent at a time)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+# (fg V2: the tempo set by hand (bpm 120 above) stays on a fresh fugue entry)
+expect tempo10 1200
+expect machscenes 1
+expect machpl1.1 13
+expect machpl1.2 13
+expect machpl1.3 13
+expect machpl1.4 13
+expect machspeed1.1 2
+expect machspeed1.2 2
+expect machspeed1.3 2
+expect machspeed1.4 2
+expect machent1.1 20
+expect machent1.2 20
+expect machent1.3 20
+expect machent1.4 20
+expect machrsv1 0
+expect par1.engine <8
+expect par2.engine <8
+expect par3.engine <8
+expect par4.engine <8
+expect pltype1 13
+expect pltype4 13
+expect par9.e1 1
+expect par9.e3 1
+expect scene1.scale 1
+expect scene32.scale 1
+expect genkind 1 3
+# t_no_style_apply
+expect fgconsort1 4
+expect machsndsame1 1
+drawnclear
+wait 40
+expect par1.engine 0
+expect par2.engine 1
+expect par3.engine 3
+expect par4.engine 3
+drawn C_minor
+tap PLAY
+brainwatch 8
+expect playing 1
+expect fgstrict 80
+expect fgtheme 2
+expect fgvmask 15
+expect brainsaw 137 1
+expect brainsaw 2180 1
+# (I4: ALL NOTES OFF while the fugue plays, then on: no voice left holding a note once stopped)
+tap SEL
+row ALL NOTES OFF
+tap SEL
+wait 20
+expect listopen 0
+expect playing 1
+bars 2
+tap PLAY
+wait 300
+expect playing 0
+expect seqheld 0
+expect voices_trk 1 0
+expect voices_trk 2 0
+expect voices_trk 3 0
+expect voices_trk 4 0
+# t_mode_order
+expect page Mode
+turn K4 1
+turn K4 -1
+expect dirty 1
+turn K1 1
+expect listopen 0
+expect machmode 1
+turn K1 -1
+expect listopen 1
+expect machmode 1
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn song_machine
+drawn fugue_scenes_stay_here
+turn K1 1
+expect listopen 0
+expect machmode 1
+turn K1 -1
+expect listopen 1
+expect machmode 1
+turn K1 -1
+expect listopen 0
+expect machmode 0
+# t_scale_sticks
+turn K1 1
+expect listopen 1
+expect listhas THIS_PROJECT 0
+turn K1 1
+expect listopen 1
+expect listhas THIS_PROJECT 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect listopen 0
+expect machmode 1
+expect machscenes 1
+expect par9.e3 1
+turn K3 -1
+expect par9.e3 0
+expect scene1.scale 0
+seqbpm 300
+tap PLAY
+brainwatch 96
+expect fgdacapo >0
+expect par9.e3 0
+tap PLAY
+wait 300
+expect seqheld 0
+bpm 120
+actrun NEW_THEME
+wait 60
+lastsaid NEW THEME|exposition
+expect par9.e3 0
+expect scene1.scale 0
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect machscenes 3
+expect machrsv2 209
+expect par9.e3 0
+expect scene2.scale 0
+# t_minor_not_reapplied
+turn K1 -1
+expect listopen 1
+turn K1 -1
+expect machmode 0
+turn K1 1
+expect listopen 1
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 1
+expect machscenes 3
+expect par9.e3 0
+actrun NEW_THEME
+wait 60
+expect par9.e3 0
+key b2 down
+wait 40
+key b2 up
+wait 100
+expect machscenes 7
+expect par9.e3 0
+# t_hand_major_kept
+projnew
+wait 100
+expect machmode 0
+expect par9.e3 0
+turn K3 1
+turn K3 -1
+expect par9.e3 0
+# (fg T14 fix: compose -> song -> fugue, one detent at a time)
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect par9.e3 0
+turn K1 1
+expect listopen 0
+expect machmode 1
+# (fg V2: a new project's fresh fugue entry at 60 BPM (owner 2026-12-05))
+expect tempo10 600
+expect machscenes 1
+expect par9.e3 0
+# t_hand_scale_kept
+projnew
+wait 100
+expect projslot 1
+expect machmode 0
+expect par9.e3 0
+turn K3 2
+expect par9.e3 2
+# (fg T14 fix: compose -> song -> fugue, one detent at a time)
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect par9.e3 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machscenes 1
+expect par9.e3 2
+# t_fugue_to_song_asks (fg T13 fix: edited in the fugue first, so not fresh)
+turn K4 1
+turn K4 -1
+turn K1 -1
+expect listopen 1
+expect machmode 1
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn fugue_scenes_stay_here
+tap SEL
+wait 100
+expect listopen 0
+expect projslot 2
+expect machmode 2
+expect machscenes 1
+expect machpl1.1 12
+# t_song_to_fugue_new_project_minor
+expect par9.e3 1
+turn K3 -1
+expect par9.e3 0
+turn K1 1
+expect listopen 1
+expect machmode 2
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn fugue_machine
+drawn song_scenes_stay_here
+tap SEL
+wait 100
+expect listopen 0
+expect projslot 3
+expect machmode 1
+expect machpl1.1 13
+expect par9.e1 1
+expect par9.e3 1
+# t_this_project_with_song_scenes
+projload 2
+wait 300
+expect projslot 2
+expect machmode 2
+expect machpl1.1 12
+expect par1.engine 8
+turn K1 -1
+expect listopen 0
+expect machmode 0
+turn K1 1
+expect listopen 1
+expect machmode 0
+expect listhas THIS_PROJECT 1
+turn K1 1
+expect listopen 1
+expect machmode 0
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn song_scenes_stay_here
+tap HOME
+expect listopen 0
+expect machmode 0
+# t_kit_steps_no_this
+projnew
+wait 100
+expect machmode 0
+expect par1.engine 8
+step 1 1 1 1 100
+expect patsteps1.1 1
+turn K1 1
+expect listopen 1
+turn K1 1
+expect listopen 1
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn kit_in_use_here
+tap HOME
+expect listopen 0
+expect machmode 0
+# t_compose_this_project_minor
+projnew
+wait 100
+expect machmode 0
+expect par9.e3 0
+expect par1.engine 8
+step 5 1 1 60 100
+step 5 1 5 64 100
+step 8 1 3 67 100
+patsmark
+# t_kit_to_synth_clean (the same entry, while playing; a kit sound held on track 1)
+tap PLAY
+bars 0.5
+play 1 10 on 120
+bars 0.25
+turn K1 1
+expect listopen 1
+turn K1 1
+expect listopen 1
+expect listhas THIS_PROJECT 1
+row THIS PROJECT
+tap SEL
+wait 20
+expect listopen 0
+expect machmode 1
+expect machscenes 1
+expect par1.engine <8
+expect par9.e3 1
+expect par9.e1 1
+expect patlanesame 1
+expect note 5 1 1 60
+expect note 8 1 3 67
+expect kitheld 0
+bars 2
+play 1 10 off
+bars 1
+tap PLAY
+wait 300
+expect seqheld 0
+expect voices_trk 1 0
+expect voices_trk 2 0
+# t_this_project_old_dorian_kept
+projnew
+wait 100
+param 9 e3 2
+expect par9.e3 2
+step 5 1 1 60 100
+turn K1 1
+expect listopen 1
+turn K1 1
+expect listopen 1
+expect listhas THIS_PROJECT 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 1
+expect par9.e3 2
+# t_compose_fugue_player_scale
+projnew
+wait 100
+expect machmode 0
+expect par9.e3 0
+param 2 player 13
+expect pltype2 13
+tap PLAY
+bars 2
+expect fgvmask 2
+expect machmode 0
+expect par9.e3 0
+expect scene1.scale 0
+tap PLAY
+wait 300
+expect seqheld 0
+# t_song_scene_fugue_voice
+projnew
+wait 100
+modeset 2
+expect machmode 2
+expect machpl1.2 10
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+turn K2 40
+wait 40
+expect machpl1.2 13
+tap PLAY
+bars 2
+expect fgstrict 80
+expect fgvmask 2
+tap PLAY
+wait 300
+expect seqheld 0

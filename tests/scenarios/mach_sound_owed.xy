@@ -1,0 +1,64 @@
+# needs: songlive
+# Song machine Task 14 fix (review I1): the playing scene's sound changed while playing waits for the bar line (at_bar);
+# a cue to another scene does not drop it unless that scene really starts at that line.
+#   t_cue_end   a style turn mid-bar, then a cue at the pattern's end (track 1's pattern 4 bars): the new sound lands at the
+#               next bar line, scene 1 plays on with it, nothing late (scene 4 then stages its own)
+#   t_uncue     a style turn back, a cue to scene 4 at the bar (the turn's stage gives way to scene 4's), withdrawn in the
+#               same bar: the owed sound is staged again and lands at the line, scene 1 plays on
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+# (Task 16p: track 1's seed 27 picks every pool's first member, the style's one sound before the pools)
+machset 1 1 seed 27
+stylefollow 1
+tap HOME
+expect page Machine
+tapkey b3
+wait 60
+expect scene 4
+tapkey b0
+wait 60
+expect scene 1
+pat 1 1 64
+tap HOME
+expect page Mode
+# t_cue_end
+tap PLAY
+bars 1.5
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.4 32566
+expect sndstage4 1
+cueend 4
+bars 0.25
+expect cued 4
+expect sndstage4 1
+bars 0.5
+expect scene 1
+expect cued 4
+expect sndloaded4 32566
+expect sndlate 0
+# t_uncue
+uncue
+wait 40
+expect cued 0
+turn ALGO -3
+expect machstyle1 0
+expect machsnd1.4 31266
+cue 4
+wait 60
+expect cued 4
+uncue
+wait 60
+expect cued 0
+expect sndstage4 1
+expect sndloaded4 32566
+bars 1
+expect scene 1
+expect sndloaded4 31266
+expect sndlate 0
+tap PLAY
+wait 200

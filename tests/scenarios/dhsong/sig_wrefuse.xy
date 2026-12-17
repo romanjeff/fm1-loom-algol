@@ -1,0 +1,87 @@
+# sig SIG1 fix 4 (fix 3 re-review M, ui.c act_bake_scene): a refused BAKE SCENE TRACK press leaves a waiting undo to wait.
+# The flush of a waiting undo (W_UNDO) comes after the press's refusals: one refused (here a machine track with no
+# player: nothing armed, nothing said) does nothing, and the undo lands at its cue, at the bar. (BAKING cannot meet a
+# waiting undo, do_undo refuses while a bake is armed; PLAY FIRST cannot, stopped the undo lands at once.)
+#   t_wait        track 5 (key 1 on step 1 of its pattern 1, Euclid on) baked to a new pattern while playing (its pattern
+#                 2, Euclid off), undone: UNDO at the bar (Euclid back on at once)
+#   t_refused     song mode (page 1's mode write, modeset: the encoder asks first), page 2's SEL list, BAKE SCENE TRACK
+#                 on track 2, its player off in the scene (machset pl 0): refused, silently (no player to bake, the
+#                 first refusal, before the flush); the undo still waits (the
+#                 scene's track 5 still pattern 2, pattern 2 still holding the bake)
+#   t_landed      at the bar the undo lands: track 5 back on pattern 1, pattern 2 empty
+#   t_held        stop: no note held (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+machset 1 2 pl 0
+step 5 1 1 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+turn ALGO 4
+expect trk 5
+tap ARP
+turn K1 1
+wait 120
+expect par5.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K4 1
+wait 120
+turn SELECT -1
+wait 60
+# t_wait
+tap PLAY
+bars 1.5
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 20
+bars 1
+expect spat1.5 2
+expect par5.player 0
+expect patsteps5.2 >1
+press HOME
+tap REC
+release HOME
+wait 20
+said UNDO at the bar
+expect par5.player 5
+# t_refused
+tap HOME
+expect page Mode
+modeset 2
+expect machmode 2
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+expect bakestate 0
+expect spat1.5 2
+expect patsteps5.2 >1
+expect ppat5 2
+# t_landed
+bars 1
+expect spat1.5 1
+expect ppat5 1
+expect patsteps5.2 0
+expect par5.player 5
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

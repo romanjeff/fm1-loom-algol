@@ -1,0 +1,13 @@
+# our format 19 as the renumbered interim build writes it (merge Task 1: PL_RAND reserved at 4, EUCLID 5, STARS 6):
+# Euclid on track 2, Stars on track 3, a tempo sentinel; saved. Merge Task 6 rejects it (our old 19 is not loaded).
+# Run by the Task 1 build's loom_host:
+#   app/build/host/loom_host tests/fixtures/make_ours19_interim.xy OUT
+wait 300
+bpm 119
+param 2 player 5
+param 3 player 6
+wait 40
+expect par2.player 5
+expect par3.player 6
+projsave 1 ours19_interim
+storesave tests/fixtures/store_ours19_interim.bin

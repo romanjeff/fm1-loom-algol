@@ -1,0 +1,23 @@
+# a format 14 project: saved by the pristine build (baseline-97d6726) before the generator block, for the migration
+# tests (tests/scenarios/migrate14.xy). Run by that build: its loom_host tests/fixtures/make_v14.xy OUT
+wait 300
+bpm 101
+wait 50
+hits 1 1 1 x...x...x...x...
+hits 1 1 3 ..x...x...x...x.
+notes 2 1 1 1 100 C4
+notes 2 1 5 1 100 E4
+param 2 ftype 4
+scenedef 2 1 1
+scenedef 20 1 1
+scenemute 20 .x
+song 1:1 20:2 2:1
+scene 20
+wait 40
+tap HOME
+key b0 down
+tapkey w2
+key b0 up
+wait 40
+projsave 1 v14_test
+storesave tests/fixtures/store_v14.bin

@@ -1,0 +1,4 @@
+This source tree was made from private commit 657ae5b3850f10bf08185452475651e733926a72.
+base/: fm1-base c8e05997ce970875038156d2bbd69e712eac1543, base/bsp: felucca-bsp 18eadadb8c364abd026accd2b1ea1c14ca347f06,
+  both with builds/base-changes.patch (55 files); base/tools/build.py sha256 e5ce499e8ad0b7e4ea86547ca130a439fc8f9fcec3c7a41f77bbc8203fa7df93
+Build inputs (app, base, tools, builds, build.sh; 885 files) before the public notes were added: sha256 bd3f61caadf5418d1f49620d4115615a55685234234df2872dde27e1a09d8736

@@ -1,0 +1,635 @@
+# needs: fuguelive
+# Fugue Task 11a (the plan's HOME pages 1-2 in fugue mode; the design's "HOME page 1", "HOME page 2"), and Task 11b (the
+# compose player page, the sub-kind 7 editor, speech), on the fuguelive
+# simulator: page 1's ALGO is the fugue scene's STRICT (seq/mach.h rsv bits 0-6), page 2's rows are the voices S A T B
+# with KNOB 3 their BUSY, and the SEL rows are the fugue's. The probes (app/host.c): fgmark / fgsameV the score (the
+# subject, V 0, and each voice's notes over fugue bars 1-24, from the parameters the glue reads), fgregT a voice inside
+# its register, fgtabmark / fgtabsame the live bar table's newest whole slot.
+#   t_algo_strict        ALGO on page 1 writes only rsv bits 0-6 (bit 7, ENTRY, kept): 80 -> 85 -> 90 in a run of
+#                        turns, steps of 5; one undo restores the run (80, bit 7 still set); "strict 80" in the header
+#                        and on page 1 (the header's tag S1>strict 80, the footer's ALGO strict: t_frames)
+#   t_band_words         the band's word at 80 (strict), 65 (imitative), 30 (free imitation) and 10 (free): said with
+#                        the number, the whole of it (lastsaid), and drawn on page 1 as that whole label, the
+#                        neighbouring bands' words not drawn (T11a fix M1: "free" is not "free imitation")
+#   t_algo_no_player     (the T9b fix 1 carry) track 4 dropped (off) in the fugue scene: ALGO's turns never give it a
+#                        player (it stays off), nor tracks 1-3 another; the scene's style byte untouched
+#   t_page2_rows         page 2 in the fugue scene: no T1-T4 drawn (the rows S A T B), KNOB 3 drawn BUSY (not SPEED),
+#                        its value "mid"; KNOB 3 walks low / mid / high, said "BUSY low" ... "BUSY mid"
+#   t_reroll_voice       REROLL VOICE absent on voice 1 (its "fugue" heading there for NEW THEME: Task 12); the handler refuses voice 1
+#                        too (REROLL TRACK and REROLL SCENE run with no row: no seed changes; T11a fix M5); on voice
+#                        3: the heading and the row, one seed changed (its own), the subject and voice 1's notes
+#                        unchanged, voice 3's changed; one undo restores it (the seed, its notes)
+#   t_no_scene_rows      REROLL SCENE and BAKE SCENE TRACK absent on all four voices, on page 2 and on each voice's
+#                        Players page (the per-voice bake; a machine mode has no Steps page)
+#   t_white_keys         playing, ALGO on voice 2 (the alto, silent in bars 1-2): a white key sounds on track 2 live;
+#                        the next bar's slot in the bar table is unchanged
+#   t_voice_leaves       KNOB 2 on voice 2 to Stars: it leaves the fugue (not in the voice set); the soprano, tenor and
+#                        bass stay voices inside their own registers
+#   t_algo_mixed         (fug_algo_sc's fugue-mode arm, T11a fix M2) that scene, now mixed, in fugue mode: page 1's
+#                        ALGO still turns its STRICT (rsv), and no track gets another player (13 / 6 / 13 / 13), the
+#                        style byte untouched
+#   t_frames             page 1 and page 2 of the fugue scene, small type (stopped, strict 80, ALGO on the soprano)
+#   t_soprano_seed       (T11b fix I-1, the reviewer's probe_v2) the soprano's seed in a fugue scene is the theme's: its
+#                        Players page PRESET is refused ("SEED|the theme's"), both ways, as REROLL TRACK is: no seed
+#                        changes, the subject unchanged
+#   t_song_rows          a new project in song mode: page 2's REROLL TRACK, REROLL SCENE and BAKE SCENE TRACK there again;
+#                        page 2's ALGO says no voice there (T11b fix M2)
+#   t_lead_5_8           (T11b fix M1) that song scene, a fugue on track 5 alone (the lead): its Players page shows and
+#                        writes its record's STRICT, and the fugue plays it (fgstrict 75, exposition) while the scene's
+#                        byte, untouched by the page, says 91 and ENTRY development (rsv 220)
+#   t_song_fugue_scene   (fug_algo_sc's song-mode arm, T11a fix M2) in that song project, scene 1 made a fugue scene
+#                        (tracks 1-4 the fugue's): page 1's ALGO turns its STRICT (rsv), the style byte untouched; page
+#                        2's rows are S A T B with KNOB 3 BUSY; REROLL SCENE is gone
+#   t_voices_said        (Task 11b) page 2 in a fugue scene: ALGO's turn says the voice (soprano, alto, tenor, bass)
+#   t_player_scene       (Task 11b) that scene's track 2 Players pages (Fugue, Fugue 2): STRICT, BUSY, ENTROPY and the seed
+#                        (PRESET) are the scene's, shown and turned there (rsv, speed, entropy, seed); THEME is the
+#                        record's (written, the scene untouched; T11b fix M2: drawn so in the scene); one undo restores
+#                        a run of STRICT's turns; the fugue plays the scene's STRICT (85; the leader's record says 80:
+#                        T11b fix M1, the other way)
+#   t_player_page        (Task 11b) compose (a new project): track 2's fugue player pages Fugue (THEME, OCTAVE, STRICT)
+#                        and Fugue 2 (BUSY, ENTROPY; labelled BUSY, not SPEED): the defaults shown (auto, 0, 80, mid,
+#                        20%), each turn written into the track's record (sub-kind 7; STRICT offset-coded: 75 -> 76,
+#                        100 -> 101, 0 -> 1; OCTAVE + 1; BUSY 1..3), spoken ("STRICT 75", "BUSY high"), PRESET the
+#                        seed ("SEED"), the page's summary; BUSY stops at low and ENTROPY at 100 (T11b fix M2)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 100
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machrsv1 0
+expect machpl1.4 13
+# (fg T14 fix: the fugue now entered a detent later, through the song: its seeds drawn then are others; pinned to
+# the ones this scenario was written with, so its seed-dependent expectations stand)
+machset 1 1 seed 3787
+machset 1 2 seed 49996
+machset 1 3 seed 41590
+machset 1 4 seed 39201
+wait 20
+# t_algo_strict (bit 7 set by hand: ENTRY development; Strictness 80)
+machset 1 1 rsv 209
+expect machrsv1 209
+drawnclear
+wait 60
+drawn strict_80
+turn ALGO 1
+expect machrsv1 214
+turn ALGO 1
+expect machrsv1 219
+said 90 strict
+press HOME
+tap REC
+release HOME
+wait 40
+expect machrsv1 209
+# t_band_words
+drawnclear
+wait 60
+drawn strict_80|strict|
+notdrawn imitative
+notdrawn free
+wait 1200
+turn ALGO -1
+turn ALGO 1
+expect machrsv1 209
+lastsaid STRICT|80 strict
+wait 1200
+turn ALGO -3
+expect machrsv1 194
+said 65 imitative
+lastsaid STRICT|65 imitative
+drawnclear
+wait 60
+drawn strict_65|imitative|
+notdrawn free
+wait 1200
+turn ALGO -7
+expect machrsv1 159
+said 30 free imitation
+lastsaid STRICT|30 free imitation
+drawnclear
+wait 60
+drawn strict_30|free_imitation|
+notdrawn imitative|
+notdrawn free|
+wait 1200
+turn ALGO -4
+expect machrsv1 139
+said 10 free
+lastsaid STRICT|10 free
+drawnclear
+wait 60
+drawn strict_10|free|
+notdrawn free_imitation
+notdrawn imitative
+wait 1200
+turn ALGO 14
+expect machrsv1 209
+# t_algo_no_player
+machset 1 4 pl 0
+expect machpl1.4 0
+expect machstyle1 0
+wait 1200
+turn ALGO 1
+wait 1200
+turn ALGO 1
+wait 1200
+turn ALGO -2
+expect machpl1.4 0
+expect machpl1.1 13
+expect machpl1.2 13
+expect machpl1.3 13
+expect machstyle1 0
+expect machrsv1 209
+machset 1 4 pl 13
+expect machpl1.4 13
+# t_page2_rows
+tap HOME
+expect page Machine
+expect trk 1
+drawnclear
+wait 60
+notdrawn T1
+notdrawn T2
+notdrawn T3
+notdrawn T4
+drawn BUSY
+notdrawn SPEED
+drawn mid
+turn ALGO 1
+expect trk 2
+said alto
+expect machspeed1.2 2
+turn K3 -1
+expect machspeed1.2 1
+drawnclear
+wait 60
+drawn low
+turn K3 2
+expect machspeed1.2 3
+drawnclear
+wait 60
+drawn high
+turn K3 -1
+expect machspeed1.2 2
+wait 100
+said BUSY mid
+# t_reroll_voice
+turn ALGO -1
+expect trk 1
+tap SEL
+expect listopen 1
+expect listhas REROLL_VOICE 0
+expect listhas fugue 1
+expect listhas NEW_THEME 1
+tap HOME
+expect listopen 0
+seedmark
+actrun REROLL_TRACK
+actrun REROLL_SCENE
+wait 40
+expect seedchg1 0
+turn ALGO 2
+expect trk 3
+seedmark
+fgmark
+expect fgsame0 1
+expect fgsame3 1
+tap SEL
+expect listhas REROLL_VOICE 1
+expect listhas fugue 1
+row REROLL VOICE
+tap SEL
+wait 40
+said REROLLED
+expect seedchg1 1
+expect fgsame0 1
+expect fgsame1 1
+expect fgsame3 0
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 0
+expect fgsame3 1
+# t_no_scene_rows
+turn ALGO -2
+expect trk 1
+tap SEL
+expect listhas REROLL_SCENE 0
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+turn ALGO 1
+tap SEL
+expect listhas REROLL_SCENE 0
+expect listhas BAKE_SCENE_TRACK 0
+expect listhas REROLL_VOICE 1
+tap HOME
+turn ALGO 1
+tap SEL
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+turn ALGO 1
+expect trk 4
+tap SEL
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+expect listopen 0
+tap ARP
+expect trk 4
+tap SEL
+expect listopen 1
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+expect listopen 0
+turn ALGO -1
+expect trk 3
+tap SEL
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+turn ALGO -1
+expect trk 2
+tap SEL
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+turn ALGO -1
+expect trk 1
+tap SEL
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+expect listopen 0
+# t_frames (stopped, strict 80 with ENTRY set, ALGO on the soprano)
+tap HOME
+expect page Machine
+expect trk 1
+wait 300
+expect fbhash 364db9e4
+shot fugue_page2.png
+tap HOME
+expect page Mode
+wait 300
+expect fbhash b9d373d0
+shot fugue_page1.png
+tap HOME
+expect page Machine
+# t_soprano_seed (T11b fix I-1: the reviewer's probe_v2, fugue mode, ALGO on the soprano)
+expect trk 1
+seedmark
+fgmark
+actrun REROLL_TRACK
+wait 60
+expect seedchg1 0
+tap ARP
+wait 100
+expect page Fugue
+turn PRESET 1
+wait 60
+lastsaid SEED|the theme's
+expect seedchg1 0
+turn PRESET -1
+wait 60
+lastsaid SEED|the theme's
+expect seedchg1 0
+drawnclear
+wait 100
+drawn STRICT|80|
+expect fgsame0 1
+expect fgsame1 1
+tap HOME
+expect page Machine
+# t_white_keys
+turn ALGO 1
+expect trk 2
+tap PLAY
+wait 500
+expect voices_trk 2 0
+fgtabmark
+key w0 down
+wait 100
+expect voices_trk 2 1
+key w0 up
+wait 700
+expect fgtabsame 1
+tap PLAY
+wait 300
+# t_voice_leaves
+fgmark
+expect fgreg2 1
+turn K2 -4
+expect machpl1.2 6
+expect fgreg2 -1
+expect fgreg1 1
+expect fgreg3 1
+expect fgreg4 1
+expect machpl1.1 13
+expect machpl1.3 13
+expect machpl1.4 13
+# t_algo_mixed (the scene now mixed: voice 2 Stars, the others the fugue's; fugue mode)
+expect machrsv1 209
+expect machstyle1 0
+tap HOME
+expect page Mode
+wait 1200
+turn ALGO -1
+expect machrsv1 204
+turn ALGO 1
+expect machrsv1 209
+expect machpl1.1 13
+expect machpl1.2 6
+expect machpl1.3 13
+expect machpl1.4 13
+expect machstyle1 0
+tap HOME
+expect page Machine
+# t_song_rows (a new project in song mode: the question, NEW PROJECT; fg T14 fix: the song is KNOB 1 down from the fugue)
+tap HOME
+expect page Mode
+turn K1 -1
+expect listopen 1
+tap SEL
+wait 100
+expect listopen 0
+expect machmode 2
+tap HOME
+expect page Machine
+wait 200
+unsaid (the check's log emptied)
+turn ALGO 1
+expect trk 2
+wait 200
+unsaid alto
+turn ALGO -1
+expect trk 1
+wait 200
+unsaid soprano
+tap SEL
+expect listhas REROLL_TRACK 1
+expect listhas REROLL_SCENE 1
+expect listhas BAKE_SCENE_TRACK 1
+expect listhas REROLL_VOICE 0
+tap HOME
+expect listopen 0
+tap ARP
+tap SEL
+expect listhas BAKE_SCENE_TRACK 1
+tap HOME
+expect listopen 0
+# t_lead_5_8 (T11b fix M1: the song scene, a fugue on track 5 alone: its record's STRICT plays)
+expect trk 1
+expect machrsv1 0
+knob 5 engine knit
+param 5 player 13
+turn ALGO 4
+expect trk 5
+wait 100
+expect page Fugue
+drawnclear
+wait 100
+drawn STRICT|80|
+turn K4 -5
+wait 60
+expect genkind 5 3
+expect genbits 5 9 7 76
+expect machrsv1 0
+drawnclear
+wait 100
+drawn STRICT|75|
+machset 1 1 rsv 220
+tap PLAY
+bars 3
+expect fgvmask 1
+expect fgstrict 75
+expect fgdev 0
+tap PLAY
+wait 300
+machset 1 1 rsv 0
+param 5 player 0
+turn ALGO -4
+expect trk 1
+# t_song_fugue_scene (song mode: scene 1 made a fugue scene, every one of tracks 1-4 the fugue's player)
+machset 1 1 pl 13
+machset 1 2 pl 13
+machset 1 3 pl 13
+machset 1 4 pl 13
+expect machmode 2
+expect machrsv1 0
+expect machstyle1 0
+tap HOME
+expect page Machine
+drawnclear
+wait 60
+notdrawn T1
+notdrawn T2
+drawn BUSY
+notdrawn SPEED
+tap SEL
+expect listhas REROLL_SCENE 0
+expect listhas BAKE_SCENE_TRACK 0
+tap HOME
+expect listopen 0
+tap HOME
+expect page Mode
+wait 1200
+turn ALGO 1
+expect machrsv1 86
+expect machstyle1 0
+expect machpl1.1 13
+expect machpl1.4 13
+lastsaid STRICT|85 strict
+# t_voices_said (song mode, the fugue scene: ALGO on page 2)
+tap HOME
+expect page Machine
+expect trk 1
+wait 300
+turn ALGO 1
+expect trk 2
+wait 200
+said alto
+turn ALGO 1
+wait 200
+said tenor
+turn ALGO 1
+wait 200
+said bass
+turn ALGO 1
+expect trk 1
+wait 200
+said soprano
+turn ALGO 1
+expect trk 2
+wait 300
+# t_player_scene (track 2's Players pages there: the scene's STRICT, BUSY, ENTROPY, seed; the record's THEME)
+expect machrsv1 86
+expect genkind 2 0
+tap ARP
+wait 100
+expect page Fugue
+drawnclear
+wait 100
+drawn STRICT|85|
+turn K4 1
+turn K4 1
+expect machrsv1 88
+expect genkind 2 0
+drawnclear
+wait 100
+drawn STRICT|87|
+press HOME
+tap REC
+release HOME
+wait 40
+expect machrsv1 86
+turn K2 1
+wait 60
+expect genkind 2 3
+expect genbits 2 2 3 7
+expect genbits 2 5 2 1
+expect machrsv1 86
+drawnclear
+wait 100
+drawn THEME|1_bar|
+drawn STRICT|85|
+turn SELECT 1
+expect page Fugue_2
+drawnclear
+wait 100
+drawn BUSY|mid|
+notdrawn SPEED
+expect machspeed1.2 2
+turn K1 1
+expect machspeed1.2 3
+expect genbits 2 23 2 2
+turn K2 -5
+expect machent1.2 25
+expect genbits 2 25 7 20
+drawnclear
+wait 100
+drawn BUSY|high|
+drawn ENTROPY|25%|
+seedmark
+turn PRESET 1
+wait 60
+said SEED
+expect seedchg1 1
+tap PLAY
+bars 3
+expect fgvmask 14
+expect fgstrict 85
+tap PLAY
+wait 300
+tap HOME
+expect listopen 0
+# t_player_page (compose: a new project, track 2 a synth with the fugue player)
+projnew
+bpm 120
+wait 100
+expect machmode 0
+tap SEQ
+expect page Steps
+knob 2 engine knit
+param 2 player 13
+turn ALGO 1
+expect trk 2
+tap ARP
+wait 100
+expect page Fugue
+expect genkind 2 0
+drawnclear
+wait 100
+drawn THEME|auto|
+drawn OCTAVE|0|
+drawn STRICT|80|
+wait 300
+turn K4 -5
+wait 200
+expect genkind 2 3
+expect genbits 2 2 3 7
+expect genbits 2 9 7 76
+expect genbits 2 5 2 0
+expect genbits 2 7 2 1
+expect genbits 2 23 2 2
+expect genbits 2 25 7 20
+said STRICT 75
+turn K2 1
+turn K3 1
+wait 200
+expect genbits 2 5 2 1
+expect genbits 2 7 2 2
+said OCTAVE +1
+drawnclear
+wait 100
+drawn THEME|1_bar|
+drawn OCTAVE|+1|
+drawn STRICT|75|
+turn K4 40
+wait 60
+expect genbits 2 9 7 101
+turn K4 -120
+wait 60
+expect genbits 2 9 7 1
+drawnclear
+wait 100
+drawn STRICT|0|
+turn K2 1
+turn K3 -2
+wait 60
+expect genbits 2 5 2 2
+expect genbits 2 7 2 0
+drawnclear
+wait 100
+drawn THEME|2_bars|
+drawn OCTAVE|-1|
+turn SELECT 1
+expect page Fugue_2
+drawnclear
+wait 100
+drawn BUSY|mid|
+notdrawn SPEED
+drawn ENTROPY|20%|
+turn K1 1
+wait 200
+expect genbits 2 23 2 3
+said BUSY high
+turn K1 -2
+wait 200
+expect genbits 2 23 2 1
+said BUSY low
+turn K1 -1
+wait 60
+expect genbits 2 23 2 1
+turn K2 30
+wait 60
+expect genbits 2 25 7 50
+drawnclear
+wait 100
+drawn BUSY|low|
+drawn ENTROPY|50%|
+turn K2 70
+wait 60
+expect genbits 2 25 7 100
+drawnclear
+wait 100
+drawn ENTROPY|100%|
+turn K2 -50
+wait 60
+expect genbits 2 25 7 50
+turn PRESET 1
+wait 200
+said SEED
+expect genbits 2 32 16 1
+turn PRESET -1
+wait 60
+expect genbits 2 32 16 65535
+expect genbits 2 9 7 1

@@ -1,0 +1,71 @@
+# The lean simulator's (no voile, as BeatNick and Deep Hauser: tools/mods.py) copy of ../slicehidden.xy: below the kit is cane (4)
+# sample (6) and slice (7) are not offered: removed by cut 1 (the Nebula round, 2026-11-04; slice was hidden before, its
+# breaks no longer fitting the 136 KB sample bank). The picker (SEL's ENGINE row, and EDIT held with ALGORITHM) steps
+# from kit straight down to voile (or cane, in a build without voile: tools/mods.py) and back; a project that stored
+# either (a raw byte, saved, restarted) loads as knit (the engine's own defaults)
+wait 300
+spin ALGO 2
+expect trk 3
+knob 3 engine kit
+tap EDIT
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par3.engine 4
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par3.engine 8
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par3.engine 9
+tap SEL
+row ENGINE
+turn ALGO 30
+tap SEL
+expect par3.engine 10
+tap SEL
+row ENGINE
+turn ALGO -30
+tap SEL
+expect par3.engine 0
+tap HOME
+# EDIT held with ALGORITHM (ui.c eg_step): kit, then the engine below it (voile, or cane where voile is left out)
+knob 3 engine kit
+tap EDIT
+press EDIT
+turn ALGO -1
+release EDIT
+wait 40
+expect par3.engine 4
+press EDIT
+turn ALGO 1
+release EDIT
+wait 40
+expect par3.engine 8
+# a project that stored slice, and one that stored sample (raw bytes, saved, restarted), come back as knit at its defaults
+knob 3 engine rayon
+param 3 engine 7
+param 3 e1 13
+param 3 e2 2
+expect par3.engine 7
+projsave 1
+reboot
+wait 400
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20
+param 3 engine 6
+param 3 e1 13
+param 3 e2 2
+expect par3.engine 6
+projsave 1
+reboot
+wait 400
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20

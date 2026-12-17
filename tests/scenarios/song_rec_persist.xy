@@ -1,0 +1,19 @@
+# The song machine's player records in a build where the song machine is not live (Task 10 re-review, carried to Task 11):
+# a Groove record (sub-kind 6) on track 1 and a Bass record (sub-kind 4) on track 2, written raw, saved, the unit
+# restarted: both come back byte for byte (their codec, pattern.c FD_GV and FD_BS, is every build's; only their pages and
+# players are held back), and saved and loaded once more, still the same.
+#   Groove: family 2, fill every 16, crash off, house, 2x, entropy 77, seed 4660
+#   Bass: notes 64, anchor 90, interval 5, octaves 2, 2 bars, octave 3, trance, family 3, 1/2x, entropy 12, seed 51966
+wait 300
+genset 1 5bda4d1a090000000000000000000000000000
+genset 2 13a8a58d8be1af0c0000000000000000000000
+projsave 1 songrec
+reboot
+wait 400
+expect genraw 1 5bda4d1a090000000000000000000000000000
+expect genraw 2 13a8a58d8be1af0c0000000000000000000000
+projsave 1 songrec
+reboot
+wait 400
+expect genraw 1 5bda4d1a090000000000000000000000000000
+expect genraw 2 13a8a58d8be1af0c0000000000000000000000

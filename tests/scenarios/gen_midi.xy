@@ -1,0 +1,66 @@
+# A MIDI-engine track (EG_MIDI) is a valid generator host: it is not a kit (is_drum is EG_DRUMLINE only), so K1 walks
+# OFF ARP STRUM HOLD EUCLID STARS, the Euclid and Stars pages show, and the SEL list on a generator page offers the
+# generator rows and MIDI OUT's absence but no KNOB n CC rows (those belong to the ordinary pages of a MIDI track)
+wait 300
+projnew
+turn ALGO 2
+expect trk 3
+knob 3 engine midi
+expect par3.engine 9
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par3.player 1
+turn K1 1
+wait 120
+expect par3.player 2
+turn K1 1
+wait 120
+expect par3.player 3
+turn K1 2
+wait 120
+expect par3.player 5
+expect page Euclid
+turn SELECT 1
+expect page Euclid_2
+turn SELECT 1
+expect page Euclid_GEN
+tap SEL
+expect listhas BAKE_TO_STEPS 1
+expect listhas RESET_GENERATORS 1
+expect listhas KNOB_1_CC 0
+expect listhas KNOB_8_CC 0
+expect listhas PRESET 0
+tap HOME
+tap ARP
+expect page Euclid
+turn K1 1
+wait 120
+expect par3.player 6
+expect page Stars
+turn SELECT 1
+expect page Stars_2
+turn SELECT 1
+expect page Stars_3
+tap SEL
+expect listhas RESET_GENERATORS 1
+expect listhas KNOB_1_CC 0
+expect listhas PRESET 0
+tap HOME
+# the ordinary Players page of the same track (player off) is not a generator page; since upstream 0.10 the knobs'
+# CC rows are EDIT's list's (the sound's rows), not the Players pages'
+# (HOME stays on Stars_3, where K1 edits the Stars record; ARP returns to the first page, where K1 is the player knob)
+tap ARP
+expect page Stars
+turn K1 -6
+wait 120
+expect par3.player 0
+expect page Players
+tap SEL
+expect listhas KNOB_1_CC 0
+tap HOME
+tap EDIT
+tap SEL
+expect listhas KNOB_1_CC 1
+tap HOME

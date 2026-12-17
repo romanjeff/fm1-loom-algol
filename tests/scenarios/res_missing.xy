@@ -1,0 +1,93 @@
+# An FM-1 without its resource region (Task 9): M-Flasher writes the firmware only, and tools/fm1_resources.py (or the
+# installer page) writes NAME-res.bin after it, so a unit can run for a while without it. The app must run as it
+# should, only without what the region holds: the 909's samplers (Twill's hats: 9W9's sampler on the region's
+# samples) silent while its circuits play, Status saying the cymbals are missing, and large type on the faces built in
+# (a generator's Players page laid out with them, the layout audit failing the run on any label cut or clipped). First
+# the same kit with the region, so the silence is the region's absence and not the kit's. (Twill's Engine page also
+# guards the drumline picture's "9open" pad, cut to fit in small type until Task 9: now "9opn".)
+wait 300
+expect trk 1
+# Twill (the tenth factory kit after Loom): the 909's circuits, its hats on the sampler (models 26 ch909, 27 oh909)
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 10
+tap SEL
+wait 40
+expect par1.d1.model 21
+expect par1.d3.model 26
+expect par1.d4.model 27
+wait 60
+shot twill_res.png
+# with the region: the closed hat (key 3, its black key b2 sounds it while stopped) is heard
+peakreset
+tapkey b2
+wait 300
+expect drumhits >0
+expect peak_db_min -40
+# no region: switched off and on without it
+res 0
+reboot
+wait 300
+expect trk 1
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 10
+tap SEL
+wait 40
+expect par1.d3.model 26
+expect par1.d4.model 27
+wait 300
+# the closed and the open hat: silent (no crash)
+peakreset
+tapkey b2
+wait 300
+tapkey b3
+wait 300
+expect peak_db_max -90
+# the circuits play on: the kick
+peakreset
+tapkey b0
+wait 300
+expect peak_db_min -40
+# and the kit plays its pattern: steps on the kick and both hats, two bars, then stopped
+tap PLAY
+wait 2000
+expect playing 1
+tap PLAY
+wait 200
+# Status: the cymbals reported missing
+drawnclear
+tap GLO
+turn SELECT -1
+wait 100
+expect page Debug
+drawn missing
+shot status_nores.png
+tap HOME
+# large type without the region: the built-in faces, on a generator's Players page (Euclid on track 2), stopped and
+# playing, and its second page
+turn ALGO 1
+expect trk 2
+knob 2 player 5
+wait 60
+large 1
+wait 60
+tap ARP
+expect page Euclid
+wait 60
+shot euclid_large_nores.png
+tap PLAY
+wait 600
+expect playing 1
+tap PLAY
+wait 200
+turn SELECT 1
+expect page Euclid_2
+wait 60
+shot euclid2_large_nores.png
+large 0
+wait 60

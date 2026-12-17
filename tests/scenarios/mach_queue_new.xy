@@ -1,0 +1,228 @@
+# needs: songlive
+# up R1 (B3: found in the Deep Hauser guide's review): what was queued for the next bar line when the transport stopped
+# outlived NEW PROJECT: a black key while playing, a stop before the bar, NEW PROJECT, and the new song's first PLAY went
+# to scene 2, an empty one: silent. A scene set while stopped (seq.c: every load's and new project's, a scene key's) now
+# ends what was cued; a machine's first entry on a blank project plays its scene 1 (ui.c mach_mode_go).
+#   t_cue_new       the bug as found: the new song plays scene 1, its drums heard
+#   t_cue_load      the same over LOAD PROJECT
+#   t_cue_question  NEW PROJECT from KNOB 1's question, with a scene cued in compose
+#   t_pattern_new   a pattern cued on track 1 (KNOB 1 on Steps): the new project plays its pattern 1
+#   t_loop_load     a bar loop queued on the Bar page, a stop, LOAD PROJECT, then MIDI Continue (which starts from where it
+#                   is, not from the top): the loop was written into the loaded project's pattern
+#   t_cue_kept      the same project: a cue, a stop, PLAY: that scene, as before
+#   t_cue_over      the same project: a cue, a stop, another scene's key: PLAY plays the scene the key picked
+#   t_cue_playing   playing, a scene set at once while another is cued: the cue stays, as before
+#   t_compose_cue   a blank project in compose, scene 2 cued (a white key on Arrange) and stopped: the song's entry plays
+#                   scene 1
+#   t_compose_scene the same with scene 2 in force
+wait 300
+listen
+tap HOME
+expect page Mode
+# t_cue_new
+turn K1 1
+expect machmode 2
+projsave 1
+tap PLAY
+bars 1.25
+tapkey b1
+wait 40
+expect cued 2
+tap PLAY
+wait 300
+expect playing 0
+expect scene 1
+projnew
+wait 100
+expect page Mode
+turn K1 1
+expect machmode 2
+drumreset
+tap PLAY
+wait 100
+expect scene 1
+bars 2
+expect scene 1
+expect drumhits1 >0
+# t_cue_load
+bars 0.25
+tapkey b1
+wait 40
+expect cued 2
+tap PLAY
+wait 300
+projload 1
+wait 300
+expect machmode 2
+expect machscenes 1
+drumreset
+tap PLAY
+bars 2
+expect scene 1
+expect drumhits1 >0
+# t_cue_kept
+bars 0.25
+tapkey b1
+wait 40
+expect cued 2
+tap PLAY
+wait 300
+expect scene 1
+tap PLAY
+bars 0.5
+expect scene 2
+# t_cue_over
+tapkey b0
+wait 40
+expect cued 1
+tap PLAY
+wait 300
+expect scene 2
+tapkey b2
+wait 100
+expect scene 3
+tap PLAY
+bars 1.5
+expect scene 3
+# t_cue_playing
+tapkey b0
+wait 40
+expect cued 1
+scene 2
+wait 40
+expect scene 2
+expect cued 1
+bars 1
+expect scene 1
+tap PLAY
+wait 300
+# t_cue_question
+projnew
+wait 100
+projsave 1
+step 5 1 1 60 100
+tap HOME
+expect page Arrange
+tap PLAY
+bars 0.25
+tapkey w1
+wait 40
+expect cued 2
+tap HOME
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 1
+tap SEL
+wait 300
+expect playing 0
+expect machmode 2
+drumreset
+tap PLAY
+bars 2
+expect scene 1
+expect drumhits1 >0
+tap PLAY
+wait 300
+# t_pattern_new
+projnew
+wait 100
+tap SEQ
+expect page Steps
+tap PLAY
+bars 0.25
+turn K1 1
+wait 40
+tap PLAY
+wait 300
+projnew
+wait 100
+tap PLAY
+bars 1.25
+expect ppat1 1
+tap PLAY
+wait 300
+# t_compose_cue
+projnew
+wait 100
+tap HOME
+tap HOME
+expect page Arrange
+tap PLAY
+bars 0.25
+tapkey w1
+wait 40
+expect cued 2
+tap PLAY
+wait 300
+expect scene 1
+tap HOME
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+wait 100
+drumreset
+tap PLAY
+bars 2
+expect scene 1
+expect drumhits1 >0
+tap PLAY
+wait 300
+# t_compose_scene
+projnew
+wait 100
+tap HOME
+expect page Arrange
+tapkey w1
+wait 100
+expect scene 2
+tap HOME
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+wait 100
+expect scene 1
+drumreset
+tap PLAY
+bars 2
+expect scene 1
+expect drumhits1 >0
+tap PLAY
+wait 300
+# t_loop_load
+projnew
+wait 100
+tap SEQ
+expect page Steps
+expect trk 1
+turn K2 48
+wait 1200
+projsave 3
+turn SELECT 1
+expect page Bar
+tap PLAY
+bars 0.25
+press SEQ
+key b0 down
+wait 60
+key b1 down
+wait 60
+key b0 up
+key b1 up
+release SEQ
+expect loop 1 1 64
+tap PLAY
+wait 300
+projload 3
+wait 300
+expect loop 1 1 64
+midi FB 00 00
+bars 5
+expect playing 1
+expect loop 1 1 64
+tap PLAY
+wait 300

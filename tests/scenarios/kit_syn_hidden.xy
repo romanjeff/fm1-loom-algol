@@ -1,0 +1,36 @@
+# needs: song
+# Song machine Task 8 fix (minor 8): the style kits' twins with the synthesized hats (Jersey syn, Chiffon syn, Kevlar syn:
+# tools/gen_kits.py) are fallbacks: the KIT list skips them while the resource region's 909 cymbals are there (ui.c
+# kit_hidden), and offers them without it. The factory kits: Loom, the ten, Corduroy 11, Lurex 12, Crepe 13, Jersey 14,
+# Jersey syn 15, Chiffon 16, Chiffon syn 17, Kevlar 18, Kevlar syn 19
+wait 300
+listen
+expect trk 1
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 15
+tap SEL
+wait 40
+said KIT Chiffon
+tap SEL
+row KIT
+turn ALGO 1
+tap SEL
+wait 40
+said KIT Kevlar
+# without the region (read at boot): the twins are offered
+res 0
+reboot
+wait 300
+listen
+expect trk 1
+tap EDIT
+expect page Engine
+tap SEL
+row KIT
+turn ALGO 15
+tap SEL
+wait 40
+said KIT Jersey syn

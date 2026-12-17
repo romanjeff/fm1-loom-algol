@@ -1,0 +1,191 @@
+# needs: fuguelive
+# Fugue Task 9b (the plan's Q7: the wind/organ consort as the default voices; the T9a relay's pool guard), on the
+# fuguelive simulator: the fugue scene's sounds are the consort's (tools/styles.py FUGUE_CONSORT, resolved per build by
+# tools/gen_styles.py into styles.h FUGUE_SND), and no style's pool ever overwrites a fugue voice's sound: not a reroll
+# (page 2's REROLL VOICE and its undo: Task 11a took REROLL SCENE out of a fugue scene), not a family follow, not a
+# project load (ui.c sty_holds_snd: a fugue voice's track, fug_voice, holds no style's sound). The scene's style byte is hip hop (seq/mach.c mach_scene_fugue);
+# hip hop's pools: chords (track 3) mellow ep, rayon, bellows; lead (track 4) breath lead, reed lead, knit pluck.
+#   t_consort_kept      the consort through REROLL VOICE (the bass's), its undo, a family follow, a save and a load:
+#                       every voice keeps its consort sound (fgconsort1 4), four different ones
+#   t_pool_guard        tracks 3 and 4 given hip hop's own pool members for their parts (bellows, reed lead: stylemem
+#                       3 and 2), the hand bits clear, so that a style follow would take them as the style's: REROLL
+#                       VOICE, its undo, a family follow on two seeds, a save and a load keep them (stylemem1.3 3,
+#                       stylemem1.4 2), and tracks 1 and 2 their consort sounds
+# T9b fix 1 (the T9b review's M1, M2; the controller's neutral rule): the guard keys on the scene (ui.c fug_voice: a
+# fugue scene, or the track's own player the fugue's), and a fugue voice takes no style's mix (sty_vol)
+#   t_voice_own_volume  track 4 given hip hop's lead member breath lead (hand clear): its own VOLUME 110, not hip hop's mix
+#                       (87); track 3's bellows its own 84, not the mix's 59
+#   t_drop_keeps        track 4's voice dropped (off; the scene still a fugue scene): three family follows on three seeds
+#                       keep breath lead and bellows (stylemem1.4 1, stylemem1.3 3), at their own volume
+#   t_alloff_neutral    every voice dropped (an all-off scene: neutral, not a fugue scene): no guard, the style's follow
+#                       takes its pool members (stylemem1.4 2 then 3, stylemem1.3 3 then 2) at the style's mix (knit
+#                       pluck 126, rayon 73), as on any scene that is not the fugue's
+#   t_mixed_voice_kept  tracks 1-3 back on the fugue, track 4 on the arp (a mixed scene): track 3's voice keeps rayon
+#                       (stylemem1.3 2) through two follows; the arp's track 4 is the style's (member 2 then 3, knit
+#                       pluck at the mix's 126); track 3 given mellow ep (hip hop's chords member 1): its own 92, not
+#                       the mix's 82
+# Fugue Task 11a (the T9b fix 1 carry, the controller's (i)): a kept sound is staged again when its track becomes a fugue
+# voice again (ui.c fug_restage, snd_mix_check), so its volume is the preset's own, not the style's mix
+#   t_voice_again_own   track 4 (knit pluck kept, at the arp's mix 126) back on the fugue: the scene a fugue scene again,
+#                       knit pluck kept (stylemem1.4 3) at its own VOLUME 112
+wait 300
+listen
+bpm 90
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machpl1.3 13
+expect machpl1.4 13
+# t_consort_kept
+expect fgconsort1 4
+expect machsndsame1 1
+tap HOME
+expect page Machine
+turn ALGO -1
+expect trk 4
+seedmark
+tap SEL
+row REROLL VOICE
+tap SEL
+wait 40
+said REROLLED
+expect seedchg1 1
+expect fgconsort1 4
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 0
+expect fgconsort1 4
+stylefollow 1
+expect fgconsort1 4
+projsave 1
+projload 1
+wait 100
+expect machmode 1
+expect fgconsort1 4
+expect machsndsame1 1
+# t_pool_guard
+machsnd 1 3 bellows bellows
+machsnd 1 4 cane reed_lead
+machset 1 3 hand 0
+machset 1 4 hand 0
+expect machhand1.3 0
+expect machhand1.4 0
+expect stylemem1.3 3
+expect stylemem1.4 2
+expect fgconsort1 2
+wait 40
+tap HOME
+tap HOME
+expect page Machine
+expect trk 4
+seedmark
+tap SEL
+row REROLL VOICE
+tap SEL
+wait 40
+said REROLLED
+expect seedchg1 1
+expect stylemem1.3 3
+expect stylemem1.4 2
+expect fgconsort1 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 0
+expect stylemem1.3 3
+expect stylemem1.4 2
+machset 1 1 seed 1101
+stylefollow 1
+expect stylemem1.3 3
+expect stylemem1.4 2
+machset 1 1 seed 20
+stylefollow 1
+expect stylemem1.3 3
+expect stylemem1.4 2
+machset 1 1 seed 2207
+projsave 2
+projload 2
+wait 100
+expect machmode 1
+expect machpl1.4 13
+expect stylemem1.3 3
+expect stylemem1.4 2
+expect fgconsort1 2
+# t_voice_own_volume
+machsnd 1 4 cane breath_lead
+machset 1 4 hand 0
+wait 40
+expect stylemem1.4 1
+expect par4.volume 110
+expect par3.volume 84
+# t_drop_keeps
+machset 1 4 pl 0
+expect machpl1.4 0
+machset 1 1 seed 1101
+stylefollow 1
+expect stylemem1.4 1
+expect stylemem1.3 3
+machset 1 1 seed 20
+stylefollow 1
+expect stylemem1.4 1
+expect stylemem1.3 3
+machset 1 1 seed 2207
+stylefollow 1
+expect stylemem1.4 1
+expect stylemem1.3 3
+wait 40
+expect par4.volume 110
+# t_alloff_neutral
+machset 1 1 pl 0
+machset 1 2 pl 0
+machset 1 3 pl 0
+expect machpl1.1 0
+expect machpl1.3 0
+machset 1 1 seed 1101
+stylefollow 1
+expect stylemem1.4 2
+expect stylemem1.3 3
+machset 1 1 seed 20
+stylefollow 1
+expect stylemem1.4 3
+expect stylemem1.3 2
+wait 40
+expect par4.volume 126
+expect par3.volume 73
+# t_mixed_voice_kept
+machset 1 1 pl 13
+machset 1 2 pl 13
+machset 1 3 pl 13
+machset 1 4 pl 1
+expect machpl1.3 13
+expect machpl1.4 1
+machset 1 1 seed 1101
+stylefollow 1
+expect stylemem1.3 2
+expect stylemem1.4 2
+machset 1 1 seed 20
+stylefollow 1
+expect stylemem1.3 2
+expect stylemem1.4 3
+wait 40
+expect par4.volume 126
+machsnd 1 3 rayon mellow_ep
+wait 40
+expect stylemem1.3 1
+expect par3.volume 92
+# t_voice_again_own
+machset 1 4 pl 13
+expect machpl1.4 13
+wait 40
+expect stylemem1.4 3
+expect par4.volume 112
+expect par3.volume 92

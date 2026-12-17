@@ -1,0 +1,119 @@
+# a MIDI track's knobs are named by their CCs ("cc 10"; synth.c tp_info_par, cc_name). The name's text lives in a buffer
+# of the knob's own (Task 18c fix 1): the SEL list keeps only the name's pointer (pages.c list_add) and a MIDI track's
+# list (Engine + Engine 2, eight knobs, two or three tp_info_par calls each) asks for more than the tp_info ring's 16
+# before it is drawn. With the text in the ring's slot, the list read "cc 16, cc 17, cc 12, cc 13" for knobs 1..4 as
+# soon as locks played. Every knob row is checked by its name and its value (eight CCs, eight values, all distinct),
+# stopped and playing; and the knob strip (the Engine page, the lock editor), with a second MIDI track's locks playing
+wait 300
+projnew
+knob 3 engine midi
+knob 3 a 10
+knob 3 d 11
+knob 3 s 12
+knob 3 r 13
+knob 3 fa 14
+knob 3 fd 15
+knob 3 fs 16
+knob 3 fr 17
+knob 3 e1 10
+knob 3 e2 20
+knob 3 e3 30
+knob 3 e4 40
+knob 3 x1 50
+knob 3 x2 60
+knob 3 x3 70
+knob 3 x4 80
+step 3 1 1 62 100
+lock 3 1 1 e1 90
+lock 3 1 1 e2 100
+lock 3 1 1 e3 110
+lock 3 1 1 e4 120
+# a second MIDI track (T4) with other CCs, its own locks playing: T3's names stay T3's
+knob 4 engine midi
+knob 4 a 40
+knob 4 d 41
+knob 4 s 42
+knob 4 r 43
+knob 4 fa 44
+knob 4 fd 45
+knob 4 fs 46
+knob 4 fr 47
+step 4 1 1 64 100
+lock 4 1 1 e1 5
+lock 4 1 1 x1 6
+turn ALGO 2
+expect trk 3
+expect page Steps
+# the lock editor (step 1 held, EDIT): the four names, the locks' values
+key w0 down
+wait 100
+tap EDIT
+wait 40
+drawnclear
+wait 40
+drawn cc_10|70|
+drawn cc_11|78|
+drawn cc_12|86|
+drawn cc_13|94|
+key w0 up
+wait 40
+# stopped: the SEL list's eight knob rows
+tap EDIT
+expect page Engine
+expect listval cc_10 08
+expect listval cc_11 16
+expect listval cc_12 23
+expect listval cc_13 31
+expect listval cc_14 39
+expect listval cc_15 47
+expect listval cc_16 55
+expect listval cc_17 63
+listdump
+# playing, the locks live (T3's and T4's)
+tap PLAY
+wait 30
+expect playing 1
+expect listval cc_10 08
+expect listval cc_11 16
+expect listval cc_12 23
+expect listval cc_13 31
+expect listval cc_14 39
+expect listval cc_15 47
+expect listval cc_16 55
+expect listval cc_17 63
+listdump
+# the Engine page's strip, playing
+drawnclear
+wait 40
+drawn cc_10|08|
+drawn cc_11|16|
+drawn cc_12|23|
+drawn cc_13|31|
+notdrawn cc_16
+# Engine 2's strip
+turn SELECT 1
+expect page Engine_2
+drawnclear
+wait 40
+drawn cc_14|39|
+drawn cc_15|47|
+drawn cc_16|55|
+drawn cc_17|63|
+# the lock editor, playing
+tap SEQ
+expect page Steps
+key w0 down
+wait 100
+tap EDIT
+wait 40
+drawnclear
+wait 40
+drawn cc_10|70|
+drawn cc_11|78|
+drawn cc_12|86|
+drawn cc_13|94|
+key w0 up
+wait 40
+tap PLAY
+wait 40
+expect playing 0

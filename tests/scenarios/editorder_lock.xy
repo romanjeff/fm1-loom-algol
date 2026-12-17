@@ -1,0 +1,25 @@
+# the step-lock editor walks EDIT's pages in the same order as the page does (grp_page): hold a step, EDIT, then SELECT
+# steps Engine, Sub, Octave Range, Poly Config on a knit track; each page's first knob locks its own parameter
+wait 300
+spin ALGO 2
+expect trk 3
+knob 3 engine knit
+key w0 down
+wait 100
+tap EDIT
+wait 40
+spin K1 3
+expect lane 3 1 e1 1
+turn SELECT 1
+spin K1 3
+expect lane 3 1 x1 1
+turn SELECT 1
+spin K1 1
+expect lane 3 1 oct 1
+turn SELECT 1
+spin K1 1
+expect lane 3 1 vmode 1
+turn SELECT 1
+spin K1 3
+key w0 up
+wait 40

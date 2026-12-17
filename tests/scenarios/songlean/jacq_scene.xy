@@ -1,0 +1,33 @@
+# A machine scene's sound naming an engine this build leaves out (Jacquard: BeatNick and Deep Hauser with the song
+# module, the songlean simulator): knit's, as a project's load maps a track's (song machine Task 5, ruling M6). A
+# Jacquard preset's name is no preset here: the track's sound kept; a knit preset's name loads; a load writes the
+# engine as knit and zeroes the reference no preset has
+wait 300
+expect par2.engine 0
+machnew 1
+machset 1 1 pl 0
+machset 1 2 pl 0
+machset 1 3 pl 0
+machset 1 4 pl 0
+machnew 2 1
+machsnd 1 2 jacquard vowel_pad
+machsnd 2 2 jacquard knit
+expect macheng1.2 2
+wait 50
+expect scene 1
+expect sndloads 0
+expect sndstage2 0
+expect par2.engine 0
+scene 2
+wait 50
+expect scene 2
+expect sndloads 1
+expect par2.engine 0
+expect par2.cut 66
+projsave 1 jq
+reboot
+wait 400
+expect macheng1.2 0
+expect machsnd1.2 0
+expect macheng2.2 0
+expect machsnd2.2 23091

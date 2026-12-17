@@ -1,0 +1,115 @@
+# needs: fuguelive
+# up R1 (B2: data loss, found in the Deep Hauser guide's review): a fresh song project saved with SAVE, then KNOB 1 one
+# click on: the fugue took the project's place with no question and the autosave wrote it over the saved song. A project
+# saved by hand is kept (ui.c save_project ends fug_fr, as an edit does): KNOB 1 asks. The autosave alone keeps nothing.
+#   t_song_saved    the song saved with SAVE: KNOB 1 on to the fugue asks; over the autosave's time the slot holds the
+#                   song. NEW PROJECT: the fugue in slot 2, slot 1 the song still
+#   t_save_to       the same, saved with SAVE + white key 3
+#   t_fugue_saved   the mirror: the fugue saved with SAVE, KNOB 1 back to the song asks, and on back to compose closes the
+#                   question (the fugue's scene kept)
+#   t_autosaved     a song only the autosave saved: on to the fugue in place, no question (as documented)
+#   t_save_failed   a SAVE that failed (NOT SAVED) keeps nothing: in place
+wait 300
+listen
+tap HOME
+expect page Mode
+# t_song_saved
+turn K1 1
+expect machmode 2
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+tap SAVE
+wait 100
+said SAVED
+expect dirty 0
+turn K1 1
+expect listopen 1
+expect machmode 2
+expect listhas NEW_PROJECT 1
+turn K1 -1
+expect listopen 0
+expect machmode 2
+wait 6000
+projload 1
+wait 300
+expect machmode 2
+expect machpl1.1 12
+turn K1 1
+expect listopen 1
+tap SEL
+wait 300
+expect machmode 1
+expect projslot 2
+wait 6000
+expect dirty 0
+projload 1
+wait 300
+expect machmode 2
+expect machpl1.1 12
+# t_save_to (a new project, its slot 3; SAVE + white key 3 saves it there)
+projnew
+wait 100
+expect projslot 3
+expect page Mode
+turn K1 1
+expect machmode 2
+press SAVE
+tapkey w2
+release SAVE
+wait 100
+expect projslot 3
+expect dirty 0
+turn K1 1
+expect listopen 1
+expect machmode 2
+turn K1 -1
+expect listopen 0
+# t_fugue_saved (every slot used now: each new project put in a slot by the script first, as a blank one)
+projnew
+wait 100
+projput 2
+expect page Mode
+turn K1 1
+turn K1 1
+expect listopen 0
+expect machmode 1
+projsave 2
+expect dirty 0
+turn K1 -1
+expect listopen 1
+expect machmode 1
+turn K1 -1
+expect listopen 0
+expect machmode 0
+expect machpl1.1 13
+projload 2
+wait 300
+expect machmode 1
+# t_autosaved
+projnew
+wait 100
+projput 1
+expect page Mode
+turn K1 1
+expect machmode 2
+wait 6000
+expect dirty 0
+turn K1 1
+expect listopen 0
+expect machmode 1
+# t_save_failed
+projnew
+wait 100
+projput 1
+turn K1 1
+expect machmode 2
+flash_fail 1
+tap SAVE
+wait 100
+said NOT SAVED
+flash_fail 0
+turn K1 1
+expect listopen 0
+expect machmode 1

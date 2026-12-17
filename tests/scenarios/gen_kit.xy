@@ -1,0 +1,40 @@
+# Kit tracks: Euclid's SOUND knob, Stars 3's SOUNDS black keys, and which kits own a drumline unit (NDL = 3)
+wait 300
+expect trk 1
+tap ARP
+turn K1 1
+wait 120
+expect page Euclid
+turn SELECT 1
+expect page Euclid_2
+# SOUND 1 is sound 1 (kick) by default on a kit; two detents make it sound 3. Generator 1's note is record bits 27-33.
+turn K1 2
+wait 120
+expect genbits 1 27 7 3
+# STARS on the kit: the first black key (the simulator counts them from b0) switches sound 1 out of the set, again back in (mask bit 0 is record bit 57)
+tap ARP
+turn K1 1
+wait 120
+expect par1.player 6
+turn SELECT 2
+expect page Stars_3
+tapkey b0
+wait 40
+expect genbits 1 57 1 0
+tapkey b0
+wait 40
+expect genbits 1 57 1 1
+# which kits sound: T1 has a unit; make T2 to T4 kits too, the fourth has none
+expect unit 1 1
+turn ALGO 1
+knob 2 engine 8
+turn ALGO 1
+knob 3 engine 8
+turn ALGO 1
+knob 4 engine 8
+wait 60
+expect unit 2 1
+expect unit 3 1
+expect unit 4 0
+tap SEQ
+shot gen_kit_no_unit.png

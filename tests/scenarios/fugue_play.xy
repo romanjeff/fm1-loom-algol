@@ -1,0 +1,87 @@
+# needs: fuguelive
+# Fugue Task 5a, on the fuguelive simulator (the fugue machine live): the fugue's voice is a compose player of a synth
+# track; Task 5b: it plays.
+#   t_offered      track 2's Players page: K1 turned past the top stops at the fugue (13, after Chords), its page
+#                  "Fugue"; one step back is Chords; the player in force (pltype) is 13
+#   t_kit_no       a kit (track 1): K1 past the top stops at the Groove (12), never the fugue; "param 1 player 13" (a stored
+#                  13, as a script or a load would write it) reads OFF there
+#   t_family       (F0: ui.c pl_family needs no fugue case) an arp's SPEED lanes on track 3 go when its player becomes the
+#                  fugue (a generator: another family), as one undoable change; undo brings the arp and its lanes back
+#   t_plays        (Task 5b) track 2's fugue (voice 2 alone, compose) plays: its notes sound from the first bar line,
+#                  it generates; stopped, it sounds nothing more
+wait 300
+listen
+# t_offered
+param 2 player 0
+tap SEQ
+expect page Steps
+knob 2 engine knit
+wait 40
+turn ALGO 1
+wait 40
+tap ARP
+wait 60
+expect page Players
+expect trk 2
+expect par2.player 0
+turn K1 40
+wait 60
+expect par2.player 13
+expect pltype2 13
+expect page Fugue
+turn K1 -1
+wait 60
+expect par2.player 11
+expect page Chords
+turn K1 1
+wait 60
+expect par2.player 13
+# t_kit_no
+turn ALGO -1
+wait 40
+expect trk 1
+expect page Players
+turn K1 40
+wait 60
+expect par1.player 12
+expect pltype1 12
+param 1 player 13
+wait 40
+expect par1.player 13
+expect pltype1 0
+# t_family
+knob 3 engine knit
+knob 3 player arp
+knob 3 p1 6
+step 3 1 1 60
+step 3 1 2 60
+lock 3 1 1 p1 10
+lock 3 1 2 p1 10
+lock 3 1 1 cut 40
+expect lane 3 1 p1 2
+expect lane 3 1 cut 1
+wait 1200
+knob 3 player fugue
+expect par3.player 13
+expect pltype3 13
+expect lane 3 1 p1 0
+expect lane 3 1 cut 1
+press HOME
+tap REC
+release HOME
+wait 60
+expect par3.player 1
+expect lane 3 1 p1 2
+expect lockv 3 1 2 p1 10
+# t_plays
+expect par2.player 13
+heardreset
+tap PLAY
+bars 3
+expect genmask 2
+expect heardall2 >4
+tap PLAY
+wait 200
+heardreset
+wait 400
+expect heardall2 0

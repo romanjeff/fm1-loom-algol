@@ -1,0 +1,195 @@
+# Large type on our own pages (Task 8): every Players page of EUCLID and STARS on a synth (T2) and on a kit (T1), the
+# Euclid rows with all four generators on (generator 1 at its widest values: 64 in 64, rot -63, vel 127, note C#-1 /
+# "shaker"), the Stars picture while playing, the boot card. The layout audit (app/gfx_loom.c, pages.c text_fit)
+# fails the run on any label clipped, cut to fit, overlapping, or fitted but drawn outside its band (text_fit: OUTSIDE
+# THE BAND; the ink check skips text wholly outside). tests/run_tests.sh runs it as is (the resource region there: the
+# large faces) and again with "res 0" and a reboot first (an FM-1 updated without its resources: large type falls back
+# to the built-in faces, the small layout). "drawn" checks a label was shown on the screen: Euclid's logic and layer
+# (large type: in the tag, the page having no room) and the kit Filter page's caption (upstream's, lost below the band).
+wait 300
+large 1
+turn ALGO 1
+expect trk 2
+# EUCLID on a synth: generator 1 at its widest, then 2..4 switched on (PRESET steps the generator, Euclid 2's K3 is ON)
+knob 2 player 5
+wait 60
+tap ARP
+expect page Euclid
+spin K3 48
+spin K2 60
+spin K4 -70
+wait 60
+turn SELECT 1
+expect page Euclid_2
+spin K1 -127
+spin K2 27
+turn K3 1
+turn PRESET 1
+expect gsel 1
+turn K3 1
+turn PRESET 1
+expect gsel 2
+turn K3 1
+turn PRESET 1
+expect gsel 3
+turn K3 1
+wait 60
+shot gl_euclid2_synth.png
+drawnclear
+turn SELECT -1
+expect page Euclid
+wait 60
+drawn or,_layer_overlay
+shot gl_euclid_synth.png
+tap PLAY
+wait 600
+expect playing 1
+shot gl_euclid_synth_play.png
+tap PLAY
+wait 200
+turn SELECT 2
+expect page Euclid_GEN
+wait 60
+shot gl_euclidgen_synth.png
+drawnclear
+turn K2 1
+wait 60
+drawn or,_layer_replace
+turn SELECT -2
+expect page Euclid
+wait 60
+shot gl_euclid_replace.png
+turn SELECT 2
+expect page Euclid_GEN
+wait 60
+turn SELECT 1
+expect page Euclid
+wait 60
+# STARS on a synth: its three pages (and round: no Weave since 2026-11-04), the picture while playing
+knob 2 player 6
+wait 60
+tap ARP
+expect page Stars
+wait 60
+shot gl_stars_synth.png
+turn SELECT 1
+expect page Stars_2
+wait 60
+turn SELECT 1
+expect page Stars_3
+wait 60
+turn SELECT 1
+expect page Stars
+wait 60
+tap ARP
+expect page Stars
+tap PLAY
+wait 1600
+expect playing 1
+expect recent 2 >0
+shot gl_stars_synth_play.png
+tap PLAY
+wait 200
+knob 2 player 0
+# a kit (T1): EUCLID with four generators (the kit's ON is Euclid 2's K4) and the longest sound name, then STARS
+spin ALGO -1
+expect trk 1
+knob 1 player 5
+wait 60
+tap ARP
+expect page Euclid
+turn PRESET 1
+expect gsel 0
+spin K3 48
+spin K2 60
+spin K4 -70
+wait 60
+turn SELECT 1
+expect page Euclid_2
+spin K1 8
+spin K2 27
+turn K4 1
+turn PRESET 1
+turn K4 1
+turn PRESET 1
+turn K4 1
+turn PRESET 1
+turn K4 1
+drawnclear
+turn K3 1
+wait 60
+drawn and,_layer_overlay
+wait 60
+turn SELECT -1
+expect page Euclid
+wait 60
+shot gl_euclid_kit.png
+tap PLAY
+wait 600
+shot gl_euclid_kit_play.png
+tap PLAY
+wait 200
+turn SELECT 2
+expect page Euclid_GEN
+wait 60
+turn SELECT 1
+expect page Euclid
+wait 60
+knob 1 player 6
+wait 60
+tap ARP
+expect page Stars
+turn SELECT 1
+expect page Stars_2
+wait 60
+turn SELECT 1
+expect page Stars_3
+wait 60
+turn SELECT 1
+expect page Stars
+wait 60
+tap ARP
+expect page Stars
+tap PLAY
+wait 1600
+expect recent 1 >0
+shot gl_stars_kit_play.png
+tap PLAY
+wait 200
+knob 1 player 0
+# a fourth kit has no drum unit (NDL = 3, engine.c): STARS says so in its picture, and the tag
+knob 2 engine 8
+knob 3 engine 8
+knob 4 engine 8
+wait 60
+spin ALGO 3
+expect trk 4
+expect unit 4 0
+knob 4 player 6
+wait 60
+tap ARP
+expect page Stars
+tap PLAY
+wait 1600
+shot gl_stars_nounit.png
+tap PLAY
+wait 200
+# the kit Filter page with the key's filter off: its caption inside the band (large type: the picture 50 px tall)
+spin ALGO -3
+expect trk 1
+tap ENV
+wait 60
+turn SELECT 1
+wait 60
+expect page Filter
+drawnclear
+turn SELECT 1
+wait 60
+turn SELECT -1
+wait 60
+expect page Filter
+drawn kick:_no_filter,_PRESET_picks_one
+shot gl_kit_filter.png
+# the boot card (app/app.c app_splash: a fixed 40 x 20 cell card, the same in large type)
+splash
+shot gl_splash.png

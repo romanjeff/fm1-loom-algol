@@ -1,0 +1,28 @@
+# Song machine Task 18 fix 1 (review m7): the song demo's check 13's (private notes) path to HOLD, on the Deep Hauser demo's
+# configuration: in song mode HOME page 2 (Machine) has no HOLD; ALGO to track 3, ARP: the Chords player's page, its KNOB 3
+# is HOLD and turns it (the doc's presses; the expects are the test's)
+wait 300
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+tap HOME
+expect page Machine
+drawnclear
+wait 100
+notdrawn HOLD
+turn ALGO 2
+expect trk 3
+tap ARP
+wait 60
+expect page Chords
+drawnclear
+wait 100
+drawn CHANGE
+drawn HOLD|30%|
+turn K3 50
+wait 60
+drawnclear
+wait 100
+drawn HOLD|80%|

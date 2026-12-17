@@ -1,0 +1,24 @@
+# G6: a stored Turing or Grids (a stub player) is reset to off on load, on a synth and on a kit, in every build. Slot 4
+# (upstream's random player) plays from merge Task 5 (plpages.h PLP_HAS_RAND 1): on a synth (track 4) it loads as itself.
+# The players in picker order: 7 Nebula (selectable on a synth: on a synth, track 5, it loads as itself; a kit loads it as
+# off, plpages_test t_neb_selectable), 8 Turing, 9 Grids (Life, 9 before, cut 2026-11-04; Grids renumbered from 10). A stored
+# 10 (Bass since song machine Task 3, held back while SONG_LIVE is 0) reads off too. The Turing/Grids round flips 8 on a synth (Task 7) and 9 on a kit (Task 13).
+# A tempo sentinel (not the default) proves the load ran: a failed load leaves zeroed defaults, whose players are 0 too.
+wait 300
+bpm 133
+param 2 player 8
+param 3 player 9
+param 1 player 10
+param 4 player 4
+param 5 player 7
+param 6 player 10
+projsave 1 stubload
+reboot
+wait 400
+expect tempo 133
+expect par2.player 0
+expect par3.player 0
+expect par1.player 0
+expect par4.player 4
+expect par5.player 7
+expect par6.player 0

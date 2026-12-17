@@ -1,0 +1,324 @@
+# Song machine Task 18b: a song started from a stop with another scene in force plays its first slot's scene's sounds from
+# its first notes: ui.c play_press stages them (snd_poll's path, the slot lines' own) before the transport starts, and
+# they land in the start's pass, before its first sixteenth (sndlate 0; each track's first note since the notelog plays
+# the parameters on it half a bar in: firstsndT 1; and those are slot 1's scene's sounds: sndisS.T 1, the reference
+# loaded on track T is scene S's, 0 before PLAY on the tracks where the scene in force had another: fix 1, review F1).
+# On the Deep Hauser demo's configuration.
+#   t_home_plain      song mode, one scene: PLAY from HOME (the scene in force, nothing staged): sndlate 0 (as before)
+#   t_sel_song        song mode, scenes 1 (hip hop), 2 (house), 3 (techno); the song 1, 2; scene 3 in force; SEL's PLAY SONG
+#                     from HOME: slot 1, scene 1, its sounds from the first notes
+#   t_song_page_play  song mode, scene 3 in force again (stopped: its black key); the Song page, slot 2 picked (scene 2):
+#                     PLAY: slot 2's sounds (scenes 2 and 3 share track 3's)
+#   t_sel_polled      song mode, the Song page, scene 2 in force: SEL's PLAY SONG with "pollinput 1" (host.c: the main
+#                     loop's sound poll right after the press, before any block, whatever the frame/block phase): the hold
+#                     (ui.c snd_pre) keeps the stage that poll would withdraw (fix 1, review m1: deterministic, not the
+#                     waits' phase)
+#   t_sel_restart     song mode, the song playing slot 2 (scene 2): SEL's PLAY SONG starts it again from slot 1, its
+#                     sounds staged as from a stop (owner, 2026-11-15; fix 1, review m3: it used to stop); with
+#                     "pollinput 1", so a poll before the stop's block finds it still playing (the restart waits)
+#   t_pool_pick       (Task 16p, spec S18) song mode, scene 2 in force: scene 1's track 1 seed 4, whose pool picks are
+#                     none of them the pool's first member (stylememS.T 2 or 3: the pick, not the old one-sound default),
+#                     followed while scene 1 is not in force; SEL's PLAY SONG: those picks loaded and played from the
+#                     first notes (the pre-start stage carries the pick)
+#   t_sel_compose     compose, scene 2 in force (the last run's): SEL's PLAY SONG: slot 1's
+# (PLAY on the Song page from slot 1, song mode and compose: dh_song_compose.xy)
+wait 300
+listen
+# t_home_plain
+tap HOME
+expect page Mode
+tap SEL
+wait 20
+row NEW PROJECT
+wait 20
+tap SEL
+wait 60
+said NEW PROJECT? SEL: yes
+tap SEL
+wait 60
+said NEW PROJECT
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+wait 300
+notelog 400
+tap PLAY
+bars 0.5
+expect playing 1
+expect scene 1
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+tap PLAY
+wait 300
+expect playing 0
+# t_sel_song: scenes 2 and 3, the song 1, 2 (Task 16p: scene 1's track 1 seed 20, whose picks (trap bass, ribbon, toy keys)
+# differ from scene 3's on every track: the pools made the new seeds' scene 1 share a sound with scene 3)
+machset 1 1 seed 20
+stylefollow 1
+wait 300
+tapkey b1
+wait 60
+expect scene 2
+turn ALGO 3
+expect machstyle2 3
+tapkey b2
+wait 60
+expect scene 3
+turn ALGO 2
+expect machstyle3 5
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+tapkey w0
+wait 40
+said INSERTED S1
+tapkey w1
+wait 40
+said INSERTED S2
+expect songlen 2
+tap HOME
+expect page Mode
+wait 1100
+expect scene 3
+expect sndlate 0
+expect sndis3.1 1
+expect sndis3.2 1
+expect sndis3.3 1
+expect sndis3.4 1
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+notelog 400
+tap SEL
+wait 20
+row PLAY SONG
+wait 20
+tap SEL
+bars 0.5
+expect playing 1
+expect page Mode
+expect songpos 1
+expect scene 1
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+tap PLAY
+wait 300
+expect playing 0
+# t_song_page_play: song mode, scene 3 in force again (stopped: its black key), the Song page, slot 2 (scene 2) picked
+tapkey b2
+wait 60
+expect scene 3
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn K1 1
+wait 40
+drawnclear
+wait 100
+drawn SLOT|2|
+drawn SCENE|2|
+wait 1100
+expect scene 3
+expect sndis2.1 0
+expect sndis2.2 0
+expect sndis2.4 0
+notelog 400
+tap PLAY
+bars 0.5
+expect playing 1
+expect songpos 2
+expect scene 2
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis2.1 1
+expect sndis2.2 1
+expect sndis2.3 1
+expect sndis2.4 1
+tap PLAY
+wait 300
+expect playing 0
+# t_sel_polled: song mode, the Song page, scene 2 in force (the last run's): SEL's PLAY SONG with a sound poll right after
+# the press (pollinput 1)
+wait 1100
+expect scene 2
+expect sndlate 0
+expect sndis2.1 1
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+pollinput 1
+notelog 400
+tap SEL
+wait 20
+row PLAY SONG
+wait 20
+tap SEL
+bars 0.5
+pollinput 0
+expect playing 1
+expect songpos 1
+expect scene 1
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+tap PLAY
+wait 300
+expect playing 0
+# t_sel_restart: the song playing slot 2 (scene 2), SEL's PLAY SONG: from slot 1 again, its sounds staged as from a stop
+expect page Song
+turn K1 1
+wait 40
+drawnclear
+wait 100
+drawn SLOT|2|
+tap PLAY
+bars 1
+expect playing 1
+expect songpos 2
+expect scene 2
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+tap SEL
+wait 20
+row PLAY SONG
+wait 20
+pollinput 1
+notelog 400
+tap SEL
+bars 0.5
+pollinput 0
+expect playing 1
+expect songpos 1
+expect scene 1
+expect scbar 0
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+bars 3.45
+expect songpos 1
+expect scene 1
+bars 0.1
+expect songpos 2
+expect scene 2
+expect sndlate 0
+tap PLAY
+wait 300
+expect playing 0
+expect sndlate 0
+# t_pool_pick: scene 1's sounds the picks of a seed that gives no pool's first member, staged before the start
+wait 1100
+expect scene 2
+machset 1 1 seed 4
+stylefollow 1
+wait 100
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+expect stylemem1.2 >1
+expect stylemem1.3 >1
+expect stylemem1.4 >1
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+notelog 400
+tap SEL
+wait 20
+row PLAY SONG
+wait 20
+tap SEL
+bars 0.5
+expect playing 1
+expect songpos 1
+expect scene 1
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+expect stylemem1.2 >1
+expect stylemem1.3 >1
+expect stylemem1.4 >1
+tap PLAY
+wait 300
+expect playing 0
+tap HOME
+expect page Mode
+tapkey b1
+wait 60
+expect scene 2
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+# t_sel_compose: compose, scene 2 in force (the last run's)
+tap HOME
+expect page Mode
+turn K1 -1
+expect machmode 0
+wait 1100
+expect scene 2
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+notelog 400
+tap SEL
+wait 20
+row PLAY SONG
+wait 20
+tap SEL
+bars 0.5
+expect playing 1
+expect songpos 1
+expect scene 1
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+tap PLAY
+wait 300
+expect playing 0
+expect sndlate 0

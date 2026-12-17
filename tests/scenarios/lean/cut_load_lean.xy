@@ -1,0 +1,99 @@
+# The lean simulator's (no voile, as BeatNick and Deep Hauser: tools/mods.py) copy of ../cut_load.xy: below the kit is cane (4)
+# cut 1 (the Nebula round, Task 4, 2026-11-04): the chromatic sample engine (6) and the slice engine (7) are gone, their
+# numbers reserved. A project saved before the cut (tests/fixtures/cut_sample.bin, tests/fixtures/make_cut_sample.xy: T3
+# on the piano preset, T4 on a slice sound, user preset 5 the piano) loads with both tracks as knit at knit's knob
+# defaults, the rest of each sound kept, and they play; the user preset loads as knit; a write of 6 or 7 to the engine
+# (t_engine_write_gone_knit: the setter a MIDI CC or SysEx would reach) leaves the track on knit; the engine picker
+# never offers them; the kit's sample model still plays a factory sample
+storeload tests/fixtures/cut_sample.bin
+reboot
+wait 400
+expect tempo 103
+expect note 3 1 1 60
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20
+expect par3.e3 1
+expect par3.volume 110
+expect par4.engine 0
+expect par4.e1 0
+expect par4.e2 20
+expect par4.volume 99
+# they play (knit's voices)
+peakreset
+play 3 60 on
+wait 80
+expect voices 1
+expect peak_db_min -40
+play 3 60 off
+wait 1500
+peakreset
+play 4 62 on
+wait 80
+expect voices >0
+expect peak_db_min -40
+play 4 62 off
+wait 1500
+# the user preset that holds the piano (sample): knit, its knobs at knit's defaults, the rest of the sound its own
+knob 3 engine rayon
+expect par3.engine 1
+preset 3 U5
+expect par3.engine 0
+expect par3.e1 0
+expect par3.e2 20
+expect par3.volume 110
+# t_engine_write_gone_knit: 6 or 7 written to the engine (set_tp, the choke point a MIDI CC reaches) leaves knit
+knob 3 engine rayon
+knob 3 e1 77
+knob 3 engine 6
+expect par3.engine 0
+expect par3.e1 0
+knob 3 engine rayon
+knob 3 engine 7
+expect par3.engine 0
+expect par3.e2 20
+# the picker (SEL's ENGINE row) walks every engine, never 6 or 7: from the top (acid) down through midi and kit straight
+# to voile (or cane, in a build without voile: 6 and 7 skipped either way), and to the bottom (knit). From the top, so
+# the walk is the same whether the build carries jacquard (2) and voile (5) or not (tools/mods.py; a build without them:
+# tests/scenarios/lean/jacq_absent.xy, voile_absent.xy) (the fixture saved with T3 selected)
+expect trk 3
+tap EDIT
+tap SEL
+row ENGINE
+turn ALGO 30
+tap SEL
+expect par3.engine 10
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par3.engine 9
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par3.engine 8
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par3.engine 4
+tap SEL
+row ENGINE
+turn ALGO -30
+tap SEL
+expect par3.engine 0
+tap HOME
+# the kit's sample model still plays a factory sample (the clap, on key 11: the piano left the factory set, Fiber Art Task 2)
+spin ALGO -2
+expect trk 1
+knob 1 d11.model sample
+expect par1.d11.model 10
+knob 1 d11.k1 clap
+expect par1.d11.k1 3
+tap EDIT
+peakreset
+tapkey b10
+wait 300
+expect drumhits >0
+expect peak_db_min -40

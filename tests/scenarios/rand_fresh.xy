@@ -1,0 +1,73 @@
+# random on a fresh track plays at once (merge Task 7 fix round 1, controller ruling "pristine"): entering random writes
+# upstream's knobs (note 64, pitch 32, rhythm 32, oct down 0, time 0, length 16, vel 0, gate 0; oct up 0) only while
+# the eight bytes random shares with the arp (TP_P1..TP_AP4) still hold the arp's defaults; leaving random for another
+# player puts the arp's defaults back if they still hold random's. Edited bytes are never overwritten either way: a K1
+# walk through random keeps an edited arp, and a fresh one comes out as it went in
+wait 300
+expect noteons 0
+expect tempo 120
+turn ALGO 1
+expect trk 2
+knob 2 player rand
+expect par2.player 4
+expect par2.p1 64
+expect par2.ap2 16
+tap PLAY
+wait 4000
+tap PLAY
+expect noteons >7
+# back to arp: its defaults again (speed 6, 1/16 since format 23; range 1, length 1)
+knob 2 player arp
+expect par2.p1 6
+expect par2.p3 1
+expect par2.ap1 1
+expect par2.ap2 0
+# random edited, then left: its edits stay (not pristine)
+knob 2 player rand
+expect par2.p1 64
+knob 2 p1 70
+knob 2 player arp
+expect par2.p1 70
+expect par2.ap2 16
+# an edited arp survives a K1 walk through random to Euclid and back
+knob 2 player off
+knob 3 player arp
+knob 3 p1 7
+expect par3.p1 7
+turn ALGO 1
+expect trk 3
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par3.player 2
+turn K1 1
+wait 120
+expect par3.player 3
+turn K1 1
+wait 120
+expect par3.player 4
+expect par3.p1 7
+turn K1 1
+wait 120
+expect par3.player 5
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+turn K1 -1
+wait 120
+expect par3.player 1
+expect par3.p1 7
+# a pristine arp through random and back: the arp's defaults, byte for byte
+turn ALGO 1
+expect trk 4
+soundsnap 4
+knob 4 player hold
+knob 4 player rand
+expect par4.p1 64
+knob 4 player euclid
+expect soundsame 4
+knob 4 player off

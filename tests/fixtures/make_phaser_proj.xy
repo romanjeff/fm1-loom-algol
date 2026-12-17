@@ -1,0 +1,25 @@
+# A format 21 project whose FX I is the phaser (cut 2026-11-04, the Turing/Grids round Task 1A), for
+# tests/scenarios/fx_phaser_load.xy: FX I on the phaser (pick 3) with knobs off its defaults (50 90 50 80), its filter
+# page and PING WIDTH moved; FX II on the delay with its own knobs. Run by the build before the cut:
+#   app/build/host/loom_host tests/fixtures/make_phaser_proj.xy OUT
+wait 300
+projnew
+bpm 111
+knob 11 engine phaser
+expect par11.engine 3
+knob 11 e1 20
+knob 11 e2 33
+knob 11 e3 44
+knob 11 e4 55
+knob 11 cut 100
+knob 12 engine delay
+expect par12.engine 1
+knob 12 e1 80
+knob 12 e2 70
+knob 12 e3 60
+knob 12 e4 50
+knob 2 send1 100
+wait 40
+expect epar11.engine 3
+projsave 1 phaserproj
+storesave tests/fixtures/phaser_proj.bin

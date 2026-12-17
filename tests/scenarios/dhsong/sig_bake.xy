@@ -1,0 +1,100 @@
+# sig SIG1: BAKE SCENE TRACK on track 1 of a signature scene (the pack's lanes on track 5, SIGNATURE on) also records
+# the pack's lanes, as track 5 hears them, into a free pattern of track 5, which the scene then plays (ui.c
+# act_bake_scene, bake_scene_poll; seq.c bake_hit, bake_land); seq/mach.h mach_sig_pre keeps the pattern track 5 had in
+# the scene before, for the un-bake.
+#   t_bake       techno (detroit, entropy 100), armed in bar 1, recording bars 5-8 (the Groove's 4-bar cycle): track 1
+#                baked into its pattern 2, the pack lanes into track 5's pattern 2, which the scene plays from the same
+#                line, and track 1 plays its own pattern 2 from that line too (ppat1 2: fix 1, review C1); track 5's
+#                pattern before kept (sigpre1 1: its pattern 1)
+#   t_baked_plays the baked scene plays: track 5 sounds from its pattern, track 1 from its baked one (its hits go on)
+#   t_undo_redo  undo: track 1 live, track 5 back on its pattern 1 (its pattern 2 kept, off the scene); redo: both baked
+#   t_unbake     the player knob (page 2, KNOB 2) on the baked track 1: live again (another player), track 5 back on its
+#                pattern 1; its undo: baked again with the Groove, track 5 on its pattern 2
+#   t_held       no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+# t_bake
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+bars 3.75
+expect bakestate 2
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked1.1 2
+expect spat1.1 2
+expect spat1.5 2
+expect sigpre1 1
+expect patsteps1.2 >0
+expect patsteps5.2 >0
+expect patsteps5.1 0
+expect ppat5 2
+expect ppat1 2
+# t_baked_plays
+drumreset
+bars 4
+expect drumhits5 >8
+expect drumhits1 >40
+tap PLAY
+wait 100
+# t_undo_redo (stopped: at once)
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.1 0
+expect spat1.1 1
+expect spat1.5 1
+expect sigpre1 0
+expect patsteps5.2 >0
+press HOME
+tap PLAY
+release HOME
+wait 20
+expect machbaked1.1 2
+expect spat1.5 2
+expect sigpre1 1
+# t_unbake: page 2's KNOB 2 on track 1 (another player: live again), then its undo
+tap HOME
+expect page Machine
+expect trk 1
+turn K2 1
+wait 20
+expect machbaked1.1 0
+expect spat1.5 1
+expect sigpre1 0
+press HOME
+tap REC
+release HOME
+wait 20
+expect machbaked1.1 2
+expect spat1.5 2
+expect sigpre1 1
+expect machpl1.1 12
+# t_held
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect seqheld 0

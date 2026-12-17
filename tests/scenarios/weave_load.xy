@@ -1,0 +1,108 @@
+# the weave stub (the Turing/Grids round, Task 1B, 2026-11-04): the weave is hidden everywhere and plays nothing; its
+# stored bytes stay (format 21: pats.weave, each scene's weave byte, each track's rsv[0..3]). A project saved with weaves
+# (tests/fixtures/weave_proj.bin, tests/fixtures/make_weave_proj.xy: T1 weaving T2's P1 by rhythm, PLAYS on WEAVE; T3
+# weaving its own P2 by bars, always; WEAVE's P2 and P3 with steps, scenes 1 and 2 on them; latch on; the WEAVE track
+# selected) loads with T1 selected (F12), plays every track unwoven, and saves its weave bytes back unchanged
+# (weavebytes: FNV-1a of them, 3537ccbb in the fixture as saved by the build before the stub); the track picker never
+# reaches WEAVE; the Players group has no Weave page on a synth, a kit, any player; ARP on COND or THROW does nothing
+storeload tests/fixtures/weave_proj.bin
+reboot
+wait 400
+expect tempo 97
+expect trk 1
+expect weavebytes 3537ccbb
+expect par13.e1 1
+# T1 and T3 play their own steps: T1 C4 D4 E4 F4 (never T2's G4 A4 B4 by T1's rhythm, which WEAVE's step 5 cued),
+# T3 its P1's C3 (never its P2's E3, which "bars" would alternate in)
+heardreset
+tap PLAY
+wait 5000
+tap PLAY
+wait 300
+expect heard1.60 >0
+expect heard1.62 >0
+expect heard1.64 >0
+expect heard1.65 >0
+expect heard1.67 0
+expect heard1.69 0
+expect heard1.71 0
+expect heard3.48 >0
+expect heard3.52 0
+# the track picker: T1 .. T8, COND, THROW and round again, never WEAVE (13)
+turn ALGO 9
+expect trk 10
+turn ALGO 1
+expect trk 1
+turn ALGO -1
+expect trk 10
+turn ALGO 1
+expect trk 1
+# the Players group: no Weave page. T1 (a synth, no player): one page
+tap ARP
+expect page Players
+turn SELECT 1
+expect page Players
+turn SELECT -1
+expect page Players
+# T1 on the arp: Players, Players 2, Hold, and round
+knob 1 player 1
+tap ARP
+expect page Players
+turn SELECT 1
+expect page Players_2
+turn SELECT 1
+expect page Hold
+turn SELECT 1
+expect page Players
+turn SELECT -1
+expect page Hold
+# T1 on strum: Players, Players 2
+knob 1 player 2
+tap ARP
+expect page Players
+turn SELECT 1
+expect page Players_2
+turn SELECT 1
+expect page Players
+knob 1 player 0
+# a kit (T2 made a kit), no player: one page; on euclid: three
+knob 2 engine kit
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+turn SELECT 1
+expect page Players
+knob 2 player 5
+tap ARP
+turn SELECT 1
+turn SELECT 1
+turn SELECT 1
+expect page Euclid
+knob 2 player 0
+# COND and THROW: ARP does nothing (no Players group); from a Players page the picker lands on COND's first EDIT page
+tap ARP
+turn ALGO 7
+expect trk 9
+expect page Engine
+tap ARP
+wait 40
+expect trk 9
+expect page Engine
+turn ALGO 1
+expect trk 10
+expect page Engine
+tap ARP
+wait 40
+expect trk 10
+expect page Engine
+turn ALGO 1
+expect trk 1
+# saved to slot 2 (tempo 98 to tell it) and loaded from there at the boot: the weave bytes as they came
+bpm 98
+wait 100
+projsave 2 weavecopy
+reboot
+wait 400
+expect tempo 98
+expect weavebytes 3537ccbb

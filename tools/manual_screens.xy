@@ -1,0 +1,396 @@
+# The manual's screenshots (tools/gen_screens.sh): a small project built the way the quick start says,
+# each page shot at a moment that shows what it is for. Shots are named for docs/img/screen-NAME.png.
+wait 300
+# ---- the beat on T1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+tapkey b1
+tapkey w4
+tapkey w12
+tapkey b2
+tapkey w2
+tapkey w6
+tapkey w10
+tapkey w14
+tapkey b0
+wait 1600
+shot beat.png
+tap PLAY
+wait 1600
+shot beat_playing.png
+tap PLAY
+# a trick: multiply on step 7 (hats), the step held + ARP (on a kit the trick knobs are the sound shown's: the hat
+# shown first, the kick again after)
+tapkey b2
+key w6 down
+wait 60
+tap ARP
+expect page Steps
+turn K1 3
+turn K2 1
+wait 1600
+shot component.png
+key w6 up
+tapkey b0
+# a held step
+key w12 down
+wait 1600
+shot step_held.png
+key w12 up
+# ---- T2: a bass line with SEQ held
+turn ALGO 1
+expect trk 2
+expect page Steps
+wait 60
+press SEQ
+key 2 down
+wait 1600
+shot seq_held.png
+key 2 up
+release SEQ
+tapkey w0
+tapkey w3
+tapkey w6
+press SEQ
+tapkey 5
+release SEQ
+tapkey w10
+press SEQ
+tapkey 0
+release SEQ
+tapkey w13
+# step record: REC, three notes from the cursor
+tap REC
+wait 1600
+shot step_record.png
+tapkey 7
+tapkey 9
+wait 1600
+shot step_record2.png
+tap REC
+# a lock on step 1: hold it and press FX? (the filter is on ENV): hold step + ENV, page 2 filter
+key w0 down
+wait 60
+tap ENV
+expect page Steps
+wait 60
+turn SELECT 1
+expect page Steps
+wait 60
+turn K1 -8
+wait 1600
+shot lock.png
+key w0 up
+wait 200
+# a trick on step 7: multiply, three hits (taken off again after)
+key w6 down
+wait 60
+tap ARP
+expect page Steps
+turn K1 3
+turn K2 1
+wait 1600
+shot trick.png
+turn K1 -3
+key w6 up
+wait 200
+# ---- T3: chords
+turn ALGO 1
+expect trk 3
+expect page Steps
+tap EDIT
+expect page Engine
+turn PRESET 2
+expect par3.e1 80
+expect par3.e2 67
+expect par3.e3 30
+expect par3.e4 0
+expect page Engine
+expect par3.engine 1
+wait 1500
+tap SEQ
+expect page Steps
+press SEQ
+key 7 down
+key 11 down
+key 14 down
+wait 60
+key 7 up
+key 11 up
+key 14 up
+release SEQ
+tapkey w0
+key w0 down
+wait 60
+tapkey w7
+key w0 up
+press SEQ
+key 9 down
+key 12 down
+key 16 down
+wait 60
+key 9 up
+key 12 up
+key 16 up
+release SEQ
+tapkey w8
+key w8 down
+wait 60
+tapkey w15
+key w8 up
+wait 1600
+shot chords.png
+# ---- sound pages, on T2
+turn ALGO -1
+expect trk 2
+expect page Steps
+tap EDIT
+expect page Engine
+wait 1600
+shot engine.png
+# (knit's Sub and Octave Range pages between: Poly Config the fourth)
+turn SELECT 3
+expect page Poly_Config
+wait 1600
+shot play.png
+tap ENV
+expect page Envelope
+wait 1600
+shot envelope.png
+turn SELECT 1
+expect page Filter
+wait 1600
+shot filter.png
+tap LFO
+expect page LFO
+turn K1 1
+turn K3 8
+wait 1600
+shot lfo.png
+tap FX
+expect page Character
+turn PRESET 1
+expect page Character
+expect par2.ctype 1
+spin K2 50
+wait 1600
+shot character.png
+turn SELECT 1
+expect page Sends
+wait 1600
+shot sends.png
+turn SELECT 1
+expect page FX_I
+wait 1600
+shot fx1.png
+turn SELECT 1
+expect page FX_II
+# (a new project's reverb is lush, the last mode: hall five before it; FX II's pick 9 = the reverb, hall)
+turn PRESET -5
+expect page FX_II
+expect par12.engine 9
+wait 1600
+shot fx2_hall.png
+turn PRESET 5
+expect page FX_II
+expect par12.engine 14
+tap ARP
+expect page Players
+turn K1 1
+wait 1600
+key 7 down
+key 11 down
+key 14 down
+wait 300
+shot players.png
+key 7 up
+key 11 up
+key 14 up
+turn K1 -1
+# ---- the drum track's pages
+turn ALGO -1
+expect trk 1
+expect page Players
+tap EDIT
+expect page Engine
+tapkey b1
+wait 1600
+shot drum_engine.png
+turn SELECT 1
+expect page Key
+wait 1600
+shot drum_key.png
+tap ENV
+expect page Envelope
+spin K3 -40
+spin K2 20
+spin K1 15
+wait 1600
+shot drum_key_envelope.png
+turn SELECT 1
+expect page Filter
+turn PRESET 1
+expect page Filter
+expect par1.d2.ftype 1
+spin K1 -60
+spin K2 90
+spin K3 40
+spin K4 30
+wait 1600
+shot drum_key_filter.png
+turn SELECT 1
+expect page Kit_env
+wait 1600
+shot drum_envelope.png
+# ---- the conductor
+turn ALGO 8
+expect trk 9
+expect page Filter_env
+tap EDIT
+expect page Engine
+wait 1600
+shot conductor.png
+turn SELECT 2
+expect page Follow
+tapkey b2
+wait 1600
+shot conductor_follow.png
+tapkey b2
+turn SELECT -2
+expect page Engine
+wait 3500
+# ---- throws
+turn ALGO 1
+expect trk 10
+expect page Engine
+tap EDIT
+expect page Engine
+tap PLAY
+wait 400
+key 1 down
+wait 1600
+shot throws.png
+key 1 up
+tap PLAY
+# ---- arrange, song, mix, master (HOME's first page is the Mode page: Arrange the second)
+tap HOME
+expect page Mode
+wait 60
+turn SELECT 1
+expect page Arrange
+wait 60
+expect page Arrange
+tapkey w1
+wait 60
+tap PLAY
+wait 1600
+shot arrange.png
+tap PLAY
+turn SELECT 1
+expect page Song
+tapkey w0
+tapkey w0
+tapkey w1
+wait 1600
+shot song.png
+tap GLO
+expect page Mix
+# (Mix on T2: the knobs are its sends, pan and level; the throws track has none)
+turn ALGO -7
+expect page Mix
+expect trk 2
+tap PLAY
+wait 1600
+shot mix.png
+tap PLAY
+turn SELECT 1
+expect page Master_EQ
+wait 1600
+shot master.png
+# (Master color between)
+turn SELECT 2
+expect page Master_out
+wait 1600
+spin K4 21
+tap PLAY
+wait 1600
+shot master_out.png
+tap PLAY
+spin K4 -21
+# (the shared LFO between)
+turn SELECT 2
+expect page Setup
+wait 1600
+shot setup.png
+# ---- a help card and a list
+turn ALGO -1
+expect page Setup
+expect trk 1
+tap SEQ
+expect page Steps
+wait 1600
+press SEQ
+wait 1100
+shot card.png
+release SEQ
+wait 60
+tap SEL
+wait 1600
+shot list.png
+tap HOME
+expect page Steps
+# (the weave's shots went with its stub, 2026-11-04)
+turn ALGO 1
+expect page Steps
+expect trk 2
+# (the sample and slice engines' shots went with them: cut 1, 2026-11-04)
+spin ALGO 1
+expect page Steps
+expect trk 3
+tap EDIT
+expect page Engine
+# ---- each synth engine's Engine page (on track 3), with one of its presets, a note held
+preset 3 ribbon
+wait 800
+key w4 down
+wait 250
+shot engine_knit.png
+key w4 up
+wait 800
+preset 3 glass_bell
+wait 800
+key w4 down
+wait 250
+shot engine_rayon.png
+key w4 up
+wait 800
+preset 3 spiral_pad
+wait 800
+key w4 down
+wait 250
+shot engine_jacquard.png
+key w4 up
+wait 800
+preset 3 gospel
+wait 800
+key w4 down
+wait 250
+shot engine_bellows.png
+key w4 up
+wait 800
+preset 3 koto
+wait 800
+key w4 down
+wait 250
+shot engine_cane.png
+key w4 up
+wait 800
+preset 3 ooh_choir
+wait 800
+key w4 down
+wait 250
+shot engine_voile.png
+key w4 up
+wait 800

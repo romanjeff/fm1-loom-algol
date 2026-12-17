@@ -1,0 +1,28 @@
+# needs: song,fugue
+# fg D-FMT fix (review I-2), on a build that holds the song and fugue machines back (the default build; the shipped Deep
+# Hauser and BeatNick manifests): tests/fixtures/f23_three.proj's song project (slot 1) and fugue project (slot 3),
+# format 23, only opened here, no edit and no save. The open shows them in compose (the held build's clamp, as before
+# D-FMT) and writes their settings as 24 (a format 23 build, RC1's, refuses them from then on), but leaves their patterns
+# on the flash as the 23 build wrote them (streamhash, the stream objects as stored): 23 is 24's layout, so the open is
+# no migration and never rewrites the stream from the clamped project. A live build still finds the machine block.
+wait 300
+listen
+storeload tests/fixtures/f23_three.proj
+expect storefmt 1 23
+expect storefmt 3 23
+expect streamhash 1 a47b76bc
+expect streamhash 3 9a34cb02
+reboot
+wait 400
+projload 1
+wait 400
+expect machmode 0
+projload 3
+wait 400
+expect machmode 0
+expect dirty 0
+wait 4000
+expect storefmt 1 24
+expect storefmt 3 24
+expect streamhash 1 a47b76bc
+expect streamhash 3 9a34cb02

@@ -1,0 +1,105 @@
+# needs: songlive
+# Song machine Task 16: a style's mix. A style's own sound lands on its machine scene's track at the style's volume (the
+# Play page's VOLUME: tools/styles.py Sounds.mix, dB on the preset's own, 40 log10 of the byte, packed by
+# tools/gen_styles.py as style_t vol / sty_fam_t vol; ui.c sty_vol at the stage); any other sound keeps its own volume.
+#   t_hiphop_mix   the first scene (hip hop, 90): finger bass 110 +1 dB = 117, mellow ep 92 -2 dB = 82, breath lead
+#                  110 -4 dB = 87
+#   t_house_mix    house, Chicago pinned: finger bass -4 dB = 87 (house's, not hip hop's), house stab 69 +3 dB = 82,
+#                  soft lead 96 -10.5 dB = 52
+#   t_family_mix   deep: its own round sub -6 dB = 78 (Task 16p's tuning), its mellow ep -2.5 dB = 80 (house's mellow ep, not hip
+#                  hop's 82); jacking: its acid line 100 +4.15 dB = 127 (the most), the style's house stab still 82
+#   t_page2_own    a sound picked on page 2 that the style does not give the track (knit pluck on track 4): its own 112
+#                  (stopped, a pin's family sounds follow at stylefollow, as the Groove asks for them playing)
+#   t_techno_mix   techno, Detroit: round sub +2.5 dB = 127 (the same preset as house deep's 110: the style's mix)
+wait 300
+bpm 90
+tap HOME
+turn K1 1
+expect machmode 2
+# (Task 16p: track 1's seed 27 picks every pool's first member, the style's one sound before the pools)
+machset 1 1 seed 27
+stylefollow 1
+wait 100
+# t_hiphop_mix
+expect machstyle1 0
+expect sndloaded2 24598
+expect par2.volume 117
+expect par3.volume 82
+expect par4.volume 87
+# t_house_mix
+bpm 124
+turn ALGO 3
+expect machstyle1 3
+tap ARP
+turn K3 1
+tap HOME
+stylefollow 1
+wait 100
+expect machfam1 1
+expect par2.volume 87
+expect par3.volume 82
+expect par4.volume 52
+# t_family_mix
+tap ARP
+turn K3 1
+tap HOME
+stylefollow 1
+wait 100
+expect machfam1 2
+expect machsnd1.2 7385
+expect par2.volume 78
+expect par3.volume 80
+tap ARP
+turn K3 1
+tap HOME
+stylefollow 1
+wait 100
+expect machfam1 3
+expect par2.volume 127
+expect par3.volume 82
+# t_page2_own
+machsnd 1 4 knit knit_pluck
+wait 100
+expect par4.volume 112
+# t_techno_mix
+machsnd 1 4 knit soft_lead
+bpm 128
+turn ALGO 2
+expect machstyle1 5
+tap ARP
+turn K3 -2
+tap HOME
+stylefollow 1
+wait 100
+expect machfam1 1
+expect machsnd1.2 7385
+expect par2.volume 127
+# t_same_preset   one preset in two styles' mixes (finger bass: hip hop 117, new wave 120) is staged again on the style
+#                 change and on its undo (ui.c snd_mix_check), at once stopped, at the bar line playing
+bpm 90
+expect page Mode
+turn ALGO -5
+wait 100
+expect machstyle1 0
+expect machsnd1.2 24598
+expect par2.volume 117
+wait 1100
+turn ALGO 1
+wait 100
+expect machstyle1 1
+expect machsnd1.2 24598
+expect par2.volume 120
+press HOME
+tap REC
+release HOME
+wait 100
+expect machstyle1 0
+expect par2.volume 117
+tap PLAY
+bars 0.25
+turn ALGO 1
+wait 50
+expect par2.volume 117
+bars 1
+expect par2.volume 120
+tap PLAY

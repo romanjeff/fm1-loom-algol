@@ -1,0 +1,44 @@
+# A format 21 project that uses the weave (stubbed 2026-11-04, the Turing/Grids round Task 1B), for
+# tests/scenarios/weave_load.xy: T1 (melodic) weaves with T2's P1 by rhythm, PLAYS "on WEAVE" (the cue, rsv[3]); T3 weaves
+# its own P2 by bars; the WEAVE track's P2 has steps (T1 on step 5 for 8, T3 and COND on step 9 for 4), scene 1 plays it,
+# scene 2 its P3 (one step); WEAVE's latch on; the WEAVE track selected when saved (F12). Run by the build before the stub:
+#   app/build/host/loom_host tests/fixtures/make_weave_proj.xy OUT
+wait 300
+projnew
+bpm 97
+knob 1 engine knit
+notes 1 1 1 1 100 C4
+notes 1 1 5 1 100 D4
+notes 1 1 9 1 100 E4
+notes 1 1 13 1 100 F4
+notes 2 1 1 1 100 G4
+notes 2 1 3 1 100 A4
+notes 2 1 7 1 100 B4
+notes 3 1 1 1 100 C3
+notes 3 2 5 1 100 E3
+weaveset 1 2 1 rhythm
+weaveset 3 3 2 bars
+expect trk 1
+tap ARP
+turn SELECT 1
+wait 50
+expect page Weave
+turn K4 1
+wait 40
+wvpat 2 32
+wvstep 2 5 1 8
+wvstep 2 9 3,c 4
+wvpat 3 16
+wvstep 3 1 2 2
+sceneweave 1 2
+sceneweave 2 3
+knob 13 e1 1
+turn ALGO 10
+expect trk 13
+expect par13.e1 1
+wait 40
+expect weave 2 5 0x001 8
+expect weave 2 9 0x104 4
+expect weave 3 1 0x002 2
+projsave 1 weaveproj
+storesave tests/fixtures/weave_proj.bin

@@ -1,0 +1,113 @@
+# sig SIG1 fix 3 (fix 2 re-review minors): while a signature bake waits or records, SEQ + Bar's black keys on track 5 (a
+# bar's jump or loop: both write the pattern's loop at the bar line, seq.c seq_bar_go) are refused on the copy's source,
+# BAKING (ui.c bar_key: bake_src_no); REC held, the record settings that are no pattern's (KNOB 2's count-in) still turn
+# on track 5 (ui.c knob_do: the Steps / Bar guard after rec_settings), its QUANT (the pattern's) still says BAKING. The
+# review's repro (scratchpad f2/rv_loop.xy) as a scenario:
+#   t_armed       track 5's pattern 1 (key 1 on steps 1 and 17) 32 steps long, no loop; the bake armed on track 1:
+#                 Bar's black key 1 tapped twice (a jump, then LOOP BAR) with SEQ held: BAKING, no loop
+#   t_rec_knobs   REC held on track 5's Steps: KNOB 2 (count-in) turns it; KNOB 3 (QUANT) says BAKING, the quant kept
+#   t_rec         recording: the same black keys again: BAKING, no loop
+#   t_landed      the bake lands: track 5 plays its copy (pattern 2: the 32 steps repeated over the 64, no loop)
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 17 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+turn ALGO 4
+expect trk 5
+turn K2 16
+wait 1200
+expect loop 5 1 32
+turn ALGO -4
+expect trk 1
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+# t_armed
+turn ALGO 4
+expect trk 5
+turn SELECT 1
+expect page Bar
+press SEQ
+tapkey b0
+wait 20
+said BAKING
+wait 40
+tapkey b0
+wait 20
+release SEQ
+unsaid LOOP BAR
+bars 1
+expect loop 5 1 32
+expect bakestate 1
+# t_rec_knobs
+turn SELECT -1
+expect page Steps
+expect countin 0
+expect patquant5.1 100
+press REC
+turn K2 1
+turn K3 -5
+release REC
+wait 20
+expect countin 1
+expect patquant5.1 100
+said BAKING
+press REC
+turn K2 -1
+release REC
+wait 20
+expect countin 0
+bars 3
+# t_rec
+expect bakestate 2
+turn SELECT 1
+expect page Bar
+press SEQ
+tapkey b1
+wait 20
+unsaid JUMP TO BAR
+wait 40
+tapkey b1
+wait 20
+release SEQ
+said BAKING
+bars 1
+expect loop 5 1 32
+expect bakestate 2
+bars 9
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED
+expect ppat5 2
+expect spat1.5 2
+expect loop 5 1 64
+expect note 5 2 1 1
+expect note 5 2 17 1
+expect note 5 2 33 1
+expect note 5 2 49 1
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

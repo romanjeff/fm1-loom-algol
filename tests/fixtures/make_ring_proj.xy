@@ -1,0 +1,23 @@
+# A format 21 project whose character stages hold the ring type (4, cut 2026-11-15, song machine Task 18d), for
+# tests/scenarios/char_ring_load.xy: T2 (a synth) on ring at amount 90, tone 48, mix 110; T1 (the kit) on ring at its
+# defaults; a lock of ctype ring on T2's pattern 1 step 1; user preset 1 (T2's sound, ring) and user kit 1 (T1's, ring).
+# Run by the build before the cut:
+#   app/build/host/loom_host tests/fixtures/make_ring_proj.xy OUT
+wait 300
+projnew
+bpm 113
+knob 2 ctype ring
+knob 2 camt 90
+knob 2 ctone 48
+knob 2 cmix 110
+expect par2.ctype 4
+knob 1 ctype ring
+expect par1.ctype 4
+lock 2 1 1 ctype ring
+expect lockv 2 1 1 ctype 4
+usersave 2 1
+kitsave 1 1
+wait 40
+expect epar2.ctype 4
+projsave 1 ringproj
+storesave tests/fixtures/ring_proj.bin

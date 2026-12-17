@@ -1,0 +1,58 @@
+# t_fonts_fallback (song machine Task 6b, owner 2026-11-08: a tiny face kept in the image). The lean simulator (as
+# BeatNick and Deep Hauser) reads its B, M and L faces from the resource region. An FM-1 without the region (updated,
+# its resources not yet written; or another build's: plat_res 0 either way) draws them with the small face built in
+# and says "resources missing" on every page, so its menus still work; the region written while it runs (the installer
+# after an update) brings the faces back at the next frame, the screen as it was (fonts_res.xy's hashes)
+wait 300
+tap HOME
+expect page Mode
+drawnclear
+wait 40
+notdrawn resources_missing
+expect fbhash 1764a755
+res 0
+reboot
+wait 300
+tap HOME
+expect page Mode
+drawnclear
+wait 40
+drawn resources_missing
+drawn compose
+shot mode_nores.png
+# the menus work: SEL's list, the Engine page of track 3, FX's Character title (L's role), the Status page
+tap EDIT
+expect page Engine
+drawnclear
+wait 40
+drawn resources_missing
+tap SEL
+wait 40
+shot list_nores.png
+tap HOME
+spin ALGO 2
+expect trk 3
+tap FX
+expect page Character
+drawnclear
+wait 40
+drawn resources_missing
+shot character_nores.png
+tap HOME
+tap GLO
+turn SELECT -1
+expect page Debug
+drawnclear
+wait 100
+drawn missing:_reinstall
+shot status_nores.png
+# the region written while running: the faces from it at the next frame, the message gone
+res 1
+tap HOME
+spin ALGO -2
+expect trk 1
+expect page Mode
+drawnclear
+wait 40
+notdrawn resources_missing
+expect fbhash 1764a755

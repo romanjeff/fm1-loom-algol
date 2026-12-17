@@ -1,0 +1,276 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+/* LOOM-8: the project (everything that is saved), the app's entry points and its half of the contract with fm1-base
+ * (base/device/unity.c, base/host/plat_host.c). Included first by fm1-base's unity build and by its simulator. */
+#pragma once
+#include <stdint.h>
+#include "plat.h"
+#include "seq/pattern.h"
+#include "seq/seq.h"
+#include "dsp/synth.h"
+#include "dsp/fx.h"
+
+#define APP_NAME "LOOM-8"
+#define APP_BLOCK 256u                  /* frames a render (5.8 ms): fm1-base's USB audio input takes 256-frame halves
+                                         * at most (felucca-bsp usb.c); LOOM-8's own platform had 512-frame halves,
+                                         * each rendered as two 256-frame calls, which is what the simulator always did */
+#define FM1B_UAC_DEEP 1                 /* the USB audio input a half deeper: a song's busy blocks take most of their
+                                         * time, which ran fm1-base's ring dry (holds in a recording; base/device/unity.c) */
+#define APP_CANVAS_PX (240u * 120u)     /* the tallest band, the main one, is 240 x 120 */
+#define APP_SYS_TEXT                    /* fm1-base's own screens (crash, update, restore, calibration) in LOOM-8's faces:
+                                         * gfx_loom.c app_sys_*; fm1-base's are then not linked (18 KB) */
+
+/* the store, all in the data area: the panel calibration (the platform's, where every fm1-base firmware keeps it),
+ * the user presets at 0xDE000, then NPROJ project slots of PROJ_NOBJ objects each (the settings, then the LZ chunks
+ * of the patterns), two 4 KB sectors an object, from 0x97000 up to 0xC1000. The sample bank (LOOM-8's sounds) is raw flash
+ * beside them, 136 KB in three windows (dsp/sample.h SMP_REG*, plat_data): 0xC1000..0xDBFFF (108 KB, after the
+ * projects, up to the calibration), fm1-base's PLAT_XDATA1 from 0xE5000 to 0xE8FFF (16 KB, above the update's staging,
+ * below V15's per-unit Bluetooth data 0xE9000..0xE9FFF and voices 0xEA000..0xFBFFF) and PLAT_XDATA0 from 0x94000 to 0x96FFF (12 KB, above V15's factory settings
+ * sector 0x93000..0x93FFF): those ranges (0xE9000..0xFBFFF is one) are protected in every build; app.c checks that no store object lies in
+ * the windows.
+ * Nothing of LOOM-8's is left free in the data area; above it, 0xE0000..0xE4FFF is the update's staging and
+ * 0xFC000.. Felucca's settings pair (neither LOOM-8's). LOOM-8 was never released, so this map did not have to
+ * keep its own platform's (four slots); it does, but for the fourth slot: the same numbers at the same places, so
+ * what a development build saved in slots 1 to 3 and the presets carry over (the sample bank moved: upload it
+ * again) */
+#define NPROJ 3                         /* project slots in flash */
+#define PROJ_NOSLOT 0xFFu                /* proj_slot of a new project when every slot is taken: SAVE TO gives it one */
+#define PROJ_NOBJ 7
+enum { OBJ_PANEL, OBJ_PRESETS, OBJ_PROJ0, OBJ_BLE = OBJ_PROJ0 + NPROJ * PROJ_NOBJ, OBJ_NOBJ };
+#define OBJ_PROJ(slot, k) (OBJ_PROJ0 + (slot) * PROJ_NOBJ + (k))
+#define APP_STORE_MAP {0xDC000u, 0xDE000u, \
+    0x97000u, 0x99000u, 0x9B000u, 0x9D000u, 0x9F000u, 0xA1000u, 0xA3000u, \
+    0xA5000u, 0xA7000u, 0xA9000u, 0xAB000u, 0xAD000u, 0xAF000u, 0xB1000u, \
+    0xB3000u, 0xB5000u, 0xB7000u, 0xB9000u, 0xBB000u, 0xBD000u, 0xBF000u, \
+    0xFC000u}                          /* OBJ_BLE: the radio's address and pairing, in Felucca's settings pair */
+/* the projects' objects pooled (fm1-base storage.c, 2026-10-31): 20 sectors from 0x97000 for the three slots' 21
+ * objects, which until 0.12 had a pair each (42 sectors, to 0xC0FFF: the map above, kept for that), so a project of a
+ * few KB takes two sectors and the slots share the room; three of 15 KB packed always fit (MEMORY FULL past the room:
+ * project.c). The A/B pairs' copies move into the pool at the first boot (st_pool_boot); 0xAB000..0xC0FFF (22
+ * sectors, 88 KB) are then free for the 909 samples' resource region */
+#define APP_STORE_POOL
+#define APP_STORE_POOL_BASE 0x97000u
+#define APP_STORE_POOL_N 20u
+#define APP_STORE_POOL_OLD 42u
+#define APP_STORE_POOL_OBJ0 OBJ_PROJ0
+#define APP_STORE_POOL_OBJN (NPROJ * PROJ_NOBJ)
+/* up to 0.12 a save wrote every stream object past the packed stream as its format word alone (project.c st_flush:
+ * PROJ_STREAM, 4 bytes): nothing to keep, so not moved into the pool (a stream object holds data after the word) */
+/* the resource region (fm1-base device/res.c; fm1.toml resources): the 909 cymbals' samples (tools/gen_909res.py), in
+ * the sectors the pool freed */
+#define APP_RES_BASE 0xAB000u
+#define APP_RES_SECTORS 22u
+#define APP_STORE_POOL_EMPTY(obj, p, n) \
+    ((n) == 4u && ((obj) - OBJ_PROJ0) % PROJ_NOBJ >= 2u && (p)[0] == 2u && !(p)[1] && !(p)[2] && !(p)[3])
+
+/* backup and restore over USB (fm1-base's backup.c; base/tools/fm1_backup.py, base/web/backup): the user presets
+ * and the three project slots, all or nothing. Not the user sample bank (raw flash, not store objects: its source is
+ * the player's own WAVs, tools/loom_samples.py); a restore writes only the objects listed here, never its windows */
+#define APP_BACKUP_OBJS {OBJ_PRESETS, \
+    OBJ_PROJ0 + 0, OBJ_PROJ0 + 1, OBJ_PROJ0 + 2, OBJ_PROJ0 + 3, OBJ_PROJ0 + 4, OBJ_PROJ0 + 5, OBJ_PROJ0 + 6, \
+    OBJ_PROJ0 + 7, OBJ_PROJ0 + 8, OBJ_PROJ0 + 9, OBJ_PROJ0 + 10, OBJ_PROJ0 + 11, OBJ_PROJ0 + 12, OBJ_PROJ0 + 13, \
+    OBJ_PROJ0 + 14, OBJ_PROJ0 + 15, OBJ_PROJ0 + 16, OBJ_PROJ0 + 17, OBJ_PROJ0 + 18, OBJ_PROJ0 + 19, OBJ_PROJ0 + 20}
+#define APP_BACKUP_MAGIC 0x42384D4Cu     /* "LM8B" */
+#define APP_BACKUP_VERSION 1u
+#define APP_BACKUP_WHAT "replaces projects, presets"
+#define APP_BACKUP_BUF loom_io_buf      /* project.c's object buffer, lent to a restore and a resource transfer (fm1-base
+                                         * backup.c / res.c bu_buf: 3,840 B of RAM less; upstream fm1-loom 496ed04,
+                                         * LOOM-8 sm B2c). Each runs in the main loop between two frames, with the
+                                         * frame stopped: tests/host/backup_buf_test.py */
+extern uint8_t loom_io_buf[];
+int app_backup_playing(void);
+void app_backup_flush(void);
+void app_backup_hold(int on);
+void app_backup_restored(void);
+
+/* the contract: the platform calls these (app.c) */
+void app_init(void);                    /* boot: the sample bank, the project, the presets, the engine, the second core */
+void app_render(int32_t *lr, uint32_t n, uint32_t gain_q12);   /* audio interrupt: n stereo frames, 24-bit */
+void app_panic(void);                   /* silence now (before an update rewrites the flash) */
+void app_ui_init(void);
+void app_frame(void);
+void app_input_only(void);
+void app_say(const char *a, const char *b);
+#if FM1B_BLE_MIDI
+#define APP_BTDEV                       /* Bluetooth MIDI devices (fm1-base lib/btdev.h): GLO's BT DEVICE list (bt.c) */
+#endif
+#define APP_SPLASH                      /* the name over the eight tracks' inks woven as threads */
+void app_splash(void);
+#define APP_REDRAW                      /* the screen mirror lost a part (or a viewer came): every band again */
+void app_redraw(void);
+#define APP_SYSEX                       /* the user sample bank over USB-MIDI (samples.c: F0 7D 46 4C) */
+#if __has_include("loom_build.h")
+#include "loom_build.h"                 /* XY_SELFTEST (tools/gen_build.py) */
+#endif
+#if XY_SELFTEST                         /* the device self-test (app/selftest.c, a dev build): its SysEx restarts the FM-1,
+                                         * and its boot keeps Bluetooth off */
+#define APP_RESTART
+int loom_stx_boot(void);
+#define APP_BLE_AT_BOOT (!loom_stx_boot())
+#endif
+int app_sysex(const uint8_t *p, uint32_t n);
+#define APP_CPU_KHZ                     /* plat_cpu_khz: the Debug page's clock in force (PLL1 read back; sm B4d-3) */
+#define APP_FLASH_ID                    /* plat_flash_id: the Debug page's flash JEDEC id (pages.c draw_status) */
+
+/* the host simulator's part (host.c): LOOM-8's checks and commands, the screen reader's dump */
+#ifdef PLAT_HOST
+#define APP_HOST_EXPECT
+int app_expect(const char *what, int *got);
+#define APP_HOST_CMD
+int app_host_cmd(const char *cmd, const char *a, const char *b, const char *c, const char *d);
+#define APP_HOST_SPEAKDUMP
+void app_speak_dump(void);
+#define APP_HOST_REBOOT
+void app_host_reboot(void);
+#define APP_HOST_FAILS
+int app_host_fails(void);
+#define APP_HOST_MS                     /* the voices' and the estimated load's peaks (host.c "stats") */
+void app_host_ms(void);
+#define APP_HOST_CPU2                   /* the second core simulated in host.c (its work counted apart) */
+#endif
+
+/* LOOM-8's own platform extras, beyond fm1-base's plat.h (its second core too: fm1.toml cpu2 = true): on the FM-1 in
+ * plat_loom.c (felucca-bsp's helpers), in the simulator in host.c */
+uint32_t plat_cpu_peak_pct(void);       /* the render's peak load since the last call, % */
+uint32_t plat_cycles(void);             /* a cycle counter for the profiler (ISR) */
+int plat_store_load_prev(uint32_t obj, void *dst, uint32_t max);   /* the copy before the current one (a torn stream) */
+int loom_store_save(uint32_t obj, const void *src, uint32_t len);  /* plat_store_save, the host keeping the copy before */
+int plat_vdc14_mv(void);                /* VDC14 as set at start, mV (the Status page) */
+int plat_sysvdd_mv(void);
+int plat_last_crash(uint32_t v[5]);     /* 1: a crash since power-on (vec, pc, emu, dbg, rets as its red screen) */
+/* the lights: lit buttons and keys; glow: the unlit buttons dim (PLAY's green one); dim_keys dim; red: PLAY red */
+void loom_lights(uint32_t buttons, uint32_t keys, int glow, uint32_t dim_keys, int red);
+
+/* a debug build (not tools/build.py --release): GLO's last page, Debug, with the load, the voices and CORES */
+#define DEBUG_BUILD (APP_VERSION[0] == 'D' && APP_VERSION[1] == 'E' && APP_VERSION[2] == 'V' && \
+                     (!APP_VERSION[3] || APP_VERSION[3] == 'T'))   /* DEV, or the load test's DEVTEST */
+#define PROJ_MAGIC 0x384D4F4Cu          /* "LOM8" (was "XXY1": XY-1's projects start fresh) */
+#define PROJ_FORMAT 24u                 /* (10, 0.5-beta's, to 12 load too: project.c, pattern.c patterns_migrate; older ones do not)
+                                         * 24: no layout change (23's settings, 22's stream, the same meanings): the bump the
+                                         *     fugue machine's bytes come in under (a machine scene's rsv byte: Strictness and
+                                         *     ENTRY; the generator's sub-kind 7; player 13), so a build before it (RC1's 23
+                                         *     among them) refuses a project that may hold them instead of loading it
+                                         *     without them (the owner's D-FMT (a), 2026-11-29). A 23 project loads as it was
+                                         *     saved, nothing migrated (load_format 23: every older step skipped), and the
+                                         *     load writes it again as 24 (project_touch: migrated), as every older one;
+                                         * 23: the arp's dotted speeds (1/8D, 1/16D: TP_P1 0..10) and the delay's time as
+                                         *     eleven note values (fx.h FX_DL_N; was eight): project.c migrate23 moves an
+                                         *     older project's arp speeds, their locks and delay times to their places (upstream
+                                         *     48f22b6's "21", ours renumbered; its stream is 22's);
+                                         * 22: the song machine's block (patterns_t.mach, 504 B, seq/mach.h: the project's
+                                         *     mode, 11 machine scenes' players, speeds, entropies, seeds, bakes, sounds),
+                                         *     last in the stream: 21's stream is a prefix (no machine scene, compose mode);
+                                         * 21: upstream 20 plus our generator block (patterns_t.gen, 154 B); our builds' 19 is rejected.
+                                         *     The block is last in the patterns' stream (Euclid, Stars, Turing, Life and Grids
+                                         *     parameters); older streams load as a prefix, generators off. Our builds' 19 had
+                                         *     it too, beside 18's tracks: told from upstream's 19 by the stream's length
+                                         *     (71,726, not 71,572: pattern.h proj_ours_old), and not loaded (no conversion);
+                                         * 20: an FX track's PING WIDTH (TP_FX_WIDTH, its TP_X1; older: 127, full);
+                                         * 19: the random player's octaves up (TP_RUP), the tracks' last parameter;
+                                         *     TP_P4 its octaves down, 0..3 (was one knob: project.c OLD_OCT);
+                                         * 18: the kits' hit settings (pats.hit: a sound's own chance and tricks; upstream LOOM-8 0.10);
+                                         * 17: the development builds' 21 extra kit models removed (11..31; keys_fix gives a key saved with one the built-in model for its part);
+                                         * 16: knit's osc 2 fine (TP_O2FINE), the tracks' last parameter;
+                                         * 15: a kit key's knobs 5..8 (TP_DRUMX: an eight-knob model's second page), after
+                                         * the keys; the settings object's tracks packed (project.c settings_pack);
+                                         * 14: the filter type off (FT_DYNAMIC) moved past bp12 (TP_FTYPE 4 and 5 swap);
+                                         * 13: the shared LFO (the conductor's LFO slots: glfo_defaults on an older one);
+                                         * 12: a scene's kit sound mutes per kit track (scene_t kmute[NKITM]);
+                                         * 11: 32 scenes, a scene's kit sound mutes (one mask);
+                                         * 10: a kit key's own sends (DP_SEND1/2, the kit's track sends gone), a
+                                         *     parameter's index past a byte (a lane's 16 bits, LANE_TUNE moved);
+                                         * 9: the sound's octave (TP_OCT) moved TP_PLAYER on;
+                                         * 8: the WEAVE track (its patterns, its settings: a track more);
+                                         * 7: a kit step's sounds as bits (pattern.h kit_*: any of the 11);
+                                         * 6: the engine's second page (TP_X1..X4: brocade's sub) moved TP_PLAYER on
+                                         * (and every index after it); 5: the master's pump (master[] 12 -> 16
+                                         * bytes, out of rsv[]); 4: no tape (its track and send), the reverb's modes, the master's tape,
+                                         * and each drum key its envelope and filter (DP_N 9 -> 18); 2: the character
+                                         * stage moved TP_PLAYER on (and every index after it) */
+#define NUSER_PRESETS 16
+#define NAME_LEN 12
+
+typedef struct {
+    uint8_t par[NTP];                   /* dsp/synth.h: the sound, player, mix, brain, channel, the drum kit */
+    char name[NAME_LEN];                /* the preset's name, as loaded or saved */
+    uint8_t rsv[4];
+} trk_t;
+
+/* the settings object: small, stored raw. The patterns (seq/pattern.h patterns_t, in the pool) are
+ * an LZ stream across the slot's other objects */
+typedef struct {
+    uint32_t magic, format;
+    char name[NAME_LEN];                /* (unused since projects lost their names: a project is its slot, "Proj 2";
+                                         * kept, so format 10's projects load) */
+    uint16_t tempo_x10;                 /* 400..3000 */
+    uint8_t swing;                      /* unused since the grooves (a reserved byte; the UI may still write it) */
+    uint8_t groove;                     /* the project's groove type (pattern.h GR_*); each track has its amount */
+    uint8_t metronome;                  /* 0 off, 1 while recording, 2 on */
+    uint8_t lights;                     /* 0 off, 1 keys and glow, 2 keys only */
+    uint8_t clock, send_notes, one_core, usb_full;
+    uint8_t scene;                      /* the scene to start on */
+    uint8_t trk_sel;                    /* the track selected */
+    uint8_t rsv[10];                    /* (format 4 had 14: its last four are master[0..3] now); rsv[0] the count-in,
+                                         * [1] the theme, [2] bits (pages.c): 1 REC's mode, 2 SCENES SWITCH
+                                         * (SCENES_AT_END), 4 AUTOSAVE_OFF, 8 LOOP_FREE, 16 CC_OUT_OFF, 32 SCENES_OUT, 64 BT_AUDIO_ON, 128 BT_MIDI_OFF (bt.c);
+                                         * [3] bits: 1 CC_IN_ENDLESS;
+                                         * [4..7] the save count (project.c: the slot saved or loaded last opens at
+                                         * power-on) */
+    uint8_t master[NMS];                /* fx.h MS_*: format 4's twelve end where these sixteen end */
+    trk_t trk[NALLTRK];
+} settings_t;
+
+typedef struct {
+    char name[NAME_LEN];
+    uint8_t engine;
+    uint8_t par[NTP_SOUND];
+    uint8_t o2fine;                     /* knit's osc 2 fine (TP_O2FINE, past par[]: presets format 9) */
+} user_preset_t;
+
+extern settings_t proj;                 /* the project's settings (RAM) */
+extern uint8_t proj_par[NALLTRK][NTP];  /* the tracks' par[] as one contiguous array: what the synth and the
+                                         * sequencer read (engine_init gets it); engine_set / engine_set_all
+                                         * keep it in step with proj.trk[].par (the UI writes those) */
+extern patterns_t pats;                 /* its patterns, lanes, scenes, song (pool) */
+extern user_preset_t user_presets[NUSER_PRESETS];
+/* the user kits (a kit track's SELECT list: SAVE KIT, KIT): a kit is its name, the track's sound (par[0..NTP_SOUND):
+ * the kit's envelope, bus filter, sends, LFO, character, volume) and its keys (par[TP_DRUM0..TP_O2FINE)); not the mix, the
+ * players or MIDI OUT. They live in the presets object after the user presets (PRESETS_FORMAT 9), in flash only:
+ * RAM keeps their names */
+#define NUSER_KITS 8                     /* (formats 8..10 held four: presets_load) */
+#define KIT_KEYS (TP_O2FINE - TP_DRUM0)          /* (the keys and their knobs 5..8: not knit's osc 2 fine after them) */
+#define KIT_LEN (NAME_LEN + NTP_SOUND + KIT_KEYS)
+extern char user_kit_name[NUSER_KITS][NAME_LEN];   /* "" = an empty slot */
+int kit_load(int slot, uint8_t *img);  /* img: KIT_LEN bytes; 0 = the slot holds a kit, 1 = one saved before presets
+                                        * format 10 (its keys past the sample model: a development build's, keys_fix) */
+int kit_save(int slot, const uint8_t *img);   /* 0 = saved (the user presets with it, as they are) */
+extern uint8_t proj_slot;               /* the slot loaded */
+
+void project_defaults(void);
+void project_device_get(void);         /* the FM-1's own settings (Setup's, the theme) noted, and put back */
+void project_device_put(void);         /* into proj: a project loaded keeps them */
+void project_random_sounds(uint32_t seed);   /* T2-T8: a random preset each of a part (bass, poly, pad, lead, keys, fx, pluck) */
+int project_mem_pct(void);              /* how full the patterns' room in flash is, % (the last save or load) */
+int project_load(int slot);             /* 0 = loaded; else defaults are in place */
+int project_save(int slot);             /* 0 = saved and verified; -1 = full / failed */
+void project_apply(void);               /* every value to the engine (boot, load) */
+int project_exists(int slot);
+int project_last_slot(void);            /* the slot saved or loaded last (0 when none holds a project) */
+int project_touch(int slot);            /* the loaded slot the last: its settings saved again, its count the next */
+int presets_load(void);
+int presets_save(void);
+
+void ui_init(void);
+void ui_frame(void);
+void ui_input_only(void);
+void ui_redraw(void);
+int ui_dirty(void);
+int ui_asking(void);                             /* a question is up (the host's expect ask) */
+void ui_say(const char *a, const char *b);
+#if MOD_SONG
+/* a machine scene's sound (spec S12; ui.c): preset ref (seq/mach.h SND_USER) of engine eng as an index (the factory
+ * presets, then NPRESETS + a user slot), -1 none (an absent engine: knit's); the reference loaded on each machine track
+ * (0: none, or its sound edited since) */
+int ui_snd_find(int eng, uint16_t ref);
+int preset_of_ref(int eng, uint16_t ref);       /* project.c: a factory preset of engine eng by its reference, -1 none */
+extern uint16_t ui_snd_loaded[MACH_NTRK];
+#endif

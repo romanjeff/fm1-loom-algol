@@ -1,0 +1,430 @@
+# needs: jacquard   (it plays or picks the jacquard engine: skipped on a build without it, tools/mods.py)
+# the host's load model (host.c load_model) against the FM-1, as tools/preset_prof.py measured it (written by
+# preset_prof.py --scenario from preset_prof.csv): each preset on T2 of a new project, its chord held
+# (preset_prof.py CHORD), the model's mean within 6 points of the FM-1's. The guard sees no load here (load
+# 0): the model alone.
+wait 300
+load 0
+# knit (knit): x1 18 / x4 23 / x8 26
+preset 2 knit knit
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >11
+expect model_avg <24
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >16
+expect model_avg <29
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >19
+expect model_avg <32
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# house stab (knit): x1 28 / x4 56 / x8 69
+preset 2 house_stab knit
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >22
+expect model_avg <35
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >49
+expect model_avg <62
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >63
+expect model_avg <76
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# dusty pad (knit): x1 26 / x4 47 / x8 58
+preset 2 dusty_pad knit
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >20
+expect model_avg <33
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >41
+expect model_avg <54
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >52
+expect model_avg <65
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# rayon (rayon): x1 20 / x4 35 / x8 40
+preset 2 rayon rayon
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >13
+expect model_avg <26
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >29
+expect model_avg <42
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >34
+expect model_avg <47
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# glass bell (rayon): x1 19 / x4 35 / x8 40
+preset 2 glass_bell rayon
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >13
+expect model_avg <26
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >28
+expect model_avg <41
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >34
+expect model_avg <47
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# bellows (bellows): x1 19 / x4 34 / x8 38
+preset 2 bellows bellows
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >13
+expect model_avg <26
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >27
+expect model_avg <40
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >32
+expect model_avg <45
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# ooh choir (voile): x1 19 / x4 35 / x8 40
+preset 2 ooh_choir voile
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >13
+expect model_avg <26
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >28
+expect model_avg <41
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >33
+expect model_avg <46
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# cane (cane): x1 19 / x4 32 / x8 32
+preset 2 cane cane
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >12
+expect model_avg <25
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >26
+expect model_avg <39
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >25
+expect model_avg <38
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500
+# jacquard (jacquard): x1 17 / x4 20 / x8 24
+preset 2 jacquard jacquard
+wait 50
+play 2 48 on 100
+wait 300
+meter 1500
+expect voices 1
+expect model_avg >11
+expect model_avg <24
+play 2 48 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+wait 300
+meter 1500
+expect voices 4
+expect model_avg >14
+expect model_avg <27
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+wait 2500
+play 2 48 on 100
+play 2 55 on 100
+play 2 60 on 100
+play 2 64 on 100
+play 2 67 on 100
+play 2 72 on 100
+play 2 76 on 100
+play 2 79 on 100
+wait 300
+meter 1500
+expect voices 6
+expect model_avg >17
+expect model_avg <30
+play 2 48 off
+play 2 55 off
+play 2 60 off
+play 2 64 off
+play 2 67 off
+play 2 72 off
+play 2 76 off
+play 2 79 off
+wait 2500

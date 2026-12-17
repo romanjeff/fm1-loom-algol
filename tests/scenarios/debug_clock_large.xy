@@ -1,0 +1,17 @@
+# needs: largetype
+# The Debug page's clock and flash id row in large type (sm B4d-3; debug_clock.xy's small half): eight rows in the
+# shorter band, the layout audit on the frame
+wait 300
+cpu_khz 396000
+flash_id 856014
+large 1
+wait 60
+tap GLO
+turn SELECT -1
+wait 100
+expect page Debug
+drawnclear
+wait 100
+drawn DEV,_396,_856014
+drawn 909_cymbals
+shot debug_large.png

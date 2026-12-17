@@ -1,0 +1,155 @@
+# needs: songlive
+# Song machine Task 16b review, ruling 5 (ui.c sty_scale): a style change sets the project's scale to the style's usual mode
+# until the user turns SCALE by hand (MACH_F_SCALE); from then on a style change leaves it. Task 16c (and fix 1, F2): only
+# a scale that is the usual mode of the old style or of a style a machine scene has (the key and scale are the project's,
+# the style each scene's); the style's undo puts the scale back.
+#   t_fresh       a fresh project's first machine mode: hip hop's minor; house (ALGO, three detents: one run): dorian;
+#                 (fix 1, M3) the run's undo: hip hop and the minor; redo: house and dorian; goth: minor again
+#   t_undo        (Task 16c, the 16b re-review) goth to house (ALGO): dorian; its undo gives goth back and the minor; redo
+#                 house and dorian again
+#   t_old_hand    (Task 16c) a scale set without the flag (an older project's by hand: lydian, the host's knob, no
+#                 MACH_F_SCALE) is not the old style's usual mode: a style change leaves it (it moves only a scale that
+#                 is a style's mode_def); (M3) the undo of that change leaves the scale too; (M2) phrygian, house to goth:
+#                 phrygian stays (goth's own would be minor: the check can fail)
+#   t_two_scenes  (fix 1, F2) scene 2 made from scene 1 (goth), turned to house: dorian; back in scene 1, goth to new wave
+#                 (both minor): the scale is dorian, scene 2's house's: it follows, minor; undo: goth and dorian
+#   t_groove_page (fix 1, M1) the Groove page's STYLE (track 1, KNOB 2): goth to house, dorian; undo: goth, minor
+#   t_by_hand     SCALE turned on page 1 (dorian): techno, then house, keep it
+wait 300
+tap HOME
+turn K1 1
+expect machmode 2
+wait 100
+# t_fresh
+expect machstyle1 0
+expect scene1.scale 1
+turn ALGO 3
+wait 100
+expect machstyle1 3
+expect scene1.scale 2
+expect scene2.scale 2
+expect par9.e3 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 0
+expect par9.e3 1
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect machstyle1 3
+expect par9.e3 2
+wait 1100
+turn ALGO -1
+wait 100
+expect machstyle1 2
+expect scene1.scale 1
+# t_undo
+wait 1100
+turn ALGO 1
+wait 100
+expect machstyle1 3
+expect scene1.scale 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 2
+expect scene1.scale 1
+expect par9.e3 1
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect machstyle1 3
+expect scene1.scale 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 2
+expect scene1.scale 1
+# t_old_hand
+knob 9 e3 4
+expect par9.e3 4
+wait 1100
+turn ALGO 1
+wait 100
+expect machstyle1 3
+expect par9.e3 4
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 2
+expect par9.e3 4
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect machstyle1 3
+expect par9.e3 4
+knob 9 e3 5
+wait 1100
+turn ALGO -1
+wait 100
+expect machstyle1 2
+expect par9.e3 5
+knob 9 e3 1
+# t_two_scenes
+tapkey b1
+wait 100
+expect machscenes 3
+expect scene 2
+expect machstyle2 2
+wait 1100
+turn ALGO 1
+wait 100
+expect machstyle2 3
+expect par9.e3 2
+tapkey b0
+wait 100
+expect scene 1
+wait 1100
+turn ALGO -1
+wait 100
+expect machstyle1 1
+expect par9.e3 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 2
+expect par9.e3 2
+knob 9 e3 1
+# t_groove_page
+tap ARP
+expect page Groove
+wait 1100
+turn K2 1
+wait 100
+expect machstyle1 3
+expect par9.e3 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machstyle1 2
+expect par9.e3 1
+tap HOME
+expect page Mode
+# t_by_hand
+turn K3 1
+wait 100
+expect scene1.scale 2
+turn ALGO 3
+wait 100
+expect machstyle1 5
+expect scene1.scale 2
+turn ALGO -2
+wait 100
+expect machstyle1 3
+expect scene1.scale 2
+expect par9.e3 2

@@ -1,0 +1,78 @@
+# needs: fuguelive
+# Fugue T5a fix 1 (the fugue's ruling "Track 1's speed byte is BUSY", its fourth reader ui.c snd_fam_ahead): a scene cued
+# next has its sounds follow the family its Groove will play from its line before its stage is made (song machine Task 18,
+# mach_fam_ahead.xy); that family is by track 1's speed, and a fugue track 1's speed byte is its BUSY, read as 1x. Only a
+# scene with a Groove on a kit track (2-4) beside a fugue track 1 reaches it (fugue_busy_fam.xy's Groove is track 1, so
+# snd_fam_ahead returns there before the guard). Without the guard, BUSY high staged the 2x family ahead (stylefam2 3) and
+# it stayed after the line.
+# (stylefamS is the family + 1: hip hop at 90 here, 1x family 2, 2x family 3)
+#   t_groove_2x  hip hop at 90, scene 2 made from scene 1 (its track 1 the Groove), a Groove on its track 2 too, track 1 at
+#                2x; playing scene 1, scene 2 cued: its sounds follow the 2x family (3) ahead of the line (the control:
+#                the cue path moves the family by track 1's speed)
+#   t_groove_1x  back on scene 1, scene 2's track 1 at 1x, cued again: the 1x family (2)
+#   t_fugue      back on scene 1, scene 2's track 1 the fugue's voice (player 13) at BUSY high (speed byte 3), cued: the 1x
+#                family (2) ahead of the line and after it
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+# (fugue Task 9a: page 1 offers fugue between compose and song here, so song by its write, past the encoder, and
+# scene 1 given the seeds KNOB 1 gave it before: the write comes a frame earlier, so its seeds would differ)
+modeset 2
+machset 1 1 seed 3634
+machset 1 2 seed 58726
+machset 1 3 seed 57813
+machset 1 4 seed 51519
+expect machmode 2
+wait 100
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+tapkey b0
+wait 60
+expect scene 1
+expect machpl2.1 12
+machset 2 2 pl 12
+machset 2 1 speed 3
+wait 20
+tap PLAY
+bars 0.25
+# t_groove_2x
+cue 2
+wait 40
+expect stylefam2 3
+bars 1
+wait 40
+expect scene 2
+# t_groove_1x
+cue 1
+bars 1
+wait 40
+expect scene 1
+machset 2 1 speed 2
+wait 20
+cue 2
+wait 40
+expect stylefam2 2
+bars 1
+wait 40
+expect scene 2
+# t_fugue
+cue 1
+bars 1
+wait 40
+expect scene 1
+machset 2 1 pl 13
+machset 2 1 speed 3
+wait 20
+cue 2
+wait 40
+expect stylefam2 2
+bars 1
+wait 40
+expect scene 2
+expect stylefam2 2
+tap PLAY
+wait 300

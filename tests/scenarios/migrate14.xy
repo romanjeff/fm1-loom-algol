@@ -1,0 +1,14 @@
+# a format 14 project (tests/fixtures/make_v14.xy, made by the build before the generator block) loads whole:
+# tempo, notes, filter type, scenes, song and the per-kit sound mutes as saved
+storeload tests/fixtures/store_v14.bin
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 1 60
+expect note 2 1 5 64
+expect par2.ftype 4
+expect used 524291
+expect scene 20
+expect mute 2
+expect kmute 4
+expect kmute2 0

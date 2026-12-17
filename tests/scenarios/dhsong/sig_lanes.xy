@@ -1,0 +1,68 @@
+# sig SIG1 fix 3 (fix 2 re-review minors): track 1's lanes come first but leave the copy's need (ui.c act_bake_scene:
+# track 1's lane loops stop as many lanes early as track 5's copy takes), so a bake 3d1d7be completed is not refused
+# (2577175's greedy fill took all 22 and said LOCKS FULL, no lane for track 5).
+#   t_lanes       track 5's pattern 1 a step and a lock (the copy needs a lane; its pattern 2's lock is no lane of the
+#                 copy's), the project's locks taken but 22 (lanefill 74): BAKE SCENE TRACK arms (BAKING the next loop);
+#                 track 1 takes 21 lanes (its 11 velocities, 10 hit settings), the copy 1: every lane in use
+#   t_landed      it lands: BAKED; track 5 plays its copy (pattern 3: the step and its lock repeated over the cycle);
+#                 track 1 its pattern 2 with the pack's percussion
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+step 5 1 1 1 100
+lock 5 1 1 cut 40
+step 5 2 16 1 100
+lock 5 2 16 cut 30
+lanefill 74
+expect lanes 74
+# t_lanes
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING the next loop
+expect bakestate 1
+expect lanes 96
+expect lane 5 3 cut 4
+expect lockv 5 3 1 cut 40
+expect lockv 5 3 49 cut 40
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED
+expect machbaked1.1 2
+expect spat1.5 3
+expect ppat5 3
+expect ppat1 2
+expect note 5 3 1 1
+expect note 5 3 17 1
+expect lockv 5 3 33 cut 40
+expect lockv 5 1 1 cut 40
+expect lockv 5 2 16 cut 30
+expect patsteps1.2 >8
+drumreset
+bars 4
+expect drumhits1 >40
+expect drumkeys5 >0
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

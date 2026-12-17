@@ -1,0 +1,130 @@
+# up R1 fix (review I and M, RED on 8c02d3a): what outlived NEW PROJECT and LOAD PROJECT, and their questions
+#   t_solo      a double tap's solo on Mix stayed over a new or loaded project: every other track muted there
+#   t_copy      COPY SOUND, COPY DRUM and COPY SCENE keep a track's or a scene's number: after a load PASTE took the loaded
+#               project's. No PASTE row now until the next COPY
+#   t_ask_new   NEW PROJECT with unsaved work asks LOSE UNSAVED CHANGES?, as LOAD does; HOME keeps the project
+#   t_ask_load  LOAD PROJECT right after NEW PROJECT, nothing touched: no question; after an edit it asks
+#   t_pattern   the same project: a pattern cued, a stop, another picked: PLAY plays the one picked
+wait 300
+listen
+projsave 1
+# t_solo
+tap GLO
+expect page Mix
+tapkey b6
+wait 100
+tapkey b6
+wait 100
+expect mute 959
+projnew
+wait 100
+expect mute 0
+tapkey b6
+wait 100
+tapkey b6
+wait 100
+expect mute 959
+projload 1
+wait 100
+expect mute 0
+# t_copy (sound: T2's, pasted on T3; scene)
+tap SEQ
+wait 50
+turn ALGO 1
+expect trk 2
+tap EDIT
+wait 50
+tap SEL
+row COPY SOUND
+tap SEL
+wait 100
+said COPIED
+turn ALGO 1
+expect trk 3
+expect listhas PASTE_SOUND 1
+projload 1
+wait 100
+turn ALGO 1
+turn ALGO 1
+expect trk 3
+tap EDIT
+wait 50
+expect listhas PASTE_SOUND 0
+# t_ask_new
+projload 1
+wait 100
+tap SEQ
+tap HOME
+expect listopen 0
+expect dirty 0
+turn K4 4
+expect dirty 1
+expect tempo 124
+tap SEL
+row NEW PROJECT
+tap SEL
+wait 50
+expect ask 1
+said LOSE UNSAVED CHANGES
+tap HOME
+wait 50
+expect ask 0
+tap HOME
+wait 50
+expect listopen 0
+expect tempo 124
+# t_ask_load
+projsave 1
+projnew
+wait 100
+expect dirty 1
+tap SEL
+row NEW PROJECT
+tap SEL
+wait 50
+expect ask 1
+said NEW PROJECT?
+tap HOME
+wait 50
+tap HOME
+wait 50
+expect listopen 0
+tap SEL
+row LOAD PROJECT
+turn ALGO -1
+wait 50
+tap SEL
+wait 100
+expect ask 0
+expect dirty 0
+expect tempo 124
+turn K4 4
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+expect ask 1
+said LOSE UNSAVED CHANGES
+tap HOME
+wait 50
+expect tempo 128
+# t_pattern
+projnew
+wait 100
+tap SEQ
+expect page Steps
+tap PLAY
+bars 0.25
+turn K1 1
+wait 40
+tap PLAY
+wait 300
+expect ppat1 1
+turn K1 2
+wait 40
+expect ppat1 3
+tap PLAY
+bars 1.5
+expect ppat1 3
+tap PLAY
+wait 300

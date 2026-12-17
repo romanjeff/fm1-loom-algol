@@ -1,0 +1,71 @@
+# sig SIG1 fix 4 (fix 3 re-review M, both lenses, ui.c act_bake_scene): a BAKE TO NEW PATTERN's Euclid-off waiting for the
+# bar (W_OFF) on track 5 when a scene bake arms on track 1 is left to wait. act_bake_scene flushes a waiting undo only
+# (W_UNDO, undo_run's idiom), never a W_OFF or W_BAKED; fix 3's bake_wait_poll(1) fired every kind and turned Euclid off a
+# bar early. The re-review's repro (Temp/rr_SIG1f3_correctness/woff.xy) as a scenario:
+#   t_wait        track 5 (key 1 on step 1 of its pattern 1, Euclid on) baked to a new pattern while playing: its pattern
+#                 2 cued to the bar, Euclid on until it lands (W_OFF)
+#   t_armed       BAKE SCENE TRACK on track 1 before that bar: the bake arms, track 5's Euclid still on, pattern 1 playing
+#   t_landed_off  at the bar the cue lands and Euclid goes off then, not before
+#   t_held        the bake runs out, stop: no note held (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+turn ALGO 4
+expect trk 5
+tap ARP
+turn K1 1
+wait 120
+expect par5.player 5
+turn SELECT 1
+expect page Euclid_2
+turn K4 1
+wait 120
+turn SELECT -1
+wait 60
+# t_wait
+tap PLAY
+bars 1.5
+tap SEL
+row BAKE TO NEW PATTERN
+wait 60
+tap SEL
+wait 20
+expect par5.player 5
+expect ppat5 1
+# t_armed
+tap SEQ
+turn ALGO -4
+expect trk 1
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING the next loop
+expect bakestate 1
+expect par5.player 5
+expect ppat5 1
+# t_landed_off
+bars 1
+expect par5.player 0
+expect ppat5 2
+# t_held
+bars 10
+wait 20
+expect bakestate 0
+tap PLAY
+wait 200
+expect seqheld 0

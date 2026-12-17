@@ -1,0 +1,41 @@
+# format 22 -> 23 (tests/host/migrate23_audio.sh): the fixture's slot 1, 4 bars at its 104 BPM into a.wav, 4 at 200 into
+# b.wav (FX I's 1/2 fits the line there), 2 at 60 into c.wav; its slot 2 (FX I at 1/32D), 2 bars at 104 into d.wav
+wait 300
+storeload tests/fixtures/f22_dlyarp.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect tempo 104
+master 4096
+wav a.wav
+tap PLAY
+bars 4
+wavstop
+tap PLAY
+wait 200
+bpm 200
+wait 100
+wav b.wav
+tap PLAY
+bars 4
+wavstop
+tap PLAY
+wait 100
+bpm 60
+wait 100
+wav c.wav
+tap PLAY
+bars 2
+wavstop
+tap PLAY
+wait 100
+projload 2
+wait 400
+expect tempo 104
+wav d.wav
+tap PLAY
+bars 2
+wavstop
+tap PLAY
+wait 100

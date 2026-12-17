@@ -1,0 +1,86 @@
+# t_model_cc_photo (ps P1; the photo-live simulator: PhotoSynthesis alone and live, BeatNick's pack at its live size,
+# run_tests.sh's photolive loop): PhotoSynthesis' 68..71 are rows after the core models (no Fiber Art here: 64..67 are
+# holes). A knob at full scale gives the rewind (71); a value on a hole steps to a model; a stored 64 (Fiber Art, not
+# in this build) shows "-" and plays silence; a photo key shows its name and plays its recipe (the advance's throw since
+# ps P5; the shutter and the flash since P4: photo_shutter.xy; the rewind: photo_rew_gen.xy); the rewind's sync is a
+# switch (a knob past 1 stays 1); the snare plays on beside them; a step's lock of 70 is kept and plays the advance.
+# (the build without PhotoSynthesis: tests/scenarios/nopack/dm_model_cc.xy; PhotoSynthesis held back beside Fiber Art
+# live: tests/scenarios/live/dm_model_cc_live.xy)
+wait 300
+projnew
+expect trk 1
+tap EDIT
+expect page Engine
+knob 1 d1.model 127
+expect par1.d1.model 71
+expect text 1 d1.model rewind
+knob 1 d1.model 64
+expect par1.d1.model 29
+knob 1 d1.model kick
+expect par1.d1.model 0
+param 1 d1.model 68
+expect text 1 d1.model shutter
+param 1 d1.model 69
+expect text 1 d1.model flash
+param 1 d1.model 70
+expect text 1 d1.model advance
+peakreset
+tapkey b0
+wait 200
+expect drumhits >0
+expect peak_db_min -50
+shot photo_advance.png
+wait 1200
+# a stored Fiber Art number (64: not in this build): "-", silent
+param 1 d1.model 64
+expect text 1 d1.model -
+peakreset
+tapkey b0
+wait 200
+expect peak_db_max -90
+# the rewind's sync: a switch
+param 1 d1.model 71
+expect text 1 d1.model rewind
+param 1 d1.k2 1
+expect text 1 d1.k2 on
+param 1 d1.k2 0
+expect text 1 d1.k2 off
+knob 1 d1.k2 127
+expect par1.d1.k2 1
+# the snare (key 2) plays on
+peakreset
+tapkey b1
+wait 200
+expect peak_db_min -40
+# a lock of 70 on a step: kept, the step's key plays the advance (its throw), the unlocked kick after it plays
+param 1 d1.model 0
+hits 1 1 1 x...............
+lock 1 1 1 d1.model 70
+expect lockv 1 1 1 d1.model 70
+peakreset
+tap PLAY
+wait 100
+expect drumhits >1
+expect peak_db_min -50
+tap PLAY
+wait 200
+lock 1 1 1 d1.model kick
+peakreset
+tap PLAY
+wait 100
+tap PLAY
+expect peak_db_min -40
+# the pads (keys 2..5 on the four models, key 1 a kick, selected): their names uncut (the layout audit fails a cut
+# label), in large type too
+param 1 d1.model 0
+param 1 d2.model 68
+param 1 d3.model 69
+param 1 d4.model 70
+param 1 d5.model 71
+tapkey b0
+wait 100
+shot photo_pads.png
+large 1
+wait 100
+shot photo_pads_large.png
+large 0

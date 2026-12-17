@@ -1,0 +1,218 @@
+# t_fiber_pics (Fiber Art Task 9; built live: tests/scenarios/live/, registered by run_tests.sh's live loop): the four
+# pictures (app/packpic.c pic_pack) on the Engine page of a kit key whose model is a Fiber Art one, in place of the pads.
+# Each model at rest and mid-event: a different frame (sigmark / expect sigdiff: the main band's hash); the sewing needle
+# follows the voice's view (pkview: down at an onset, phase 0; up half a gap later); the work a frame does is bounded
+# (packwork: the pixels the picture blended in its last frame, the Nebula probe's unit; packfill: the pixels it filled,
+# bounded by the frame's own clear of the band, 240 x 120),
+# at each model's densest (every knob at 127, the most onsets the picture draws); large type renders (the layout audit
+# fails the run on a clipped or overlapping label). pkwait EV PHMIN PHMAX LVLMIN [MS]: run until the picture has drawn a
+# frame with at least EV onsets, a phase in PHMIN..PHMAX and a level of at least LVLMIN.
+wait 300
+expect trk 1
+tap EDIT
+expect page Engine
+param 1 d1.model 64
+param 1 d1.mode 1
+param 1 d2.model 65
+param 1 d3.model 66
+param 1 d4.model 67
+# (P3: the scissors and the needles gated: they loop while held, as the sewing machine)
+param 1 d2.mode 1
+param 1 d4.mode 1
+# ---- sewing: rate 4.5/s, sync off, hum 63, click 70, weight 64, wobble 40, pitch 64
+param 1 d1.k1 64
+param 1 d1.k2 0
+param 1 d1.k3 63
+param 1 d1.k4 70
+param 1 d1.k5 64
+param 1 d1.k6 40
+param 1 d1.k7 64
+param 1 d1.k8 0
+tapkey b0
+wait 2600
+expect packpose 0
+expect packwork <6000
+shot sew_rest.png
+sigmark
+key b0 down
+pkwait 3 0 14 0
+expect sigdiff 1
+expect packpose >200
+shot sew_mid.png
+pkwait 3 110 150 0
+expect packpose <60
+key b0 up
+wait 2600
+param 1 d1.k1 127
+param 1 d1.k2 127
+param 1 d1.k3 127
+param 1 d1.k4 127
+param 1 d1.k5 127
+param 1 d1.k6 127
+param 1 d1.k7 127
+param 1 d1.k8 127
+key b0 down
+pkwait 20 0 255 0
+expect packwork <6000
+expect packfill <28800
+shot sew_max.png
+key b0 up
+wait 2600
+# ---- scissors: every knob 64 (4.2 snips a second, held)
+param 1 d2.k1 64
+param 1 d2.k2 64
+param 1 d2.k3 64
+param 1 d2.k4 64
+tapkey b1
+wait 2600
+expect packwork <6000
+sigmark
+key b1 down
+pkwait 3 170 215 0
+expect sigdiff 1
+shot snip_mid.png
+key b1 up
+wait 2600
+param 1 d2.k1 127
+param 1 d2.k2 127
+param 1 d2.k3 127
+param 1 d2.k4 127
+key b1 down
+pkwait 7 0 255 0
+expect packwork <6000
+expect packfill <28800
+# (P3: cutting on while held, 12 snips a second: the cloth moves on under the blades, the work still bounded)
+pkwait 24 0 255 0
+expect packev >23
+expect packwork <6000
+expect packfill <28800
+shot snip_long.png
+key b1 up
+wait 2600
+# ---- punch: the heavy sound (thud 100, crack 56, ring 28, pitch 56)
+param 1 d3.k1 100
+param 1 d3.k2 56
+param 1 d3.k3 28
+param 1 d3.k4 56
+tapkey b2
+wait 2600
+expect packpose 256
+sigmark
+key b2 down
+pkwait 1 0 255 0
+expect sigdiff 1
+expect packpose <64
+shot punch_mid.png
+key b2 up
+wait 2600
+param 1 d3.k1 127
+param 1 d3.k2 127
+param 1 d3.k3 127
+param 1 d3.k4 127
+key b2 down
+pkwait 1 0 255 0
+expect packwork <6000
+expect packfill <28800
+key b2 up
+wait 2600
+# ---- knitting: the wooden pair (rate 70, material 16, pair on, pitch 64)
+param 1 d4.k1 70
+param 1 d4.k2 16
+param 1 d4.k3 127
+param 1 d4.k4 64
+tapkey b3
+wait 2600
+expect packpose 0
+sigmark
+key b3 down
+pkwait 1 0 30 0
+expect sigdiff 1
+expect packpose >180
+shot knit_mid.png
+key b3 up
+wait 2600
+param 1 d4.k1 127
+param 1 d4.k2 127
+param 1 d4.k3 127
+param 1 d4.k4 127
+key b3 down
+pkwait 2 0 255 0
+expect packwork <6000
+expect packfill <28800
+# (P3: knitting on while held, 25 clicks a second)
+pkwait 30 0 255 0
+expect packev >29
+expect packwork <6000
+shot knit_long.png
+key b3 up
+wait 2600
+# ---- large type: each picture mid-event
+large 1
+param 1 d1.k1 64
+param 1 d1.k2 0
+param 1 d1.k3 63
+param 1 d1.k4 70
+param 1 d1.k5 64
+param 1 d1.k6 40
+param 1 d1.k7 64
+param 1 d1.k8 0
+tapkey b0
+wait 2600
+key b0 down
+pkwait 3 0 14 0
+expect packwork <6000
+shot sew_large.png
+key b0 up
+wait 2600
+param 1 d2.k1 64
+param 1 d2.k2 64
+param 1 d2.k3 64
+param 1 d2.k4 64
+tapkey b1
+wait 2600
+key b1 down
+pkwait 3 170 215 0
+shot snip_large.png
+key b1 up
+wait 2600
+param 1 d3.k1 100
+param 1 d3.k2 56
+param 1 d3.k3 28
+param 1 d3.k4 56
+tapkey b2
+wait 2600
+key b2 down
+pkwait 1 0 255 0
+shot punch_large.png
+key b2 up
+wait 2600
+param 1 d4.k1 70
+param 1 d4.k2 16
+param 1 d4.k3 127
+param 1 d4.k4 64
+tapkey b3
+wait 2600
+key b3 down
+pkwait 1 0 30 0
+shot knit_large.png
+key b3 up
+wait 2600
+large 0
+# ---- past the voice's 255 onsets (its count stops there: pack.c pk_onset): a sewing held at sync 1/32T (24 a second at 120
+# BPM). The picture counts a phase wrap past 255 as an onset: the strike keeps flashing and the onsets it draws (packev) keep
+# rising, so the stitches keep moving along rather than jumping back at each wrap
+param 1 d1.k1 127
+param 1 d1.k2 127
+tapkey b0
+wait 2600
+key b0 down
+pkwait 270 0 60 0 15000
+expect packflash >0
+expect packev >269
+sigmark
+pkwait 285 0 60 0 3000
+expect packflash >0
+expect packev >284
+expect sigdiff 1
+key b0 up
+wait 2600

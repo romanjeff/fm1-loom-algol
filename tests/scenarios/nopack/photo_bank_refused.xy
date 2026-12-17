@@ -1,0 +1,8 @@
+# (ps P3b, ruling A) a build without PhotoSynthesis (Algol, Loom-Roman: SMP_KNOWN holds Fiber Art's names alone)
+# refuses BeatNick's photo-factory-bank.bin (tests/host/make_banks.py photobank) at END (app/samples.c sb_end, rc 5:
+# names it does not know), the bank left empty; the site's factory.bin (make_banks.py factorysyx) is taken
+expect bank 0
+uploadbad build/gen/photo_bank.syx
+expect bank 0
+upload build/gen/factory_bank.syx
+expect bank 12

@@ -1,0 +1,232 @@
+# needs: songlive
+# Song machine Task 14 (spec S2, S13): a machine scene's settings stay in force in compose mode, and the song chains scenes.
+#   t_plays        compose, machine scene 3 plays its players (Groove, Bass, Chords: genmask), not the LOOM-8 pattern of its
+#                  tracks 1-4 (a note on track 2's pattern 1 is never heard there)
+#   t_arrange      Arrange marks it: its style over its number, tracks 1-4 their players in place of a pattern (large type
+#                  too)
+#   t_steps5       track 5's steps edit as always (a step written, heard)
+#   t_steps2       track 2: Steps says "machine scene: bake to edit", and no key, knob or list row writes its pattern (the
+#                  store byte-equal; its knobs blank); SEQ held, the keys still play it; Bar says it too; track 1's black key
+#                  still hears its sound (review M2); its SEL list offers BAKE SCENE TRACK
+#   t_copy         COPY SCENE 3, PASTE SCENE onto scene 4: scene 4's block entry is scene 3's, seeds and all
+#   t_clear        CLEAR SCENE 4: its entry gone (not a machine scene), the patterns kept (byte-equal)
+#   t_song         (review I2: track 2's pattern locked to cut 20 on every step: not applied in machine scenes 1
+#                  and 3, applied in scene 12, which shares the pattern; M3: the arp lead sounds) the song 1, 3, 12 (a bar each): the slots of machine scenes show the style; played, each scene in turn
+#                  with its own players (scenes 1, 3: generators, track 2's steps silent; scene 12, compose-only: track
+#                  2's steps heard, no generator)
+wait 300
+bpm 120
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+tap HOME
+expect page Machine
+tapkey b2
+wait 60
+expect scene 3
+expect machscenes 5
+expect machseedsame3.1 0
+# back to compose: the scenes stay machine scenes
+tap HOME
+expect page Mode
+turn K1 -1
+expect machmode 0
+expect machscenes 5
+step 2 1 1 100
+step 2 1 9 100
+step 4 1 1 100
+step 4 1 5 100
+# t_plays
+heardreset
+tap PLAY
+bars 2
+expect scene 3
+expect genmask 7
+expect heard2.100 0
+expect heard4.100 0
+expect drumhits >4
+expect noteons >8
+tap PLAY
+wait 200
+# t_arrange
+tap HOME
+expect page Arrange
+drawnclear
+wait 100
+drawn hip_hop
+drawn GROOVE
+drawn BASS
+drawn CHORDS
+drawn ARP
+shot mach_compose_arrange.png
+large 1
+drawnclear
+wait 100
+drawn BASS
+drawn CHORDS
+large 0
+# t_steps5
+tap SEQ
+expect page Steps
+turn ALGO 4
+expect trk 5
+expect patsteps5.1 0
+tapkey w0
+wait 40
+expect patsteps5.1 1
+heardreset
+tap PLAY
+bars 1.1
+tap PLAY
+wait 200
+expect noteons >8
+# t_steps2
+turn ALGO -3
+expect trk 2
+drawnclear
+wait 100
+drawn machine_scene:_bake_to_edit
+shot mach_compose_steps2.png
+notdrawn LENGTH
+patsmark
+tapkey w0
+wait 40
+said MACHINE SCENE
+expect patssame 1
+turn K2 3
+turn K1 1
+wait 40
+expect patssame 1
+press SEQ
+key w0 down
+wait 80
+expect voices_trk 2 1
+key w0 up
+release SEQ
+wait 400
+expect patssame 1
+turn SELECT 1
+expect page Bar
+drawnclear
+wait 100
+drawn machine_scene:_bake_to_edit
+tapkey b0
+wait 40
+expect patssame 1
+turn SELECT -1
+expect page Steps
+turn ALGO -1
+expect trk 1
+notelog 4
+key b1 down
+wait 80
+key b1 up
+wait 40
+expect notelog 1
+expect patssame 1
+turn ALGO 1
+expect trk 2
+tap SEL
+wait 40
+expect listopen 1
+expect listhas BAKE_SCENE_TRACK 1
+norow CLEAR
+tap HOME
+wait 40
+expect patssame 1
+expect patsteps2.1 2
+# t_copy (Arrange: scene 4 made from scene 1 by its white key, a copy of it; then scene 3 copied and pasted onto it)
+tap HOME
+expect page Arrange
+tapkey w0
+wait 60
+expect scene 1
+tapkey w3
+wait 60
+expect scene 4
+expect machscenes 13
+expect machseedsame4.1 4
+tapkey w2
+wait 60
+expect scene 3
+tap SEL
+row COPY SCENE
+tap SEL
+wait 40
+tapkey w3
+wait 60
+expect scene 4
+tap SEL
+row PASTE SCENE
+tap SEL
+wait 60
+expect machseedsame4.3 4
+expect machseedsame4.1 0
+expect machpl4.2 10
+expect machstyle4 0
+# t_clear
+patsmark
+tap SEL
+row CLEAR SCENE
+tap SEL
+wait 40
+expect ask 1
+tap SEL
+wait 60
+expect machscenes 5
+expect patlanesame 1
+expect scene 3
+# t_song (scene 12 made from scene 3 by its white key: compose-only, its patterns a copy)
+tapkey w11
+wait 60
+expect scene 12
+expect machscenes 5
+lock 2 1 1 cut 20
+lock 2 1 2 cut 20
+lock 2 1 3 cut 20
+lock 2 1 4 cut 20
+lock 2 1 5 cut 20
+lock 2 1 6 cut 20
+lock 2 1 7 cut 20
+lock 2 1 8 cut 20
+lock 2 1 9 cut 20
+lock 2 1 10 cut 20
+lock 2 1 11 cut 20
+lock 2 1 12 cut 20
+lock 2 1 13 cut 20
+lock 2 1 14 cut 20
+lock 2 1 15 cut 20
+lock 2 1 16 cut 20
+song 1:1 3:1 12:1
+tap HOME
+expect page Song
+drawnclear
+wait 100
+drawn hip_hop
+shot mach_compose_song.png
+heardreset
+tap PLAY
+bars 0.5
+expect songpos 1
+expect scene 1
+expect genmask 7
+bars 1
+expect songpos 2
+expect scene 3
+expect genmask 7
+expect heard2.100 0
+expect heard4.100 0
+expect heardall4 >0
+expect synlock2.cut -1
+bars 1
+expect songpos 3
+expect scene 12
+bars 0.5
+expect genmask 0
+expect heard2.100 >0
+expect synlock2.cut 20
+tap PLAY
+wait 200

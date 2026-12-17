@@ -1,0 +1,52 @@
+# PARKED (G6): Turing and Grids are not selectable until their engines land (the Turing/Grids round: PLP_HAS_TURING in
+# Task 7, PLP_HAS_GRIDS in Task 13), so this scenario cannot run. It returns to tests/scenarios/ as each engine lands, trimmed
+# to that engine. Its screenshots (tlg_turing.png, tlg_grids.png) are the layout audit of those pages and must come back with
+# it. (Life was cut and Grids renumbered 10 -> 9 on 2026-11-04; the Weave page went with the weave's stub the same day.)
+# TURING and GRIDS as players: a synth's K1 reaches TURING (8) and stops there (GRIDS is the kit's), each generator's three
+# pages and round, the shared K1 walk of a kit up to GRIDS (9)
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+param 2 player 7
+turn K1 1
+wait 120
+expect par2.player 8
+expect page Turing
+turn SELECT 1
+expect page Turing_2
+turn SELECT 1
+expect page Turing_3
+turn SELECT 1
+expect page Turing
+shot tlg_turing.png
+turn K1 1
+wait 120
+expect par2.player 8
+turn K1 -1
+wait 120
+expect par2.player 7
+# a kit (T1): the walk reaches GRIDS; Grids has its three pages
+turn ALGO -1
+expect trk 1
+tap ARP
+expect page Players
+param 1 player 5
+turn K1 1
+wait 120
+expect par1.player 6
+turn K1 1
+wait 120
+expect par1.player 8
+turn K1 1
+wait 120
+expect par1.player 9
+expect page Grids
+turn SELECT 1
+expect page Grids_2
+turn SELECT 1
+expect page Grids_3
+turn SELECT 1
+expect page Grids
+shot tlg_grids.png

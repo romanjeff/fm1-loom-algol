@@ -1,0 +1,74 @@
+# Nebula's drone (the Nebula round, Task 10): a held chord under the particles (the defaults: level 70, one voice). Every
+# drone note gets its off on stop, mute, a player change and a new project, and the drone is struck again on the next play,
+# unmute or switch back. The probe voices_trk T counts track T's synth voices sounding and not releasing (the global
+# "voices" counts releasing voices too). T3: the boot project's T3 is polyphonic (T2 is its mono bass, where the drone is off:
+# a track of voice cap 1). T3 is set to it by number (player 7).
+wait 300
+bpm 117
+param 3 player 7
+wait 60
+expect par3.player 7
+expect par3.vmode 0
+expect voices_trk 3 0
+tap PLAY
+wait 600
+expect playing 1
+expect voices_trk 3 >0
+# stop: nothing of T3 left held; play: struck again
+tap PLAY
+wait 300
+expect playing 0
+expect voices_trk 3 0
+tap PLAY
+wait 600
+expect playing 1
+expect voices_trk 3 >0
+# mute (T3 by CC 9 on channel 3) and unmute
+midi B2 09 7F
+wait 300
+expect mute 4
+expect voices_trk 3 0
+midi B2 09 00
+wait 600
+expect mute 0
+expect voices_trk 3 >0
+# a player change ends it; back to Nebula strikes it again
+param 3 player 0
+wait 300
+expect par3.player 0
+expect voices_trk 3 0
+param 3 player 7
+wait 600
+expect par3.player 7
+expect voices_trk 3 >0
+# a sound preset loaded on T3 (engine.c apply_all kills its voices): the sequencer is told and the drone comes back at
+# the next tick (fix round 1, I2)
+preset 3 dusty_pad knit
+wait 100
+expect par3.vmode 0
+expect voices_trk 3 >0
+# the engine set on the Engine page (the same path: a fresh sound, its voices killed; knit again, which sustains): back at once
+knob 3 engine 0
+wait 100
+expect par3.engine 0
+expect par3.vmode 0
+expect voices_trk 3 >0
+# an engine change by number (a MIDI CC's path: apply_param, synth to synth) kills no voice: the drone rings on
+param 3 engine 3
+wait 30
+expect par3.engine 3
+expect voices_trk 3 >0
+wait 300
+expect voices_trk 3 >0
+# T2 (mono): Nebula plays its particles there, never a held drone (at 600 ms the first particle has not fired yet)
+param 2 player 7
+wait 600
+expect par2.vmode 1
+expect voices_trk 2 0
+param 2 player 0
+# a new project while playing: the transport stops, nothing of the old drone is left held
+projnew
+wait 300
+expect playing 0
+expect par3.player 0
+expect voices_trk 3 0

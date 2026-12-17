@@ -1,0 +1,22 @@
+# a format 18 project with PR #13's random player and locks on its one octave knob (TP_P4, 0..24): saved by that build
+# (upstream ce38001), for the octave locks' migration (sm B5 fix 1, M4; tests/scenarios/migrate18_rlock.xy). T2 random at
+# 12 (its centre), its octave locked 14 on step 1, 16 on step 5, 24 on step 9 and "0" on step 13 (that build's name for
+# the centre: 12); T3 random, locked 9 on step 1 of pattern 2; T4 an arp, its HOLD (the same TP_P4) locked on on step 1:
+# not random's, so not split (sm B5 fix 2, N6). Run by a format 18 build (ce38001): its loom_host
+#   tests/fixtures/make_v18_rlock.xy OUT
+wait 300
+bpm 99
+knob 2 player 4
+knob 2 p4 12
+knob 3 player 4
+knob 3 p4 12
+lock 2 1 1 p4 14
+lock 2 1 5 p4 16
+lock 2 1 9 p4 24
+lock 2 1 13 p4 0
+lock 3 2 1 p4 9
+knob 4 player 1
+lock 4 1 1 p4 1
+wait 40
+projsave 1 v18_rlock
+storesave tests/fixtures/store_v18_rlock.bin

@@ -1,0 +1,358 @@
+# Song machine Task 18 (the plan's Task 19 checks, on the Deep Hauser demo's configuration: tests/run_tests.sh runs
+# tests/scenarios/dhsong/*.xy on the simulator built as Deep Hauser with the song machine live: LOOM_MODS=song LOOM_SONG_LIVE=1
+# LOOM_PACKS=fiber, no Jacquard, no Voile, no large type, the Fiber pack)
+#   t_dh_kit_normal      the first machine scene of an empty project: track 1 a normal kit (the style's, Corduroy), none of
+#                        its eleven keys a Fiber Art model (64..67), as before the mode
+#   t_lean_song_no_jacq  every style, and each of its families pinned (FAMILY 1..4 on the Groove page, the sounds following):
+#                        tracks 1-4's sounds all resolve in this build and are loaded (host.c sndresolved: the reference
+#                        found among its engine's presets or kits, the engine present, the track's engine present); the
+#                        kit keys never Fiber Art's
+#   (and the sounds did change: more than 40 loads over the walk)
+wait 300
+bpm 120
+expect par1.engine 8
+# t_dh_kit_normal
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+wait 100
+expect machstyle1 0
+expect machsnd1.1 30453
+expect sndloaded1 30453
+expect par1.engine 8
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+# t_lean_song_no_jacq
+# hip hop
+wait 100
+expect machstyle1 0
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+# new wave
+turn ALGO 1
+wait 100
+expect machstyle1 1
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+# goth
+turn ALGO 1
+wait 100
+expect machstyle1 2
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+# house
+turn ALGO 1
+wait 100
+expect machstyle1 3
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+# trance
+turn ALGO 1
+wait 100
+expect machstyle1 4
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+# techno
+turn ALGO 1
+wait 100
+expect machstyle1 5
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap ARP
+expect page Groove
+expect trk 1
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 1
+stylefollow 1
+wait 100
+expect sndresolved 4
+turn K3 -4
+stylefollow 1
+wait 100
+expect sndresolved 4
+expect par1.d1.model <64
+expect par1.d2.model <64
+expect par1.d3.model <64
+expect par1.d4.model <64
+expect par1.d5.model <64
+expect par1.d6.model <64
+expect par1.d7.model <64
+expect par1.d8.model <64
+expect par1.d9.model <64
+expect par1.d10.model <64
+expect par1.d11.model <64
+tap HOME
+expect page Mode
+expect sndloads >40

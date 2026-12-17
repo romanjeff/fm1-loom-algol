@@ -1,0 +1,380 @@
+# Review Focus 5 (up U6, upstream a024909): an external USB clock with jitter, then the clock unplugged. A new project
+# receives the clock (Setup's CLOCK); track 2 an arp (1/16) on a held chord. Each clock is jclock's: 20 s of a 24 ppqn
+# clock, each tick up to +-2 ms off its grid (and seen at its block's start, up to 5.8 ms late).
+# The criterion (up U6-U7 fix; the controller's U6 I-1 ruling (a), its band as measured): from the settle (eight beats
+# and 5 s in, upstream t_ext_tempo's window) the held tempo stays in upstream's own band (jcband 0: at each beat's end
+# within 0.3 % of the estimate it holds, seq.c ext_tempo), steps at most once (jcsteps < 2: the hysteresis can hold a
+# value a little off and move once as its average tightens), and is within 0.5 % of the clock's own BPM (jcerr < 51,
+# hundredths of a percent: the 0.3 % band, the 0.05 BPM rounding and the estimate's own error, ticks seen at block
+# starts (5.8 ms) and +-2 ms jitter over 5 s; measured up to 0.45 %, so "0.3 % of the true tempo" is not what upstream's
+# estimator holds: private notes); locked at every tick (ext_lock 2).
+#   89 BPM (seed 7): also the arp keeps the clock's time, a note each 6 ticks (+-1 over the span)
+#   the clock gone (unplugged, no Stop): after half a second internal again, ext_lock 0, still playing
+#   then 5 seeds x 89, 127, 140, 174 and 240 BPM, each followed by a dropout (locked anew each time)
+#   the clock back at 120 (seed 9), then a Stop: the transport and the arp stop cleanly, no note left sounding
+wait 300
+projnew
+wait 50
+expect clock 2
+knob 2 engine knit
+knob 2 player arp
+knob 2 p1 6
+midi FA
+play 2 60 on
+play 2 64 on
+play 2 67 on
+jclock 712 89 2 7
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+expect jcnotes >-2
+expect jcnotes <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 89 BPM, seed 1
+jclock 712 89 2 1
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 89 BPM, seed 2
+jclock 712 89 2 2
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 89 BPM, seed 3
+jclock 712 89 2 3
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 89 BPM, seed 4
+jclock 712 89 2 4
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 89 BPM, seed 5
+jclock 712 89 2 5
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 127 BPM, seed 1
+jclock 1016 127 2 1
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 127 BPM, seed 2
+jclock 1016 127 2 2
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 127 BPM, seed 3
+jclock 1016 127 2 3
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 127 BPM, seed 4
+jclock 1016 127 2 4
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 127 BPM, seed 5
+jclock 1016 127 2 5
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 140 BPM, seed 1
+jclock 1120 140 2 1
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 140 BPM, seed 2
+jclock 1120 140 2 2
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 140 BPM, seed 3
+jclock 1120 140 2 3
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 140 BPM, seed 4
+jclock 1120 140 2 4
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 140 BPM, seed 5
+jclock 1120 140 2 5
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 174 BPM, seed 1
+jclock 1392 174 2 1
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 174 BPM, seed 2
+jclock 1392 174 2 2
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 174 BPM, seed 3
+jclock 1392 174 2 3
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 174 BPM, seed 4
+jclock 1392 174 2 4
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 174 BPM, seed 5
+jclock 1392 174 2 5
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 240 BPM, seed 1
+jclock 1920 240 2 1
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 240 BPM, seed 2
+jclock 1920 240 2 2
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 240 BPM, seed 3
+jclock 1920 240 2 3
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 240 BPM, seed 4
+jclock 1920 240 2 4
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+# 240 BPM, seed 5
+jclock 1920 240 2 5
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+wait 1000
+expect ext 0
+expect extlock 0
+expect playing 1
+jclock 960 120 2 9
+expect playing 1
+expect ext 1
+expect extlock 2
+expect jcunlocked 0
+expect jcband 0
+expect jcerr <51
+expect jcsteps <2
+midi FC
+wait 50
+expect playing 0
+play 2 60 off
+play 2 64 off
+play 2 67 off
+wait 500
+expect seqheld 0

@@ -1,0 +1,41 @@
+# Song machine Task 6 on a build without the song module (as BeatNick: LOOM_MODS empty): HOME page 1 is there (S1,
+# every build) with key, scale and BPM; its mode shows compose and offers nothing else; the arranger and song screens on
+# SEQ pages 3 and 4 as on every build. Large type is not in these builds (Task 6b): "large 1" draws as normal
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 0
+turn K1 -1
+expect machmode 0
+drawnclear
+drawn compose
+turn K2 7
+expect par9.e2 7
+expect scene11.key 7
+expect scene12.key 7
+expect scene32.key 7
+turn K4 1
+expect tempo 121
+turn K4 -1
+expect fbhash 521b395f
+large 1
+wait 60
+expect fbhash 521b395f
+large 0
+wait 60
+tap HOME
+expect page Arrange
+tap HOME
+expect page Song
+tap HOME
+expect page Mode
+tap SEQ
+expect page Steps
+turn SELECT 2
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn SELECT 1
+expect page Steps

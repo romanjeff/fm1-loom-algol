@@ -1,0 +1,27 @@
+# needs: jacquard,voile
+# up U15b (Algol = Jacquard, Voile, song, fugue; large type out): a format 24 project saved by the Algol build before
+# U15b (tests/fixtures/algol_f24.proj, made at 8ea86a3 by tests/fixtures/make_algol_f24.xy: track 1 Jacquard, track 8
+# Voile, their steps, 97 BPM, large type on) loads in every build carrying both engines (the new Algol's matrix run, the
+# Loom-Roman Edition's, the default simulator; and the Algol fugue-live simulator in tests/host/fugue_xbuild_test.sh):
+# nothing migrated (the same format), its state after the load the old Algol's own after its load (statehash 6db26ad6,
+# 8ea86a3's Algol simulator: the pattern store and the settings, the large type bit among them, kept though a build
+# without large type draws normal type), and 8 bars from PLAY the old Algol's notes (noteloghx)
+# (no lastsaid: that command is the fugue-live simulators' (host.c FUG_MODE); this scenario runs on held builds too)
+wait 300
+listen
+storeload tests/fixtures/algol_f24.proj
+reboot
+wait 400
+expect storefmt 1 24
+projload 1
+wait 400
+expect par1.engine 2
+expect par8.engine 5
+expect par8.e2 77
+expect statehash 6db26ad6
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx dd8a1235 5a2ef5d5 48

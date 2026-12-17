@@ -1,0 +1,93 @@
+# sig SIG1 fix 2 (fix 1 re-review: F23, F24 untested): PASTE SCENE and a scene's track-5 pattern from before its
+# signature bake (mach.h mach_sig_pre, the "nibble"). ui.c act_paste_scene (pst.sig), paste_poll, do_undo.
+#   t_paste_playing  scene 1 baked with SIGNATURE on (techno, detroit, entropy 100; its nibble: track 5's pattern 1),
+#                    playing; scene 2 (made from scene 1, track 1 un-baked: no nibble) copied onto it: until the bar
+#                    scene 1 keeps its bakes and its nibble (they go with its patterns); at the bar both are the copy's
+#                    (none). Fix 1's deferral (F24)
+#   t_undo_here      that paste undone from scene 1 itself (the scene playing keeps its bakes, as its patterns): its
+#                    nibble stays the copy's (none), with track 1 un-baked (F23)
+#   t_held           no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+bars 3.75
+expect bakestate 2
+bars 4
+bars 0.0625
+wait 20
+expect bakestate 0
+said BAKED
+expect machbaked1.1 2
+expect spat1.5 2
+expect sigpre1 1
+tap PLAY
+wait 100
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+expect machbaked2.1 2
+expect sigpre2 1
+turn K2 1
+wait 20
+expect machbaked2.1 0
+expect sigpre2 0
+tap SEL
+row COPY SCENE
+tap SEL
+wait 40
+tapkey b0
+wait 60
+expect scene 1
+expect machbaked1.1 2
+expect sigpre1 1
+# t_paste_playing
+tap PLAY
+bars 0.25
+tap SEL
+row PASTE SCENE
+tap SEL
+wait 20
+expect machbaked1.1 2
+expect sigpre1 1
+bars 1
+wait 20
+expect machbaked1.1 0
+expect sigpre1 0
+tap PLAY
+wait 100
+# t_undo_here
+expect scene 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect scene 1
+expect machbaked1.1 0
+expect sigpre1 0
+# t_held
+tap PLAY
+bars 2
+tap PLAY
+wait 200
+expect seqheld 0

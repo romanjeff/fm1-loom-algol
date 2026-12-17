@@ -1,0 +1,42 @@
+# t_fiber_follow (post-round fix P2; built live: tests/scenarios/live/): a held pack voice follows its key's knobs
+# without a restart, through the engine's two write paths (engine.c apply_param: a knob; s_lock: a step's lock; both
+# drumline_knob). Key d1 on the sewing machine, gated, 1 stitch a second, its click 0 and its hum 0: held, the voice
+# is silent between its stitches (pkview level: the voice's own last block, 0..255). The hum turned to 127 while
+# held: heard at once (the same train: one onset so far); back to 0: silent again. Then a lock on the hum on step 5
+# (500 ms in at 120 BPM): silent before it, heard after it, the key still held; the stop lets the lock go (the knob's
+# 0 again: silent).
+wait 300
+expect trk 1
+param 1 d1.model 64
+param 1 d1.mode 1
+param 1 d1.random 0
+param 1 d1.k1 0
+param 1 d1.k2 0
+param 1 d1.k3 0
+param 1 d1.k4 0
+key b0 down
+wait 300
+expect pkview 1.1 events 1
+expect pkview 1.1 level <3
+param 1 d1.k3 127
+wait 150
+expect pkview 1.1 events 1
+expect pkview 1.1 level >3
+param 1 d1.k3 0
+wait 300
+expect pkview 1.1 level <3
+lock 1 1 5 d1.k3 127
+bpm 120
+tap PLAY
+wait 300
+expect pkview 1.1 level <3
+wait 500
+expect epar1.d1.k3 127
+expect pkview 1.1 level >3
+tap PLAY
+wait 400
+expect epar1.d1.k3 0
+expect pkview 1.1 level <3
+key b0 up
+wait 300
+expect pkview 1.1 flags 8

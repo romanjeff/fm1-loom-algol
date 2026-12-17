@@ -1,0 +1,19 @@
+# Deep Hauser: the deephauser build (package FM-1_86xxxx), its own boot card, the Fiber Art pack (tools/packs.py); one module, the song machine (tools/mods.py: the
+# demo build, owner 2026-11-07; held back until LOOM_SONG_LIVE=1, the default 0 until the plan's Task 19; the demo package sets it:
+# private notes) and the fugue machine's module (fugue Task 16: held back, FUGUE_LIVE 0, until the owner's unit verdict;
+# the fugue demo package's env sets LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1: private notes); Jacquard and Voile (owner 2026-12-15,
+# up R1; out from S11, 2026-11-07, and 2026-11-08 until then); large type out (owner 2026-11-08, its B, M
+# and L faces in the resource region)
+name = "deephauser"
+id_prefix = "FM-1_86"
+usb_product = "Deep Hauser FM-1"
+env = ["LOOM_SPLASH_ART=../builds/deephauser_splash.txt", "LOOM_PACKS=fiber", "LOOM_MODS=jacquard,voile,song,fugue"]
+resources_what = "the 909 cymbals and the fonts"   # (the installer's words: its B, M and L faces, tools/gen_res.py)
+resources_what_ja = "909 のシンバルとフォント"
+final_os = ["seq/pattern.c", "seq/euclid.c", "seq/con_tables.c", "seq/seq.c", "seq/nebula.c", "seq/neb_tables.c", "seq/mach.c", "seq/song.c"]   # the seq/* units level-only -Os (front end -O2, final pass -Os: room for the fugue): seq.c owner OK 2026-11-15, pending the unit A/B/A (private notes); seven more sm S1b, ~-190 B (not seq/constellation.c: at -Os the Stars tick's sine goes out of line, 6 calls a con_tick in the audio ISR; -O2 keeps it inline, S1 fix 1); revert: drop this line, or list "seq/seq.c" alone for the Task 18e image (builds/BASE_CHANGES.md)
+cpu_clock = 396   # the overclock, Deep Hauser's own (owner 2026-11-18: for CPU budget; sm RC1): raised over the Puya P25Q80 (0x856014) only, fm1-base FM1B_CPU396_PART_OK; any other part runs at the stock 360. Never shipped without the 20-min soak and the owner's OK (private notes)
+usb_host = false               # the USB MIDI host off (Setup's USB PORT gone; owner 2026-11-27: every build; upstream f32af1f): its ~3.8 KB of flash for the app
+app_end = 0x94000              # the app area [0x4000, 0x94000): a 4,096 B bigger slot, 585,660 B (owner 2026-11-27; fm1-base 03fe71b, up U9). Its first install on a unit writes V15's factory settings sector 0x93000: dump it first (builds/INSTALL_0x94000.md)
+toolchain = "llvm"             # the open LLVM toolchain (owner 2026-12-06: every build; up U14L). Its JieLi twin (FM1B_TOOLCHAIN=jieli, the same
+                               # commit) is built beside every package; since up R1 (Jacquard and Voile) it does not fit the app slot with the song and fugue live: reported, no JieLi fallback image
+                               # (owner 2026-12-15: LLVM is the releases' toolchain). builds/LLVM_TRIAL.md

@@ -1,0 +1,41 @@
+# up U15b: last of four (tests/host/fugue_xbuild_test.sh), back on the Deep Hauser fugue-live simulator: Algol's store
+# (build/gen/xb_al.store)
+#   slot 2  the SIGNATURE-off project Algol saved again: Deep Hauser's own state and notes (xb_dh_make_nosig.xy's): the
+#           round trip DH -> Algol -> DH changes nothing
+#   slot 3  the SIGNATURE-on project Algol saved: the fugue as Deep Hauser made it (patshash, its notes), SIGNATURE off
+#           (machsig 2: the flag cleared by Algol's load, track 5 still the Fiber Art kit) and key 7's knob 3 as Algol
+#           saved it: what an Algol save keeps of a Deep Hauser project (statehash pinned = Algol's;
+#           private notes)
+wait 300
+listen
+storeload build/gen/xb_al.store
+reboot
+wait 400
+projload 2
+wait 400
+lastsaid LOADED|slot 2
+expect machmode 1
+expect machsig 0
+expect statehash 6bcf61e0
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx a82a449c 549d859e 107
+reboot
+wait 400
+projload 3
+wait 400
+lastsaid LOADED|slot 3
+expect machmode 1
+expect machsig 2
+expect statehash cd907847
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 620b6dcc ba4bf42b 135

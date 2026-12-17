@@ -1,0 +1,16 @@
+# an upstream format 19 project (TP_RUP, before PING WIDTH): the random player on T2 (octaves down TP_P4 1, up TP_RUP 3),
+# FX I and FX II TP_X1 33 (a format 19 build reads it nowhere: format 20 on makes it 127, the full bounce it had).
+# Saved by pristine 105c70e (format 20: no format-19 build of upstream is kept), then tests/fixtures/make_up19.py writes
+# 19 into slot 1's settings format word. The two formats' layouts are the same (the settings' NTP, the stream's 71,572
+# raw bytes): 20 only gives an FX track's TP_X1 a meaning.
+#   LOOM-8-v0.12.1/app/build/host/loom_host tests/fixtures/make_up19.xy OUT && python3 tests/fixtures/make_up19.py
+wait 300
+bpm 98
+knob 2 player 4
+knob 2 p4 1
+knob 2 rup 3
+param 11 x1 33
+param 12 x1 33
+wait 40
+projsave 1 up19_test
+storesave tests/fixtures/store_up19.bin

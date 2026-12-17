@@ -1,0 +1,65 @@
+# needs: songlive
+# Song machine Task 8: a scene's style brings its sounds and players (ui.c style_apply; seq/style.h, tools/styles.py).
+# The references are snd_ref_factory's (seq/mach.h: 1 + FNV-1a 32 of the name mod 32767): Corduroy 30453, Jersey 22009,
+# Kevlar 2620; finger bass 24598, mellow ep 20038, breath lead 7292, round sub 7385, soft lead 32566, house stab 6824,
+# glass bell 17025, trap bass 25491, dusty pad 7422, temple bell 31266.
+#   t_defaults      the first machine scene (page 1's mode) is hip hop's: at 90 BPM boom bap or break, both the style's
+#                   own sounds (kit Corduroy, finger bass, mellow ep, breath lead), players Groove / Bass / Chords / arp;
+#                   stopped, the sounds land at once
+#   t_family_sound  hip hop at 140: trap or drill, the trap sounds (trap bass, dusty pad, temple bell), the same kit
+#   t_house_deep    house at 90: no band holds it, the nearest is deep's (110-125): its own bass and chords (round sub,
+#                   mellow ep), the style's lead (soft lead), kit Jersey
+#   t_techno        techno at 120: Detroit's band alone: the style's sounds (round sub, house stab, glass bell), Kevlar
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+# t_defaults
+turn K1 1
+expect machmode 2
+# (Task 16p: track 1's seed 27 picks every pool's first member, the style's one sound before the pools)
+machset 1 1 seed 27
+stylefollow 1
+expect machscenes 1
+expect machstyle1 0
+expect machsnd1.1 30453
+expect macheng1.1 8
+expect machsnd1.2 24598
+expect machsnd1.3 20038
+expect machsnd1.4 7292
+expect machpl1.1 12
+expect machpl1.2 10
+expect machpl1.3 11
+expect machpl1.4 1
+wait 100
+expect sndloaded1 30453
+expect sndloaded2 24598
+expect sndloaded4 7292
+# t_family_sound
+bpm 140
+turn ALGO 1
+expect machstyle1 1
+turn ALGO -1
+expect machstyle1 0
+expect machsnd1.1 30453
+expect machsnd1.2 25491
+expect machsnd1.3 7422
+expect machsnd1.4 31266
+# t_house_deep
+bpm 90
+turn ALGO 3
+expect machstyle1 3
+expect machsnd1.1 22009
+expect machsnd1.2 7385
+expect machsnd1.3 20038
+expect machsnd1.4 32566
+expect machpl1.4 1
+# t_techno
+bpm 120
+turn ALGO 2
+expect machstyle1 5
+expect machsnd1.1 2620
+expect machsnd1.2 7385
+expect machsnd1.3 6824
+expect machsnd1.4 17025
+expect machpl1.1 12

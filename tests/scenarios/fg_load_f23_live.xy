@@ -1,0 +1,27 @@
+# needs: fuguelive
+# Fugue Task 1 fix 1 (review finding 6; the plan's Task 1 step 2, Review Focus 2), on the fuguelive simulator
+# (LOOM_MODS=jacquard,song,fugue,largetype, song and fugue live): tests/fixtures/f23_song_rsv0.proj, a song project from
+# before the fugue (rsv 0, a Bass record on track 2: make_f23_song_rsv0.xy), loads as it was saved where mach_clamp keeps
+# the scene byte (MOD_FUGUE) and a song scene (SONG_LIVE): the pattern store byte-equal, the Bass record bit-equal, song
+# mode, scene 1's players 12/10/11/0, its rsv 0 (Strictness 80, exposition). (Strictness 80 as a value: an expect for it
+# comes with Task 9a or 11a.) Its held twins: fg_heldback.xy (default simulator), dhfugue/fg_held_songlive.xy.
+wait 300
+listen
+storeload tests/fixtures/f23_song_rsv0.proj
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect patshash cfcde96f
+expect genraw 2 d3280b02d00300000000000000000000000000
+expect genraw 1 00000000000000000000000000000000000000
+expect genkind 2 3
+expect machver 1
+expect machscenes 1
+expect machmode 2
+expect machpl1.1 12
+expect machpl1.2 10
+expect machpl1.3 11
+expect machpl1.4 0
+expect machrsv1 0

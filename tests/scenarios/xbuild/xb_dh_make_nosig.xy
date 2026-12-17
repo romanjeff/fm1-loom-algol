@@ -1,0 +1,54 @@
+# up U15b: second of four (tests/host/fugue_xbuild_test.sh), on the Deep Hauser fugue-live simulator with LOOM_SIG=0
+# (the song's first entry leaves SIGNATURE off, track 5 as it was: a Deep Hauser project with SIGNATURE off). The store
+# xb_dh_make.xy wrote, the same fugue project made again and saved in slot 2, loaded back (statehash, patshash,
+# noteloghx), the store written again (build/gen/xb_dh.store: slot 1 with SIGNATURE, slot 2 without)
+# (up R1: the statehash pins moved once: projnew's random band, project.c project_random_sounds, draws from every
+# preset the build has, and Deep Hauser has Jacquard's and Voile's since up R1, so this scenario's new project holds other
+# sounds; patshash and the notes stayed. With those two left out of the draw the old pins hold, and the old list's
+# project opens here with its old state: private notes, tests/host/synth_add_test.sh)
+wait 300
+listen
+storeload build/gen/xb_dh.store
+reboot
+wait 400
+bpm 120
+tap HOME
+expect page Mode
+projnew
+wait 100
+turn K1 1
+expect machmode 2
+turn K1 1
+expect machmode 1
+machset 1 1 rsv 164
+machset 1 2 speed 1
+machset 1 3 speed 3
+genset 2 3f67da51341200000000000000000000000000
+genset 3 1f00ff00000000000000000000000000000000
+tap HOME
+expect page Machine
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect scene 2
+scene 1
+wait 100
+expect machsig 0
+projsave 2 xb_nosig
+wait 100
+reboot
+wait 400
+projload 2
+wait 400
+expect machmode 1
+expect machsig 0
+expect statehash 6bcf61e0
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx a82a449c 549d859e 107
+storesave build/gen/xb_dh.store

@@ -1,0 +1,125 @@
+# needs: songlive
+# Song machine Task 7 fix 1 (review I1, I2): un-baking on page 2 while playing. Scene 1 has tracks 2 and 3 baked (pattern
+# 2, from pattern 1), both on stars underneath.
+#   t_unbake_detents  KNOB 2 turned three times in separate frames before the bar: the player steps three places (stars,
+#                     nebula, bass, chords), the track baked until the bar, then live on its old pattern; one undo bakes
+#                     it again with stars (the player from before the first turn)
+#   t_unbake_two      tracks 2 and 3 un-baked in one bar: both stay baked until the bar line and land on it together
+#   t_load_drops      a project loaded while an un-bake waits: the loaded project keeps its bake as saved
+wait 300
+bpm 120
+listen
+tap HOME
+turn K1 1
+expect machmode 2
+tap HOME
+expect page Machine
+scenedef 1 1 2 2
+machset 1 2 pl 6
+machset 1 3 pl 6
+machset 1 2 baked 2
+machset 1 2 pre 1
+machset 1 3 baked 2
+machset 1 3 pre 1
+scene 1
+wait 60
+expect ppat2 2
+expect pltype2 0
+turn ALGO 1
+expect trk 2
+tap PLAY
+bars 1.25
+# t_unbake_detents
+turn K2 1
+wait 40
+turn K2 1
+wait 40
+turn K2 1
+wait 40
+expect machpl1.2 11
+expect machbaked1.2 2
+expect ppat2 2
+bars 1
+expect machbaked1.2 0
+expect ppat2 1
+expect pltype2 11
+press HOME
+tap REC
+release HOME
+wait 40
+expect machpl1.2 6
+bars 1
+wait 40
+expect machbaked1.2 2
+expect ppat2 2
+# t_unbake_two
+bars 0.25
+turn K2 1
+wait 40
+turn ALGO 1
+expect trk 3
+turn K2 1
+wait 40
+expect machpl1.2 7
+expect machpl1.3 7
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect ppat2 2
+expect ppat3 2
+bars 1
+expect machbaked1.2 0
+expect machbaked1.3 0
+expect ppat2 1
+expect ppat3 1
+tap PLAY
+wait 200
+# t_load_drops (re-review): an un-bake waiting when another project loads: the loaded project's machine scene untouched
+# (its bake as saved), at once and after a bar's time
+scenedef 1 1 2 2
+machset 1 2 pl 6
+machset 1 2 baked 2
+machset 1 2 pre 1
+projsave 1
+scene 1
+wait 60
+tap PLAY
+bars 1.25
+turn ALGO -1
+expect trk 2
+turn K2 1
+wait 40
+expect machpl1.2 7
+expect machbaked1.2 2
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 300
+said LOADED
+expect playing 0
+expect machbaked1.2 2
+expect machpl1.2 6
+wait 2000
+expect machbaked1.2 2
+# t_load_drops at the landing moment: the load confirmed as the un-bake's bar line comes (the sequencer's landing of the
+# old request and the load meet: ui.c mach_waits_drop waits out a landing in flight): the loaded project as saved
+tap PLAY
+bars 1.25
+expect machbaked1.2 2
+turn K2 1
+wait 40
+expect machbaked1.2 2
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+bars 0.6
+tap SEL
+wait 300
+said LOADED
+expect playing 0
+expect machbaked1.2 2
+expect machpl1.2 6
+wait 2000
+expect machbaked1.2 2

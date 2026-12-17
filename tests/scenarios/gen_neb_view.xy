@@ -1,0 +1,116 @@
+# The Nebula picture (the Nebula round, Task 12: the owner's B1). T3 (polyphonic: its drone sounds, so the halo shows) under
+# NEBULA, picked by K1 on its Players page, the first page open.
+# - Stopped: the rest pose, nothing flashes (expect neb_flash T N: the dots the picture flashes now, pages.c neb_read and
+#   nebula.c neb_view).
+# - Playing at the defaults (16 particles, the drone at level 70): dots flash; then 64 particles at the top speed and density
+#   100 % (the engine caps the speed for 64), then the same in large type. Stop: no flash (the rest pose).
+# - Both themes (blueprint, the default, and theme 0) and both type sizes, through the layout audit.
+# - T2 (its mono bass: voice cap 1, so one note a tick and no drone) with the dense cloud: crossings past the voice cap make no
+#   note and do not flash (expect neb_dark T N: particles that crossed within the flash's 32 ticks but show none).
+# Screenshots neb_view_*.png; sparse, dense and large were copied by hand for the owner beside the B1 mock-ups
+# (fm1/docs/superpowers/mockups/nebula/final_*.png).
+wait 300
+bpm 117
+turn ALGO 2
+expect trk 3
+tap ARP
+expect page Players
+spin K1 7
+wait 120
+expect par3.player 7
+expect page Nebula
+expect neb_flash 3 0
+expect neb_dark 3 0
+shot neb_view_stop.png
+tap PLAY
+wait 23640
+expect playing 1
+expect neb_flash 3 >1
+expect neb_segs 512
+shot neb_view_sparse.png
+# 64 particles, the top speed, density 100 % (Nebula's page: K2 count, K3 speed, K4 density)
+spin K2 48
+spin K3 100
+spin K4 25
+wait 1520
+expect neb_flash 3 >0
+shot neb_view_dense.png
+large 1
+wait 200
+expect neb_flash 3 >0
+shot neb_view_large.png
+tap PLAY
+wait 300
+expect playing 0
+expect neb_flash 3 0
+expect neb_dark 3 0
+shot neb_view_stop_large.png
+# the orbits' cost (fix round 1: the main loop's frame): 32 segments an orbit up to 16 particles, 16 above, none where the
+# orbit shade cannot show (64 particles: a = 20/256 rounds back to the background). expect neb_segs N: the segments the
+# last frame drew
+expect neb_segs 0
+# 55 particles (blueprint: the last count whose orbits show): 8 segments an orbit above 32 particles, 440 in all
+spin K2 -9
+wait 60
+expect neb_segs 440
+spin K2 -23
+wait 60
+expect neb_segs 512
+spin K2 -16
+wait 60
+expect neb_segs 512
+spin K2 -1
+wait 60
+expect neb_segs 480
+spin K2 49
+wait 60
+expect neb_segs 0
+large 0
+# theme 0 (Setup's list), playing, both sizes
+tap GLO
+turn SELECT 5
+expect page Setup
+tap SEL
+row THEME
+turn ALGO -1
+tap HOME
+expect theme 0
+tap HOME
+tap ARP
+expect page Nebula
+tap PLAY
+wait 1600
+expect neb_flash 3 >0
+# theme 0 shows orbits up to 51 particles (measured: 52 and up draw none): 51 x 8 = 408
+spin K2 -13
+wait 60
+expect neb_segs 408
+spin K2 13
+wait 60
+shot neb_view_t0.png
+large 1
+wait 200
+shot neb_view_t0_large.png
+tap PLAY
+wait 300
+large 0
+# T2: one note a tick (voice cap 1): the crossings past it do not flash
+turn ALGO -1
+expect trk 2
+knob 2 player 7
+wait 60
+tap ARP
+expect page Nebula
+spin K2 48
+spin K3 100
+spin K4 25
+wait 60
+tap PLAY
+wait 3000
+expect neb_dark 2 >0
+expect neb_flash 2 >0
+shot neb_view_drop.png
+tap PLAY
+wait 300
+expect neb_flash 2 0
+expect neb_dark 2 0

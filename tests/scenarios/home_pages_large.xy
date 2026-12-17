@@ -1,0 +1,12 @@
+# needs: song,largetype
+# Song machine Task 6's t_frames, its large type half (Task 18: out of home_pages.xy, which Deep Hauser now runs, the song
+# module without large type): HOME page 1's frame in a fresh project (compose, 120 BPM), small and large
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+expect fbhash 1764a755
+large 1
+wait 60
+expect fbhash 7684bf5a
+shot mode_large.png

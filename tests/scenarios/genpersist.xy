@@ -1,0 +1,120 @@
+# the generator block persists with the project (patterns_t.gen: the stream's last 154 bytes), travels through a torn
+# save and a damaged object without ever pairing new generators with old steps, and keeps the kit view raw
+
+# 1. a round trip: a Stars record on T3, a Euclid record on T4, a kit-view Stars record on T8, tag-only records on T5 to T7
+# (T7's tag 3 is TURING with a zero payload); saved, restarted, identical (the load normalisation keeps every valid record and the kit view's raw bits)
+wait 300
+genset 3 8e1e205964808c8a0c00000000000000000000
+genset 4 e9a720e4911f831f50eb210079e4df61387407
+genset 8 8e1e203964808c9efc07000000000000000000
+genset 5 01000000000000000000000000000000000000
+genset 6 02000000000000000000000000000000000000
+genset 7 03000000000000000000000000000000000000
+projsave 1 genpersist
+expect storefmt 1 24
+expect streamlen 1 72230
+reboot
+wait 400
+expect genver 1
+expect genraw 3 8e1e205964808c8a0c00000000000000000000
+expect genraw 4 e9a720e4911f831f50eb210079e4df61387407
+expect genraw 8 8e1e203964808c9efc07000000000000000000
+# (T7's tag 3 with sub-kind 0 is an EXTENDED TURING record with a zero payload: it loads as TURING's defaults, addendum
+# 9.5. A tag-only record is not a valid one: the load clamp raises its zero fields to their minimums and packs it again, so
+# it comes back as the normalised record below: Stars spread 1, velocity 1, gate 1, polyphony 1, the rest 0; Euclid's
+# four generators at their minimums; tests/host/gen_test.c pins the normalisation, and it is idempotent: saved again
+# and restarted, the normalised records come back unchanged, checked after the next restart)
+expect genraw 5 01001000040080002000000400010020000800
+expect genraw 6 02000000014000000000000000000000000000
+expect genraw 7 8315282e991b800c0000000000000000000000
+expect genraw 1 00000000000000000000000000000000000000
+expect genraw 2 00000000000000000000000000000000000000
+projsave 1 genpersist
+reboot
+wait 400
+expect genraw 5 01001000040080002000000400010020000800
+expect genraw 6 02000000014000000000000000000000000000
+expect genraw 3 8e1e205964808c8a0c00000000000000000000
+
+# 2. a torn save, settings new and stream old: a format 14 project (made before the block) saved by this build, the
+# stream's first object cut back to the old one; the load takes the old stream whole: generators off, steps as they were
+storeload tests/fixtures/store_v14.bin
+reboot
+wait 400
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 1 torn_a
+storeprev 1 1
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 1 60
+expect note 2 1 5 64
+expect genraw 3 00000000000000000000000000000000000000
+expect genver 0
+
+# 3. a torn save, settings old (format 14) and stream new: the generators are read from the stream's own length, not
+# from the settings' format word
+storeload tests/fixtures/store_v14.bin
+reboot
+wait 400
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 1 torn_b
+storeprev 1 0
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 5 64
+expect genraw 3 8e1e205964808c8a0c00000000000000000000
+
+# 4. a corrupt stream: a byte of the new stream's CRC inverted. The longer layout fails (and may leave the record in the block
+# half decoded), the previous copy of the object (the format 14 stream) is tried: its tail is zeroed, so the generators
+# read off and the steps are the old save's
+storeload tests/fixtures/store_v14.bin
+reboot
+wait 400
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 1 torn_c
+# (a byte of the stream's CRC: the whole longer stream decodes into the block, then is refused; a byte of the packed
+# data may not change what it decodes to: a zero run's match offset)
+storeflip 1 1 8
+reboot
+wait 400
+expect tempo 101
+expect note 2 1 5 64
+expect genver 0
+expect genraw 3 00000000000000000000000000000000000000
+
+# 6. a torn save, settings old but PACKED (format 15, upstream's fixture) and stream new: the packed settings branch and the
+# stream's own length decide, not the settings' format word
+storeload tests/fixtures/store_v15.bin
+reboot
+wait 400
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 1 torn_d
+storeprev 1 0
+reboot
+wait 400
+expect genraw 3 8e1e205964808c8a0c00000000000000000000
+
+# 7. a torn save, settings new (18, packed) and stream old (71,332 bytes of a v15 save): generators off, steps as they were
+storeload tests/fixtures/store_v15.bin
+reboot
+wait 400
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 1 torn_e
+storeprev 1 1
+reboot
+wait 400
+expect genver 0
+expect genraw 3 00000000000000000000000000000000000000
+
+# 5. nothing checks out: a slot saved once (no previous copy of its objects: tests/host's probe, Task 46 step 4, found
+# storeprev refuses it) and then damaged loads as the defaults
+wait 300
+genset 3 8e1e205964808c8a0c00000000000000000000
+projsave 2 lonely
+storeflip 2 1 8
+reboot
+wait 400
+expect genver 0
+expect genraw 3 00000000000000000000000000000000000000

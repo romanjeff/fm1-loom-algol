@@ -1,0 +1,221 @@
+# sig SIG1: the signature rhythm track. In Deep Hauser with the song machine, a song's first entry gives track 5 the
+# build's pack kit (Fiber Art) and sets SIGNATURE (seq/mach.h MACH_F_SIG; ui.c sig_take), when track 5 is untouched:
+# no player, no step, no lock lane, its sound a factory preset as loaded (any engine) or the pack's kit. Its own player
+# and steps are never written. Through the real controls: page 1's KNOB 1, SEL, and page 2's SEL list (SIGNATURE, ALGO).
+#   t_first_boot   the power-on project into song: track 5 the kit, SIGNATURE on; a techno scene (detroit at 120 BPM,
+#                  entropy 100) plays its cowbell lane on track 5 (Fiber Art's knit B, key 8), track 1 keeps the rest (its
+#                  rim lane too: techno keeps 7 and 8); page 2's SEL list says it (SIGNATURE on: track 5)
+#   t_new_project  NEW PROJECT (a random band: track 5 a random lead preset) into song, 8 times: taken each time
+#   t_this_project THIS PROJECT on a compose project with steps on tracks 1-2 (track 5 untouched): taken; the steps stay
+#   t_touched      a sound edit on track 5 (its cutoff), a step on it, a player on it: never taken, its sound, player and
+#                  steps kept; SIGNATURE turned on says TRACK 5 IN USE, nothing written
+#   t_off_on       page 2's SEL list, SIGNATURE: ALGO left turns it off (the lanes back on track 1's kit), right on again
+#   t_off_on_used  (fix 1, review I-2) track 5 holding the pack's kit, steps on it: off, then on again (no TRACK 5 IN USE:
+#                  the kit is the pack's, nothing is written but the flag); the steps stay. At a song's first entry the
+#                  same track 5 (the kit loaded by hand, a step) is in use: SIGNATURE stays off (the shortcut is the knob's)
+#   t_held         SIGNATURE toggled while playing, a scene change, stop; a panic while playing (NEW PROJECT's):
+#                  no note held (seqheld 0), every voice silent 3 s on (voices 0)
+wait 300
+bpm 120
+listen
+tap HOME
+expect page Mode
+expect machsig 0
+# t_first_boot
+turn K1 1
+expect machmode 2
+expect machsig 3
+expect par5.player 0
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+tap HOME
+expect page Machine
+tap PLAY
+wait 20
+bars 8
+expect drumhits5 >20
+expect drumkeys5 128
+expect drumkeys1 29
+tap PLAY
+wait 100
+tap SEL
+row SIGNATURE
+expect listval SIGNATURE on:_track_5
+# t_off_on: off, the lanes on track 1
+turn ALGO -1
+expect machsig 2
+expect listval SIGNATURE off
+turn ALGO 1
+expect machsig 3
+expect listval SIGNATURE on:_track_5
+tap HOME
+expect listopen 0
+# t_held: toggled while playing, a scene change, stop
+tap PLAY
+wait 20
+bars 2
+tap SEL
+row SIGNATURE
+turn ALGO -1
+bars 1
+turn ALGO 1
+tap HOME
+bars 1
+tapkey b1
+bars 2
+tapkey b0
+bars 2
+tap PLAY
+wait 200
+expect seqheld 0
+wait 3000
+expect voices 0
+# ... and a panic while playing (NEW PROJECT stops the transport and panics the engine: do_new_proj)
+tap PLAY
+wait 20
+bars 2
+projnew
+wait 200
+expect seqheld 0
+wait 3000
+expect voices 0
+# t_new_project: 8 times (the panic's NEW PROJECT the first)
+tap HOME
+turn SELECT -1
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+projnew
+expect page Mode
+turn K1 1
+expect machsig 3
+# t_this_project: steps on tracks 1 and 2, THIS PROJECT
+projnew
+expect page Mode
+expect machmode 0
+step 1 1 1 1 100
+step 2 1 5 64 90
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect machsig 3
+expect note 2 1 5 64
+# t_touched: a sound edit on track 5
+projnew
+expect page Mode
+knob 5 cut 20
+soundsnap 5
+tap HOME
+turn SELECT -1
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machsig 0
+expect soundsame 5 1
+tap HOME
+expect page Machine
+tap SEL
+row SIGNATURE
+turn ALGO 1
+said TRACK 5 IN USE
+expect listval SIGNATURE off
+tap HOME
+expect machsig 0
+expect soundsame 5 1
+# ... a step on track 5 (THIS PROJECT: it has steps)
+projnew
+tap HOME
+turn SELECT -1
+expect page Mode
+step 5 1 1 60 100
+soundsnap 5
+turn K1 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect machsig 0
+expect soundsame 5 1
+expect note 5 1 1 60
+# ... a player on track 5
+projnew
+expect page Mode
+param 5 player 1
+soundsnap 5
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect machsig 0
+expect par5.player 1
+expect soundsame 5 1
+# t_off_on_used: the pack's kit on track 5 with steps of its own, SIGNATURE off and on again
+projnew
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machsig 3
+step 5 1 1 2 100
+step 5 1 9 2 100
+tap HOME
+expect page Machine
+tap SEL
+row SIGNATURE
+turn ALGO -1
+expect machsig 2
+expect listval SIGNATURE off
+turn ALGO 1
+expect machsig 3
+expect listval SIGNATURE on:_track_5
+expect note 5 1 1 2
+expect note 5 1 9 2
+tap HOME
+# ... but at a song's first entry the pack's kit loaded by hand on a track 5 with steps is in use: not taken
+projnew
+tap HOME
+turn SELECT -1
+expect page Mode
+param 5 engine 8
+kitload 5 20
+step 5 1 1 2 100
+expect machsig 2
+expect page Mode
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect machsig 2
+expect note 5 1 1 2

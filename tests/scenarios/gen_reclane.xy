@@ -1,0 +1,34 @@
+# U7: a player change is not motion to record. REC held while playing, K1 on the Players page changes the player (HOLD here:
+# the knob steps one detent at a time) and no lane is made for it (knob_do skips seq_rec_knob for TP_PLAYER); the control on
+# the Engine page, same run, still records K1
+wait 300
+spin ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+tap PLAY
+wait 300
+press REC
+wait 20
+turn K1 1
+wait 260
+turn K1 1
+wait 260
+turn K1 1
+release REC
+wait 100
+expect par2.player 3
+expect lane 2 1 player 0
+tap EDIT
+expect page Engine
+press REC
+wait 20
+spin K1 4
+wait 260
+spin K1 4
+wait 260
+spin K1 4
+release REC
+expect lane 2 1 e1 2
+expect lane 2 1 player 0
+tap PLAY

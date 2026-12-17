@@ -1,0 +1,50 @@
+# RESET GENERATORS while on a Stars 3 page: the SEL list's row asks first; HOME answers no (nothing changes), SEL yes (the
+# catalog goes back to 0; the player and the page stay)
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+turn SELECT 2
+expect page Stars_3
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+turn PRESET 1
+wait 80
+expect genbits 2 2 5 3
+tap SEL
+expect listhas RESET_GENERATORS 1
+# (the row by name: the generator's rows follow the pages' knobs, and v0.11's list remembers the row)
+row RESET GENERATORS
+tap SEL
+wait 40
+expect ask 1
+tap HOME
+wait 40
+expect ask 0
+expect genbits 2 2 5 3
+expect par2.player 6
+expect page Stars_3
+tap SEL
+wait 40
+expect ask 1
+tap SEL
+wait 40
+expect ask 0
+expect genbits 2 2 5 0
+expect par2.player 6
+expect page Stars_3

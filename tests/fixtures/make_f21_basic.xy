@@ -1,0 +1,25 @@
+# a format 21 project, made by the simulator of 2026-11-07 BEFORE the song machine's format 22 (song machine Task 3): a
+# tempo of 104, track 1's kit hits, track 2's notes on two patterns, track 3 on Stars (the record's defaults), scene 2
+# (track 2 on pattern 2, track 4 muted), a song of scene 1 for 2 bars and scene 2 for 1. For tests/scenarios/
+# mach_scene_player.xy t_f21_loads_compose (it loads in compose mode, no machine scene, its patterns as saved).
+#   app/build/host/loom_host tests/fixtures/make_f21_basic.xy OUT
+wait 300
+bpm 104
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 ....x.......x...
+hits 1 1 3 x.x.x.x.x.x.x.x.
+pat 2 1 16
+notes 2 1 1 2 100 C3
+notes 2 1 5 1 90 Eb3
+notes 2 1 9 2 100 G3
+notes 2 1 13 1 80 Bb3
+pat 2 2 16
+notes 2 2 1 4 100 F3
+notes 2 2 9 4 100 Ab3
+param 3 player 6
+scenedef 2 1 2 1 1 1 1 1 1 1 1
+scenemute 2 ...x......
+song 1:2 2:1
+wait 40
+projsave 1 f21_basic
+storesave tests/fixtures/f21_basic.proj

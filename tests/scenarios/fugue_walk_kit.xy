@@ -1,0 +1,68 @@
+# needs: fuguelive
+# up R1 (B1: found in the Deep Hauser guide's review): KNOB 1 one click too far on a fresh project (the song on to the
+# fugue) and back gave a song with no drums: the fugue's entry makes a kit on tracks 1 to 4 a synth (ui.c fug_kits_synth)
+# and the walk back (mach_mode_set's fug_fr branch) put back only the generator record, the scale and the tempo. Now the kit is
+# back whole, its own keys, sends and name, and the song's sounds land on it as on a song entered straight away.
+#   t_walk_back     a blank project to the song, on to the fugue and back: track 1 the song's kit as it was (soundsame),
+#                   every track the style's sound, and it plays its drums
+#   t_twice         the walk again: the same
+#   t_second_kit    a new project with a kit put on track 2 by hand, one of its keys' knobs turned: KNOB 1 asks (up R1 fix: a
+#                   sound made by hand on tracks 1-4; it went in without a question before), and the kit is as it was
+wait 300
+listen
+tap HOME
+expect page Mode
+# t_walk_back
+turn K1 1
+wait 400
+expect machmode 2
+expect par1.engine 8
+soundsnap 1
+turn K1 1
+wait 400
+expect listopen 0
+expect machmode 1
+expect par1.engine <8
+turn K1 -1
+wait 400
+expect listopen 0
+expect machmode 2
+expect par1.engine 8
+expect soundsame 1
+expect stylepick1.1 1
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+drumreset
+tap PLAY
+bars 2
+expect drumhits1 >0
+tap PLAY
+wait 300
+# t_twice
+turn K1 1
+wait 400
+expect machmode 1
+turn K1 -1
+wait 400
+expect machmode 2
+expect soundsame 1
+# t_second_kit
+projnew
+wait 100
+expect page Mode
+param 2 engine 8
+param 2 d3.decay 99
+param 2 send1 77
+expect par2.engine 8
+soundsnap 2
+turn K1 1
+wait 400
+expect listopen 1
+expect machmode 0
+turn K1 -1
+wait 400
+expect listopen 0
+expect soundsame 2
+expect epar2.engine 8
+expect epar1.engine 8

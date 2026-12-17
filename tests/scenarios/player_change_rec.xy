@@ -1,0 +1,75 @@
+# sm B5 fix 2 (N5), fix 3 (R5): a player-family change made while a take records (no sound stage of its own) also takes the
+# player-knob lanes out of the take's undo stage, so undoing the take cannot bring them back under the new player (an
+# arp's SPEED 10 would read as random's NOTE % 10); the take's own undo still works, and another track's take keeps its lanes.
+#   t_take: track 2 an arp, SPEED locked 10 on steps 1-4 (no notes); REC + PLAY on track 2, a key recorded, the player to
+#   random during the take, stop; undo: the take's note goes, the player stays random, no SPEED lane comes back; redo: the
+#   note back, still no SPEED lane
+#   t_other: track 3 an arp, its SPEED locked 10 on step 1; a take on track 3, track 2's player changed during it; undo:
+#   track 3's lane intact (the stage pending is track 3's, not the changed track's)
+wait 300
+bpm 120
+knob 2 engine knit
+knob 2 player arp
+knob 2 p1 6
+lock 2 1 1 p1 10
+lock 2 1 2 p1 10
+lock 2 1 3 p1 10
+lock 2 1 4 p1 10
+expect lane 2 1 p1 4
+expect patsteps2.1 0
+turn ALGO 1
+expect trk 2
+wait 1200
+# t_take
+press REC
+tap PLAY
+release REC
+wait 300
+tapkey w4
+wait 100
+knob 2 player rand
+expect par2.player 4
+expect lane 2 1 p1 0
+wait 300
+tap PLAY
+wait 200
+expect patsteps2.1 1
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 4
+expect lane 2 1 p1 0
+expect patsteps2.1 0
+press HOME
+tap PLAY
+release HOME
+wait 60
+expect patsteps2.1 1
+expect lane 2 1 p1 0
+# t_other
+knob 3 engine knit
+knob 3 player arp
+lock 3 1 1 p1 10
+expect lane 3 1 p1 1
+knob 2 player arp
+lock 2 1 1 p1 10
+expect lane 2 1 p1 1
+turn ALGO 1
+expect trk 3
+wait 1200
+press REC
+tap PLAY
+release REC
+wait 300
+knob 2 player rand
+expect lane 2 1 p1 0
+wait 300
+tap PLAY
+wait 200
+press HOME
+tap REC
+release HOME
+wait 60
+expect lane 3 1 p1 1
+expect lockv 3 1 1 p1 10

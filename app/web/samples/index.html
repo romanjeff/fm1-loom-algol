@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MPL-2.0
+     LOOM-8's samples page: LOOM-8's own sounds (the factory set: the kits' drums and the sound packs' cores) in the
+     FM-1's sample bank (Chrome or Edge, Web MIDI). Connect reads the bank's header (samples.c SMP_READ, 17) and says
+     whether it holds this version's set (loom_samples.js factoryInstalled: count, data length, data CRC); Install
+     writes factory.bin (tools/make_pages.py: gen_samples.py's set) as it is (BEGIN 11, WRITE 12, HDR 16, END 13). No
+     user samples since Fiber Art Task 3b (owner, 2026-11-04): an earlier version's are counted, never played, and an
+     install replaces them. loom_samples.js inlined at LIB by tools/make_pages.py (tests/host/samples_web.mjs). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Samples · LOOM-8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
+<style>
+  :root { --ground: #f4f3f1; --ink: #1c1c20; --muted: #5f5f67; --rule: #dcdbd8; --card: #fff; --wave: #9a9aa2;
+          --accent: #b0285f; --on-accent: #fff; --bad: #b3261e; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ground: #000; --ink: #ebebee; --muted: #a2a2aa; --rule: #2e2e34; --card: #141418;
+      --wave: #66666e; --accent: #ff5caa; --on-accent: #1a0010; --bad: #ff8a80; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --ground: #000; --ink: #ebebee; --muted: #a2a2aa; --rule: #2e2e34; --card: #141418;
+    --wave: #66666e; --accent: #ff5caa; --on-accent: #1a0010; --bad: #ff8a80; color-scheme: dark; }
+  body { margin: 0; background: var(--ground); color: var(--ink); padding-inline: 16px; padding-block: 48px 64px;
+         font: 400 16px/1.6 "Barlow", "Helvetica Neue", Arial, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; }
+  h1 { font: 700 2.4rem/1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--accent); }
+  .small { color: var(--muted); font-size: .9rem; }
+  .home { display: inline-block; font: 700 1rem "Barlow Semi Condensed", sans-serif; letter-spacing: .03em; color: var(--muted);
+          text-decoration: none; margin: 0 0 .8rem; }
+  .home:hover, .home:focus-visible { color: var(--accent); }
+  button { font: 600 15px "Barlow", sans-serif; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 999px;
+           padding: 7px 18px; cursor: pointer; }
+  button.quiet { background: none; color: var(--ink); border: 1px solid var(--rule); }
+  button.link { background: none; color: var(--muted); border: 0; padding: 2px 4px; text-decoration: underline; font-weight: 400; font-size: 14px; border-radius: 4px; }
+  button:disabled { opacity: .35; cursor: default; }
+  select, input[type=text] { font: inherit; font-size: 14px; color: var(--ink); background: var(--card); border: 1px solid var(--rule);
+                             border-radius: 6px; padding: 2px 6px; }
+  input[type=text] { width: 9.5em; font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 0 0 1.2rem; }
+  #status { color: var(--muted); font-size: 15px; }
+  #alert { font-weight: 600; font-size: 15px; color: var(--bad); }
+  #alert:empty { display: none; }
+  #list { border-top: 1px solid var(--rule); margin: 0 0 12px; }
+  #list.over { outline: 2px dashed var(--accent); outline-offset: 4px; }
+  .smp { display: grid; grid-template-columns: 4.2em minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .smp.over { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .smp .num { font: 700 1.05rem "Barlow Semi Condensed", sans-serif; color: var(--muted); padding-top: 3px; }
+  .smp.new .num { color: var(--accent); }
+  .smp .top { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .smp .facts { color: var(--muted); font-size: 14px; }
+  .smp canvas { display: block; width: 100%; height: 36px; grid-column: 2; }
+  .smp .opts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 14px; }
+  .smp .opts label { display: inline-flex; gap: 6px; align-items: center; }
+  .smp .acts { display: inline-flex; gap: 2px; margin-left: auto; }
+  .empty { color: var(--muted); padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .full { height: 6px; background: var(--rule); border-radius: 3px; margin: 18px 0 6px; overflow: hidden; }
+  .full > div { height: 100%; background: var(--accent); }
+  #room { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+  #room.bad { color: var(--bad); font-weight: 600; }
+  label.q { font-size: 15px; display: inline-flex; gap: 6px; align-items: center; }
+  progress { width: 100%; height: 6px; accent-color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Samples</h1>
+  <p>LOOM-8's own sounds, the kits' drums and its sound packs' sounds, live in the FM-1's sample bank, not in the
+    firmware. The installer puts them there; this page checks them and puts them back if they are missing or out of
+    date.</p>
+  <p class="small">Connect the FM-1 by USB with LOOM-8 running, and use Chrome or Edge.</p>
+
+  <div class="bar">
+    <button id="connect">Connect</button>
+    <span id="status" role="status"></span>
+    <span id="alert" role="alert"></span>
+  </div>
+
+  <div id="list" aria-label="LOOM-8's sounds on the FM-1"><div class="empty">Connect to see LOOM-8's sounds on the FM-1.</div></div>
+  <div class="bar">
+    <button id="factory" disabled>Install LOOM-8's sounds</button>
+  </div>
+  <progress id="progress" max="100" value="0" hidden aria-label="Progress"></progress>
+
+  <p class="small">LOOM-8 no longer plays samples of your own. Samples an earlier version put on the FM-1 are left
+    unplayed; installing LOOM-8's sounds writes the bank again with its own sounds alone, so keep a backup (the
+    backup page) if you want those samples' bytes. The FM-1's sound stops for a moment while it writes.</p>
+  <p class="small">Also from the command line: <code>tools/loom_samples.py</code>, in
+    <a href="https://github.com/romanjeff/fm1-loom-algol">the source</a>. An unofficial fork of
+    <a href="https://github.com/charlesvestal/fm1-loom">LOOM-8</a> by Charles Vestal; GPL-3.0-only as a whole. Built on fm1-base and
+    felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments). <a href="../manual/#samples">The manual's Samples section</a>.</p>
+</main>
+<script type="module">
+/*LIB*/
+const $ = (id) => document.getElementById(id);
+let link = null, busy = false, hdr = null, factory = null;
+
+function say(t) { $("alert").textContent = ""; $("status").textContent = t; }
+function fail(t) { $("status").textContent = ""; $("alert").textContent = t; }
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+async function getFactory() {
+  if (factory) return factory;
+  const r = await fetch("factory.bin");
+  if (!r.ok) throw new Error(`Couldn't fetch LOOM-8's sounds (HTTP ${r.status}). Check the connection and try again.`);
+  return (factory = new Uint8Array(await r.arrayBuffer()));
+}
+
+// what the bank holds: LOOM-8's sounds (installed as this page has them, or not) and an earlier version's user samples
+function render() {
+  const list = $("list"), h = hdr && parseHeader(hdr);
+  const ok = h && factory && factoryInstalled(hdr, factory);
+  $("connect").disabled = busy;
+  $("factory").disabled = busy || !link || !factory || ok;
+  if (!link) return;
+  if (!h || !h.count) { list.innerHTML = '<div class="empty">The sample bank is empty: LOOM-8\'s kits are silent until its sounds are installed.</div>'; return; }
+  const mine = h.entries.filter(isFactory), old = h.count - mine.length;
+  list.innerHTML = `<div class="empty">${ok ? "LOOM-8's sounds are installed." : "LOOM-8's sounds are not as this version has them: install them."}<br>
+    <span class="small">${mine.map((e) => esc(e.name)).join(", ") || "none of them"}${old ? `; and ${old} sample${old > 1 ? "s" : ""} of
+    your own from an earlier version, no longer played` : ""}.</span></div>`;
+}
+
+async function connect() {
+  if (!navigator.requestMIDIAccess) throw new Error("This browser can't talk to MIDI devices. Use Chrome or Edge.");
+  const l = await findLink(await navigator.requestMIDIAccess({ sysex: true }));
+  if (!l) throw new Error("No FM-1 running LOOM-8 found. Connect it by USB, and close other apps that use its MIDI port.");
+  return l;
+}
+async function run(fn) {
+  busy = true;
+  render();
+  try { await fn(); } catch (e) { fail(e.message || String(e)); }
+  busy = false;
+  render();
+}
+async function read() {
+  say("Reading…");
+  hdr = await readHeader(link);
+  try { await getFactory(); } catch (e) { fail(e.message); return; }
+  say(factoryInstalled(hdr, factory) ? "LOOM-8's sounds are on the FM-1." : "LOOM-8's sounds need installing.");
+}
+$("connect").onclick = () => run(async () => {
+  if (link) link.close();
+  link = null;
+  say("Connecting…");
+  link = await connect();
+  $("connect").textContent = "Read again";
+  await read();
+});
+$("factory").onclick = () => run(async () => {
+  const bar = $("progress");
+  await getFactory();
+  say("Installing LOOM-8's sounds…");
+  bar.hidden = false;
+  bar.value = 0;
+  try { await sendBank(link, factory, (f) => { bar.value = f * 100; }); } finally { bar.hidden = true; }
+  await read();
+});
+render();
+</script>
+</body>
+</html>

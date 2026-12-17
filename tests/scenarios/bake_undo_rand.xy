@@ -1,0 +1,448 @@
+# random, Euclid, a bake and its undo, ten rounds (merge Task 7; plan Review Focus 2): track 2 random with a pool; K1
+# to Euclid (the pool's lane freed); BAKE TO STEPS (the player byte OFF, on the bake's undo stage: ui.c set_tp_u und 0);
+# undo (Euclid back, no random defaults written); K1 back to random. No lane is left taken; at the end a fresh random
+# pool on tracks 2..8 each gets its lane.
+wait 300
+turn ALGO 1
+expect trk 2
+knob 2 player rand
+expect par2.player 4
+# round 1
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+turn SELECT 1
+expect page Euclid_2
+turn K3 1
+wait 120
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 2
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 3
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 5
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 6
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 7
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 8
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 9
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# round 10
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+expect lanes 1
+tap ARP
+expect page Players
+turn K1 1
+wait 120
+expect par2.player 5
+expect pool 2 1 0x000
+expect lanes 0
+tap SEL
+row BAKE TO STEPS
+wait 60
+tap SEL
+wait 120
+expect par2.player 0
+press HOME
+tap REC
+release HOME
+wait 60
+expect par2.player 5
+expect lanes 0
+tap SEQ
+tap ARP
+expect page Euclid
+turn K1 -1
+wait 120
+expect par2.player 4
+# a fresh random pool on tracks 2..8: each gets a lane
+expect trk 2
+knob 2 player rand
+expect par2.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 2 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 3
+knob 3 player rand
+expect par3.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 3 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 4
+knob 4 player rand
+expect par4.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 4 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 5
+knob 5 player rand
+expect par5.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 5 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 6
+knob 6 player rand
+expect par6.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 6 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 7
+knob 7 player rand
+expect par7.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 7 1 0x11
+tap SEQ
+turn ALGO 1
+expect trk 8
+knob 8 player rand
+expect par8.player 4
+tap SEQ
+key w0 down
+tap SEQ
+key w0 up
+tapkey w4
+tapkey w6
+expect pool 8 1 0x11
+tap SEQ
+expect lanes 7

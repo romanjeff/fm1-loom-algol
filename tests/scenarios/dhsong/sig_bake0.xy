@@ -1,0 +1,41 @@
+# sig SIG1 fix 1: a signature bake whose cycle has no pack hit (hip hop at 90 BPM, entropy 0: boom bap, no mapped lane in
+# its bars): track 1 baked, track 5 left on its pattern in the scene (nothing recorded: seq.c bake_land's BK_P5_REC), no
+# pattern from before kept, the pattern armed for the pack empty again (ui.c bake_scene_poll, bake_sig_back)
+#   t_nothing  BAKED; spat1.5 1, sigpre1 0, track 5's pattern 2 empty; no note held after stop
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+machset 1 1 entropy 0
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+listen
+# t_nothing
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+drumreset
+bars 3.75
+expect bakestate 2
+bars 4
+bars 0.0625
+wait 20
+expect drumhits5 0
+expect bakestate 0
+said BAKED
+expect machbaked1.1 2
+expect spat1.5 1
+expect sigpre1 0
+expect patsteps5.2 0
+tap PLAY
+wait 200
+expect seqheld 0

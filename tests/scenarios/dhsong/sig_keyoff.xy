@@ -1,0 +1,67 @@
+# sig SIG1 fix 3 (fix 2 re-review minors): a key recorded on track 5 before a signature bake arms and released after it
+# writes nothing into the copy's source (seq.c rec_key_off: no length while BAKE_SRC; it used to write the step's length
+# into the source at the release).
+#   t_key_on      a take latched on track 1 (count-in 1 bar); track 5's key 1 over MIDI (channel 5) once it records:
+#                 recorded into track 5's pattern 1 (a fifth step)
+#   t_key_off     the bake armed on track 1 with the key still down; released half a bar later: the patterns and the lanes
+#                 as at the arm (pmsame)
+#   t_landed      the bake lands; track 5 plays its copy
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 9 1 90
+step 5 1 3 8 100
+step 5 1 7 1 100
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+# t_key_on
+press REC
+tap PLAY
+release REC
+bars 1.27
+midiq 94:01:64
+wait 20
+expect patsteps5.1 5
+# t_key_off
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+pmark
+bars 0.5
+midiq 84:01:00
+wait 20
+expect pmsame 1
+expect bakestate 1
+expect patsteps5.1 5
+tap REC
+wait 20
+bars 8
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED
+expect spat1.5 2
+expect ppat5 2
+expect note 5 2 1 1
+expect note 5 2 3 8
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

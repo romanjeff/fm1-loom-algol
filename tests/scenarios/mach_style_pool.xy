@@ -1,0 +1,329 @@
+# needs: songlive
+# Song machine Task 16p (spec S18): each style a small pool of presets a part; the scene's seed (track 1's: the triple the
+# family is keyed on, so drums and sounds stay together) picks the member (ui.c sty_sound). Only the tracks still holding a
+# member of the style's pools follow (Task 8's rule: a page-2 pick is never overwritten). Host probes: stylepickS.T (the
+# track holds the pick its seed gives), sndmark + sndchgS (the scene's tracks whose sound changed since).
+# References (snd_ref_factory): knit 23091, finger bass 24598, round sub 7385.
+#   t_seed_pick     hip hop at 90 (boom bap / break: the style's pools): the scene's tracks hold their seed's picks
+#   t_two_seeds     track 1's seed 1101, then 6101 (the renders' pair): another member on at least one part; 1101 again:
+#                   the same picks
+#   t_reroll        REROLL SCENE: the sounds follow at once (the seed's picks); undo: the sounds as before; redo: again
+#   t_reroll_track  REROLL TRACK on track 2: track 1's seed unchanged, the sounds stay
+#   t_any_member    track 2 on another member of the pool (finger bass, round sub) as a follow left it (no hand bit:
+#                   machhandS.T 0): a new seed's pick replaces it
+#   t_hand_member   (fix 1, spec S18: a page-2 pick is never overwritten) round sub picked with page 2's KNOB 1 (away and
+#                   back: the knob's write), a member of the pool: machhand1.2 1; a new seed that picks finger bass (20), a
+#                   REROLL SCENE and its undo leave it
+#   t_hand_undo     (fix 1) the knob's pick undone: the bit and the sound before it (a seeded finger bass) back, and it
+#                   follows a seed again; redo: picked by hand again
+#   t_page2         track 2 on a sound no pool of the style has (knit): a reroll, a new seed, a style change (house) and
+#                   back leave it
+#   t_style_member  track 2 on a member of hip hop's pool as a follow left it, ALGO to house: house's pick; the same member
+#                   picked by hand (fix 1): house and back leave it
+#   t_new_scene     a black key's new scene (fresh seeds): its tracks hold its own seed's picks at once; the page-2 pick
+#                   copied with it stays
+#   t_member_mix    track 2 on round sub (hip hop's pool, not its first member): the style's mix, 110 -3 dB = 93
+#   t_bar           playing, a reroll mid-bar: the changed sounds (tracks 2-4 here) staged for the bar line, landed on it
+#                   (none late)
+#   t_seed_knob     (Task 16p) the Groove page's SEED (PRESET, track 1): seed 1101 to 1102 changes the bass's and the lead's
+#                   picks (styles_dump pool 0), and they follow; its undo: the seed and the sounds back
+#   t_excursion     (Task 16p) playing, the sounds following another family than the triple's (stylefollow 1 3: the Groove's
+#                   post of an excursion, trap's own pools at 90 BPM): a reroll's picks come from that family's pools
+#                   (ui.c style_sounds_reseed: the drums' family until the Groove posts another), not the triple's
+wait 300
+bpm 90
+listen
+tap HOME
+turn K1 1
+expect machmode 2
+wait 100
+# t_seed_pick
+expect machstyle1 0
+expect stylepick1.1 1
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+# t_two_seeds
+machset 1 1 seed 1101
+stylefollow 1
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+sndmark
+machset 1 1 seed 6101
+stylefollow 1
+expect stylefollowed 1
+expect sndchg1 >0
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+machset 1 1 seed 1101
+stylefollow 1
+expect sndchg1 0
+# t_reroll
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+sndmark
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+said REROLLED
+expect sndchg1 >0
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect sndchg1 0
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect sndchg1 >0
+press HOME
+tap REC
+release HOME
+wait 40
+expect sndchg1 0
+# t_reroll_track
+seedmark
+tap SEL
+row REROLL TRACK
+tap SEL
+wait 40
+expect seedchg1 1
+expect sndchg1 0
+# t_any_member (seed 2207 picks round sub for the bass here, 20 finger bass)
+expect machhand1.2 0
+machsnd 1 2 knit finger_bass
+machset 1 1 seed 2207
+stylefollow 1
+expect stylepick1.2 1
+expect machsnd1.2 7385
+machsnd 1 2 knit round_sub
+machset 1 1 seed 20
+stylefollow 1
+expect stylepick1.2 1
+expect machsnd1.2 24598
+machsnd 1 2 knit finger_bass
+machset 1 1 seed 2207
+stylefollow 1
+expect stylepick1.2 1
+expect machsnd1.2 7385
+expect machhand1.2 0
+# t_hand_member
+wait 1100
+turn K1 1
+turn K1 -1
+wait 40
+expect machsnd1.2 7385
+expect machhand1.2 1
+machset 1 1 seed 20
+stylefollow 1
+expect stylefollowed 1
+expect machsnd1.2 7385
+expect stylepick1.2 0
+expect stylepick1.3 1
+expect stylepick1.4 1
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+said REROLLED
+expect machsnd1.2 7385
+expect machhand1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect machseed1.1 20
+expect machsnd1.2 7385
+expect machhand1.2 1
+# t_hand_undo
+machset 1 2 hand 0
+machsnd 1 2 knit finger_bass
+wait 1100
+turn K1 1
+turn K1 -1
+wait 40
+expect machsnd1.2 24598
+expect machhand1.2 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect machsnd1.2 24598
+expect machhand1.2 0
+machset 1 1 seed 2207
+stylefollow 1
+expect machsnd1.2 7385
+expect stylepick1.2 1
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect machhand1.2 1
+expect machsnd1.2 24598
+machset 1 1 seed 20
+stylefollow 1
+machset 1 1 seed 2207
+stylefollow 1
+expect machsnd1.2 24598
+expect stylepick1.2 0
+machset 1 2 hand 0
+machsnd 1 2 knit finger_bass
+machset 1 1 seed 20
+stylefollow 1
+expect stylepick1.2 1
+# t_page2
+machsnd 1 2 knit knit
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+expect machsnd1.2 23091
+expect stylepick1.2 0
+machset 1 1 seed 6101
+stylefollow 1
+expect machsnd1.2 23091
+tap HOME
+expect page Mode
+wait 1100
+turn ALGO 3
+wait 100
+expect machstyle1 3
+expect machsnd1.2 23091
+wait 1100
+turn ALGO -3
+wait 100
+expect machstyle1 0
+expect machsnd1.2 23091
+# t_style_member
+machsnd 1 2 knit round_sub
+wait 1100
+turn ALGO 3
+wait 100
+expect machstyle1 3
+expect stylepick1.2 1
+expect machhand1.2 0
+wait 1100
+turn ALGO -3
+wait 100
+expect machstyle1 0
+expect stylepick1.2 1
+machsnd 1 2 knit round_sub
+machset 1 2 hand 1
+wait 1100
+turn ALGO 3
+wait 100
+expect machstyle1 3
+expect machsnd1.2 7385
+expect machhand1.2 1
+wait 1100
+turn ALGO -3
+wait 100
+expect machstyle1 0
+expect machsnd1.2 7385
+expect machhand1.2 1
+machset 1 2 hand 0
+# t_new_scene
+machsnd 1 2 knit knit
+tapkey b1
+wait 100
+expect machscenes 3
+expect stylepick2.1 1
+expect stylepick2.3 1
+expect stylepick2.4 1
+expect machsnd2.2 23091
+tapkey b0
+wait 300
+expect scene 1
+# t_member_mix
+machsnd 1 2 knit round_sub
+wait 100
+expect sndloaded2 7385
+expect par2.volume 93
+# t_bar (a reroll's seeds come from the simulated clock, the same each run: the wait keeps one whose picks change all
+# three parts, as the case needs; fix 1's cases above moved the clock)
+wait 10
+machsnd 1 2 knit finger_bass
+stylefollow 1
+tap PLAY
+bars 1.5
+sndmark
+tap HOME
+expect page Machine
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+expect sndchg1 3
+expect sndstage2 1
+expect sndstage3 1
+expect sndstage4 1
+bars 1
+expect sndstage2 0
+expect sndlate 0
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+tap PLAY
+# t_seed_knob
+wait 300
+expect playing 0
+machset 1 1 seed 1101
+stylefollow 1
+turn ALGO -1
+expect trk 1
+tap ARP
+turn SELECT 1
+expect page Groove_2
+wait 100
+sndmark
+seedmark
+turn PRESET 1
+wait 60
+said SEED
+expect seedchg1 1
+expect sndchg1 2
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+press HOME
+tap REC
+release HOME
+wait 1100
+expect seedchg1 0
+expect sndchg1 0
+# t_excursion
+tap HOME
+expect page Machine
+tap PLAY
+bars 1.2
+stylefollow 1 3
+expect stylefollowed 1
+expect stylefam1 3
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+seedmark
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+said REROLLED
+expect seedchg1 4
+expect stylefam1 3
+expect stylepick1.2 1
+expect stylepick1.3 1
+expect stylepick1.4 1
+bars 1
+expect sndlate 0
+tap PLAY

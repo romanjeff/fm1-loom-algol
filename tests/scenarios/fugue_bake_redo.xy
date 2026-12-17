@@ -1,0 +1,496 @@
+# needs: fuguelive
+# fg T16 fix2, on the fuguelive simulator: the round 11 re-review's n-1 and n-3 (ui.c fbake_save, fbake_keeps), and two
+# branches of the T15 fix's p-1 the review found unpinned (m-2: P6, P7), through the real controls. Set up as
+# fugue_bake_leak.xy: scene 1 a fugue scene from a blank project (KNOB 1: compose -> song -> fugue), THEME 2, the seeds
+# 1, 1037, 1074, 1111, 160 BPM, saved in slots 3 (a clean copy) and 2 before any bake (patsmark). Each bake is BAKE
+# FUGUE's window, landed into pattern 2 of the voices' tracks; "undone" is HOME + REC after it landed.
+#   t_failed_save_keeps  (n-1) a bake undone, played past the undo's line, stopped; SAVE with the flash failing: NOT
+#                        SAVED, and the redo is kept (fbredo 1) with its patterns' steps; REDO then bakes all four again
+#   t_failed_autosave    (n-1) the same through the autosave: the write fails, the redo and steps kept (still unsaved);
+#                        the flash back, the next autosave saves: the redo ended, the patterns empty, the project loaded
+#                        as if the bake never happened (patlanesame 1)
+#   t_failed_save_playing (n-1) a bake undone and saved inside the undo's bar while it plays, the flash failing: the redo
+#                        and steps kept, the voices baked until the line (the save's un-bakes waiting again), live after
+#                        it; REDO bakes them again at their cue
+#   t_claimed_save       (n-3) a bake undone past its line, its alto's pattern left with no step (the simulator writes
+#                        it: a voice that played nothing in the window), then a new BAKE FUGUE armed (the redo still
+#                        held): it takes another pattern on every voice's track, never the undone bake's (pattern 3);
+#                        a save while it waits ends the redo (pattern 2 emptied, its header as before: 16 steps) and the
+#                        new bake lands whole (pattern 3, 64 steps, notes on every voice)
+#   t_claimed_stage      (n-3, through undo_run) the same, the redo ended by a sound edit (ENV, KNOB 1 +1 -1: a stage of
+#                        its own) while the new bake waits: likewise
+#   t_load_forgets       (m-2, P6) a bake undone, then NEW THEME in the undo's bar (the undone bake's patterns still
+#                        play: emptied at their line), and a project loaded before that line whose patterns 2 hold steps
+#                        no scene plays: the load forgets the undone bake's patterns, so the loaded ones keep theirs
+#   t_rec_in_bar         (m-2, P7) a bake undone, then REC tapped inside the undo's bar (a momentary take on the
+#                        soprano's pattern playing, the bake's: a pattern stage of its own, its copy holding the baked
+#                        steps): at the line that pattern is emptied and the stage with it, so UNDO then has nothing to
+#                        undo (the baked steps never come back into a pattern nothing plays)
+#   t_fbd_claim          (round 12 m-1: fbake_keeps' fbd arm) a bake undone, its alto's pattern left with no step, and
+#                        the undo's stage replaced inside the undo's bar (ENV, KNOB 1 +1 -1) while the patterns still
+#                        play: they wait in fbd to be emptied at their line. A new BAKE FUGUE released in the millisecond
+#                        the line lands (SEL pressed 0.15 bar before, then patwait), before that frame's fbake_poll empties them: the alto's pattern 2 is
+#                        no longer playing, cued, named or baked and holds no step, so only the fbd arm keeps the new
+#                        bake off it (without it the bake arms into pattern 2 and the poll then empties it under the bake,
+#                        its header back to 16 steps: patlen2.2 64 / patlen2.3 16 here). Not equivalent: the main loop
+#                        reads a press (ui_frame's input(), host.c's input-only milliseconds) before its polls, and on
+#                        the unit the cue lands in the audio interrupt at any point of the loop
+# (m-2's P8, the "cued" arm of fbake_settle's wait, is not pinned: while an undone bake's pattern waits in fbd, its track's
+#  un-bake waits for the same line (it keeps the pattern) and the scene's pattern is the one before; no control cues the
+#  baked pattern without naming it in the scene (scene_pat_go), so the arm has no state of its own)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 160
+projnew
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+machset 1 1 seed 1
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+tap HOME
+expect page Machine
+projsave 3
+projsave 2
+patsmark
+expect patlen2.2 16
+# t_failed_save_keeps
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.4 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect fbredo 1
+bars 2
+expect machbaked1.1 0
+tap PLAY
+wait 300
+expect playing 0
+expect fbredo 1
+flash_fail 1
+tap SAVE
+wait 40
+said NOT SAVED
+expect fbredo 1
+expect dirty 1
+expect patsteps1.2 >0
+expect patsteps2.2 >0
+expect patsteps3.2 >0
+expect patsteps4.2 >0
+expect patlen1.2 64
+expect patlen4.2 64
+flash_fail 0
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 fugue bake
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+expect patsteps1.2 >0
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1
+# t_failed_autosave
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect fbredo 1
+bars 2
+tap PLAY
+wait 300
+expect playing 0
+flash_fail 1
+wait 3500
+expect dirty 1
+expect fbredo 1
+expect patsteps1.2 >0
+expect patsteps2.2 >0
+expect patsteps3.2 >0
+expect patsteps4.2 >0
+expect patlen1.2 64
+flash_fail 0
+wait 3500
+expect dirty 0
+expect fbredo 0
+expect patsteps1.2 0
+expect patsteps2.2 0
+expect patsteps3.2 0
+expect patsteps4.2 0
+expect patlen1.2 16
+projload 2
+wait 400
+expect patlanesame 1
+expect machbaked1.1 0
+expect machbaked1.4 0
+expect fbredo 0
+# t_failed_save_playing
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect fbredo 1
+expect playing 1
+expect machbaked1.1 2
+flash_fail 1
+tap SAVE
+wait 40
+said NOT SAVED
+flash_fail 0
+expect playing 1
+expect fbredo 1
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+expect patsteps1.2 >0
+expect patsteps2.2 >0
+expect patsteps3.2 >0
+expect patsteps4.2 >0
+bars 1
+expect machbaked1.1 0
+expect machbaked1.2 0
+expect machbaked1.3 0
+expect machbaked1.4 0
+expect fbredo 1
+expect patsteps1.2 >0
+expect patsteps4.2 >0
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 fugue bake
+bars 2
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+tap PLAY
+wait 300
+expect playing 0
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1
+# t_claimed_save
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.2 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 2
+expect machbaked1.2 0
+expect fbredo 1
+expect patsteps2.2 >0
+patclear 2 2
+expect patsteps2.2 0
+expect patlen2.2 64
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+expect bakestate 1
+expect fbredo 1
+expect patlen2.3 64
+projsave 2
+expect fbredo 0
+expect bakestate 1
+expect patsteps1.2 0
+expect patsteps2.2 0
+expect patlen2.2 16
+expect patlen1.3 64
+expect patlen2.3 64
+bars 40
+lastsaid BAKED|the fugue
+expect machbaked1.1 3
+expect machbaked1.2 3
+expect machbaked1.3 3
+expect machbaked1.4 3
+expect patlen2.3 64
+expect patsteps1.3 >0
+expect patsteps2.3 >0
+expect patsteps3.3 >0
+expect patsteps4.3 >0
+expect patsteps2.2 0
+expect patlen2.2 16
+tap PLAY
+wait 300
+expect playing 0
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1
+# t_claimed_stage
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.2 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 2
+expect fbredo 1
+patclear 2 2
+expect patsteps2.2 0
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+expect bakestate 1
+expect fbredo 1
+tap ENV
+turn K1 1
+turn K1 -1
+wait 10
+tap HOME
+expect page Machine
+expect fbredo 0
+expect bakestate 1
+expect patsteps2.2 0
+expect patlen2.2 16
+expect patlen2.3 64
+bars 40
+lastsaid BAKED|the fugue
+expect machbaked1.1 3
+expect machbaked1.2 3
+expect machbaked1.4 3
+expect patlen2.3 64
+expect patsteps2.3 >0
+expect patsteps4.3 >0
+tap PLAY
+wait 300
+expect playing 0
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1
+# t_load_forgets: slot 1 a project whose patterns 2 hold a step each that no scene plays
+step 1 2 1 60
+step 2 2 1 62
+step 3 2 1 64
+step 4 2 1 48
+projsave 1
+projload 2
+wait 400
+expect patlanesame 1
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+tap SEL
+row NEW THEME
+tap SEL
+wait 40
+lastsaid NEW THEME|exposition
+expect fbredo 0
+expect playing 1
+expect patsteps1.2 >0
+projload 1
+wait 400
+expect playing 0
+expect patsteps1.2 1
+expect patsteps2.2 1
+expect patsteps3.2 1
+expect patsteps4.2 1
+wait 400
+expect patsteps1.2 1
+expect patsteps4.2 1
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1
+# t_rec_in_bar
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect fbredo 1
+expect machbaked1.1 2
+expect trk 1
+tap REC
+wait 40
+expect fbredo 0
+expect ppat1 2
+bars 1
+expect ppat1 1
+expect machbaked1.1 0
+expect patsteps1.2 0
+expect patlen1.2 16
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid NOTHING TO UNDO|
+expect machbaked1.1 0
+expect patsteps1.2 0
+bars 1
+expect machbaked1.1 0
+expect patsteps1.2 0
+tap PLAY
+wait 300
+expect playing 0
+# t_fbd_claim
+projload 3
+wait 400
+expect patlanesame 1
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.2 2
+bars 0.25
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect fbredo 1
+expect ppat2 2
+patclear 2 2
+expect patsteps2.2 0
+tap ENV
+turn K1 1
+turn K1 -1
+wait 10
+tap HOME
+expect page Machine
+expect fbredo 0
+expect playing 1
+expect ppat2 2
+expect fbdpat2 2
+expect fbdpat1 2
+tap SEL
+row BAKE FUGUE
+bars 0.6
+expect ppat2 2
+press SEL
+patwait 2 1
+expect fbdpat2 2
+expect machbaked1.2 0
+release SEL
+wait 40
+said BAKE AT BAR
+expect bakestate 1
+expect fbdpat2 0
+expect patlen2.3 64
+expect patlen2.2 16
+expect patsteps2.2 0
+bars 40
+lastsaid BAKED|the fugue
+expect machbaked1.1 3
+expect machbaked1.2 3
+expect machbaked1.3 3
+expect machbaked1.4 3
+expect patlen2.3 64
+expect patsteps2.3 >0
+expect patlen2.2 16
+expect patsteps2.2 0
+tap PLAY
+wait 300
+expect playing 0
+projload 3
+wait 400
+projsave 2
+expect patlanesame 1

@@ -1,0 +1,629 @@
+# t_photo_pics (ps P8; the photo-live simulator: run_tests.sh's live loop runs a "# sim: photolive" scenario on
+# ${LN}_photolive_host): the four PhotoSynthesis pictures (app/packpic.c pic_pack, layout A of each: the owner's
+# checkpoint 2) on the Engine page of a kit key whose model is a photo one, in place of the pads. Each model at rest and
+# mid-event: a different frame (sigmark / expect sigdiff: the main band's hash; fbmark / expect fbdiff: its pixels);
+# the work a frame does is bounded (packwork: the pixels blended, at most 6,000; packfill: the pixels filled) at each
+# model's densest (the mock-ups' densest: the leaf's iris, the bulb's sparks, every knob at 127; and, fix 1, the true
+# worst: the leaf with mirror 127 at a slow speed, 4,426 (ps-sh2's camera pictures, F2 + L2: 4,539), and the bulb's
+# onset with pop and fizz 127, 4,245, each frame sampled; the shutter's frames pinned: photo_shutter_cams.xy);
+# the advance's frame counter counts the hits (packhits: a new voice +1; the tap that selects the key is the
+# first) past 255 onsets and says E after 36, its lever clear of its digits (packclear); a picture keeps its last pose for
+# its tail after the voice ends (the shutter's close, the lever's spring, the rewind's hung leader); the rewind's crank turns on
+# past the voice's 255 onsets (packev: unwrapped; packpose: the crank's angle in 1/1024 turns, unwrapped); the clock
+# (package: the ms since the onsets last rose) and the counter start afresh on a (trk, key) change; large type renders
+# and the pad grid's labels are not cut (the layout audit fails the run on a clipped or overlapping label).
+# sim: photolive
+wait 300
+expect trk 1
+tap EDIT
+expect page Engine
+param 1 d1.model 68
+param 1 d2.model 69
+param 1 d3.model 70
+param 1 d4.model 71
+param 1 d4.mode 1
+# ---- shutter, variant A: an SLR at 1/60 (speed 48, focal plane 110, mirror 90, pitch 64, drive 48, sync off)
+param 1 d1.k1 48
+param 1 d1.k2 110
+param 1 d1.k3 90
+param 1 d1.k4 64
+param 1 d1.k5 48
+param 1 d1.k6 0
+param 1 d1.k7 0
+param 1 d1.k8 0
+tapkey b0
+wait 2600
+expect packev 0
+expect packpose 0
+expect packwork <6000
+shot shutter_rest.png
+sigmark
+fbmark
+key b0 down
+pkwait 1 0 255 0
+wait 30
+expect sigdiff 1
+expect fbdiff 1
+expect packpose >0
+shot shutter_mid.png
+# (fix 1, finding 4: at 1/60 b comes 40 ms + e after a, before the 120 ms slow-motion travel ends: the first curtain
+# goes on from where it was, not to gone)
+pkwait 2 0 255 0
+expect packpose >60
+expect packpose <200
+# (and the gate opens fully before the second curtain follows: 48 ms on, 228/256)
+wait 56
+expect packpose >200
+key b0 up
+wait 2600
+# the fast speed's slit (1/1000)
+param 1 d1.k1 0
+key b0 down
+pkwait 2 0 255 0
+wait 20
+expect packwork <6000
+shot shutter_fast.png
+key b0 up
+wait 2600
+# the densest: the rangefinder's leaf (1/250, leaf 20, no mirror), its iris opening
+param 1 d1.k1 26
+param 1 d1.k2 20
+param 1 d1.k3 0
+param 1 d1.k4 72
+key b0 down
+pkwait 2 0 255 0
+wait 40
+expect packwork <6000
+expect packfill <28800
+shot shutter_alt.png
+# (fix 1, finding 3: the iris closes after the voice ends, ~48 ms after b; it snapped shut)
+wait 40
+expect packpose >0
+expect packpose <200
+shot shutter_alt_close.png
+key b0 up
+wait 2600
+# (fix 1, finding 4: the leaf at 1/125: a and b in one frame, a new voice: its a-to-b gap 0, not the time since the last
+# voice: the iris opens from shut, 0 or 44; four presses at four offsets within a frame, so that a and b share the
+# voice's first frame in some)
+param 1 d1.k1 37
+key b0 down
+pkwait 2 0 255 0
+expect packpose <100
+key b0 up
+wait 600
+key b0 down
+pkwait 2 0 255 0
+expect packpose <100
+key b0 up
+wait 604
+key b0 down
+pkwait 2 0 255 0
+expect packpose <100
+key b0 up
+wait 608
+key b0 down
+pkwait 2 0 255 0
+expect packpose <100
+key b0 up
+wait 612
+key b0 down
+pkwait 2 0 255 0
+wait 20
+expect packpose >0
+key b0 up
+wait 2600
+param 1 d1.k1 127
+param 1 d1.k2 127
+param 1 d1.k3 127
+param 1 d1.k4 127
+param 1 d1.k5 127
+param 1 d1.k6 127
+param 1 d1.k7 127
+param 1 d1.k8 127
+key b0 down
+pkwait 1 0 255 0
+wait 120
+expect packwork <6000
+expect packfill <28800
+shot shutter_max.png
+key b0 up
+wait 2600
+# (fix 1, finding 2: the densest shutter: the leaf, mirror 127, a slow speed (110); each frame of its first 160 ms)
+param 1 d1.k1 110
+param 1 d1.k2 0
+param 1 d1.k3 127
+param 1 d1.k4 127
+param 1 d1.k5 0
+param 1 d1.k6 0
+param 1 d1.k7 0
+param 1 d1.k8 0
+key b0 down
+pkwait 1 0 255 0
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+shot shutter_dense.png
+key b0 up
+wait 2600
+# ---- flash, variant A: the speedlight (whine 96, recharge 77: 1.2 s, pop 80, fizz 0, pitch 64, sync off). Its key chosen with
+# the PRESET encoder (no hit): the clock and the counter start afresh
+param 1 d2.k1 96
+param 1 d2.k2 77
+param 1 d2.k3 80
+param 1 d2.k4 0
+param 1 d2.k5 64
+param 1 d2.k6 0
+param 1 d2.k7 0
+param 1 d2.k8 0
+turn PRESET 1
+wait 300
+expect packev 0
+expect packhits 0
+expect package 1023
+expect packwork <6000
+shot flash_rest.png
+sigmark
+fbmark
+key b1 down
+pkwait 1 0 255 0
+key b1 up
+wait 30
+expect sigdiff 1
+expect fbdiff 1
+expect packhits 1
+expect package <200
+expect packwork <6000
+shot flash_pop.png
+pkwait 1 90 160 0
+expect packpose >80
+expect packpose <170
+shot flash_mid.png
+wait 1500
+expect packhits 1
+# (trk, key) changed (the PRESET encoder, no hit) within the flash's second: its clock and its counter start afresh
+key b1 down
+pkwait 1 0 255 0
+key b1 up
+wait 60
+expect packhits 2
+expect package <200
+turn PRESET 1
+wait 100
+expect packev 0
+expect packhits 0
+expect package 1023
+turn PRESET -1
+wait 100
+expect package 1023
+# (fix 1, findings 1 and 6: a voice running when its key is selected is one hit, as pq.on takes its onsets)
+expect packhits 1
+wait 1500
+# the densest: the flashbulb (whine 0), its sparks
+param 1 d2.k1 0
+param 1 d2.k3 100
+param 1 d2.k4 90
+param 1 d2.k5 58
+key b1 down
+pkwait 1 0 255 0
+key b1 up
+wait 120
+expect packwork <6000
+expect packfill <28800
+shot flash_alt.png
+wait 1500
+# (fix 1, finding 2: the densest flash: the bulb, pop and fizz 127, its onset frame and the frames after)
+param 1 d2.k3 127
+param 1 d2.k4 127
+key b1 down
+pkwait 1 0 255 0
+key b1 up
+expect packwork <6000
+shot flash_dense.png
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 1500
+param 1 d2.k1 127
+param 1 d2.k2 127
+param 1 d2.k3 127
+param 1 d2.k4 127
+param 1 d2.k5 127
+param 1 d2.k6 127
+param 1 d2.k7 127
+param 1 d2.k8 127
+key b1 down
+pkwait 1 0 255 0
+key b1 up
+wait 20
+expect packwork <6000
+expect packfill <28800
+shot flash_max.png
+wait 2600
+# ---- film advance, variant A: the thumb lever (length 56: 14 clicks and the clack, rate 64: ~35 a second, spring 80,
+# pitch 64, no winder, sync off)
+param 1 d3.k1 56
+param 1 d3.k2 64
+param 1 d3.k3 80
+param 1 d3.k4 64
+param 1 d3.k5 0
+param 1 d3.k6 0
+param 1 d3.k7 0
+param 1 d3.k8 0
+turn PRESET 1
+wait 300
+expect packhits 0
+expect packpose 0
+expect packwork <6000
+shot advance_rest.png
+sigmark
+fbmark
+key b2 down
+pkwait 7 0 255 0
+expect sigdiff 1
+expect fbdiff 1
+expect packpose >60
+expect packhits 1
+shot advance_mid.png
+# (fix 1, finding 3: the lever springs back for 160 ms after the clack; the voice ends ~96 ms after it and the lever
+# snapped home)
+pkwait 15 0 255 0
+wait 110
+expect packev 15
+expect packpose >0
+shot advance_spring.png
+key b2 up
+wait 1500
+# the frame counter: a hit a frame, past 255 onsets (every knob 127: 24 clicks and the clack, 25 onsets a hit; 11 hits
+# 275), E after 36
+param 1 d3.k1 127
+param 1 d3.k2 127
+param 1 d3.k3 127
+param 1 d3.k4 127
+param 1 d3.k5 127
+param 1 d3.k6 0
+key b2 down
+pkwait 24 0 255 0
+expect packwork <6000
+expect packfill <28800
+shot advance_max.png
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+expect packhits 11
+expect packev 0
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+expect packhits 36
+# (fix 1, finding 5: at rest the lever and its knob clear of the counter's digits, normal and large type)
+expect packclear 1
+large 1
+wait 100
+expect packclear 1
+shot advance_large_36.png
+large 0
+wait 100
+fbmark
+key b2 down
+key b2 up
+wait 1100
+expect packhits 37
+expect fbdiff 1
+shot advance_E.png
+# (E from 37 on: the 38th hit's rest frame the 37th's)
+fbmark
+key b2 down
+key b2 up
+wait 1100
+expect packhits 38
+expect fbdiff 0
+# the winder (variant B: length 21, rate 117, spring 30, pitch 75, motor 90)
+param 1 d3.k1 21
+param 1 d3.k2 117
+param 1 d3.k3 30
+param 1 d3.k4 75
+param 1 d3.k5 90
+key b2 down
+pkwait 5 0 255 0
+expect packwork <6000
+shot advance_alt.png
+key b2 up
+wait 1500
+# (fix 1, findings 1 and 6: a tap that selects the advance's key and plays it is its first hit, whichever frame its onset
+# lands in: four taps from other photo keys, at four offsets within a frame; then three more hits)
+tapkey b0
+wait 1500
+tapkey b2
+wait 1500
+expect packhits 1
+tapkey b1
+wait 1504
+tapkey b2
+wait 1500
+expect packhits 1
+tapkey b3
+wait 1508
+tapkey b2
+wait 1500
+expect packhits 1
+tapkey b0
+wait 1512
+tapkey b2
+wait 1500
+expect packhits 1
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+key b2 down
+key b2 up
+wait 1100
+expect packhits 4
+# ---- roll rewind, variant A: the hand crank, held (rate 49: 1.6 turns a second, sync off,
+# friction 80, release 100, no motor, wobble 30, pitch 64)
+param 1 d4.k1 49
+param 1 d4.k2 0
+param 1 d4.k3 80
+param 1 d4.k4 100
+param 1 d4.k5 0
+param 1 d4.k6 30
+param 1 d4.k7 64
+param 1 d4.k8 0
+turn PRESET 1
+wait 300
+expect packev 0
+expect packwork <6000
+shot rewind_rest.png
+sigmark
+fbmark
+key b3 down
+pkwait 3 0 255 0
+expect sigdiff 1
+expect fbdiff 1
+expect packpose >1023
+shot rewind_mid.png
+sigmark
+key b3 up
+wait 40
+expect sigdiff 1
+expect packwork <6000
+shot rewind_zip.png
+# (fix 1, finding 3: after the zip the leader hangs until the next hit or a (trk, key) change; the strip came back at
+# ~176 ms)
+wait 160
+expect fbdiff 1
+wait 700
+expect fbdiff 1
+expect packev >0
+shot rewind_hung.png
+wait 2600
+# past the voice's 255 onsets: held at sync's fastest division; the crank keeps turning (its angle from the unwrapped
+# onsets: 269 half-turns are 137,728 / 1024 turns; a count stopped at 255 would leave it under 130,560)
+param 1 d4.k1 127
+param 1 d4.k2 1
+key b3 down
+pkwait 270 0 60 0 15000
+expect packev >269
+expect packpose >137727
+sigmark
+pkwait 285 0 60 0 3000
+expect packev >284
+expect packpose >145407
+expect sigdiff 1
+key b3 up
+wait 2600
+param 1 d4.k1 127
+param 1 d4.k2 127
+param 1 d4.k3 127
+param 1 d4.k4 127
+param 1 d4.k5 127
+param 1 d4.k6 127
+param 1 d4.k7 127
+param 1 d4.k8 127
+key b3 down
+pkwait 30 0 255 0
+expect packwork <6000
+expect packfill <28800
+shot rewind_max.png
+key b3 up
+wait 2600
+# ---- the pad grid with the four photo keys (a non-photo key selected): shutr / flash / adv / rwnd
+tapkey b4
+wait 2600
+shot pads.png
+# ---- large type: each picture mid-event, and the pad grid (shtr / flsh / adv / rwnd)
+large 1
+param 1 d1.k1 48
+param 1 d1.k2 110
+param 1 d1.k3 90
+param 1 d1.k4 64
+param 1 d1.k5 48
+param 1 d1.k6 0
+param 1 d1.k7 0
+param 1 d1.k8 0
+tapkey b0
+wait 2600
+key b0 down
+pkwait 1 0 255 0
+wait 30
+expect packwork <6000
+shot shutter_large.png
+key b0 up
+wait 2600
+param 1 d2.k1 96
+param 1 d2.k2 77
+param 1 d2.k3 80
+param 1 d2.k4 0
+param 1 d2.k5 64
+param 1 d2.k6 0
+param 1 d2.k7 0
+param 1 d2.k8 0
+tapkey b1
+wait 2600
+key b1 down
+pkwait 1 90 160 0
+key b1 up
+expect packwork <6000
+shot flash_large.png
+wait 2600
+param 1 d3.k1 56
+param 1 d3.k2 64
+param 1 d3.k3 80
+param 1 d3.k4 64
+param 1 d3.k5 0
+tapkey b2
+wait 2600
+key b2 down
+pkwait 7 0 255 0
+expect packwork <6000
+shot advance_large.png
+key b2 up
+wait 2600
+param 1 d4.k1 49
+param 1 d4.k2 0
+param 1 d4.k3 80
+param 1 d4.k4 100
+param 1 d4.k5 0
+param 1 d4.k6 30
+param 1 d4.k7 64
+param 1 d4.k8 0
+tapkey b3
+wait 2600
+key b3 down
+pkwait 3 0 255 0
+expect packwork <6000
+shot rewind_large.png
+key b3 up
+wait 2600
+tapkey b4
+wait 2600
+shot pads_large.png
+large 0

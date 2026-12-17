@@ -1,0 +1,1 @@
+budget_pct=8.0 hit_factor=3.0 block_frames=256 bpm=300 core_mhz=320 note_cycles=27000 tick_cycles=842 tick_cold=2.0

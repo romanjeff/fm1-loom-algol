@@ -1,0 +1,135 @@
+# needs: song
+# Song machine Task 6 (spec S1, S2, S13): HOME page 1 (mode, key, scale, BPM) in every build, the arranger and song
+# screens on SEQ pages 3 and 4, the page groups through the mode (pages.c grp_page). The machine mode's own routes (the
+# mode encoder offering song, the walks there) are home_pages_live.xy's, on the simulator with the song machine live:
+#   t_home_walk     compose: the first HOME press lands on page 1; HOME presses walk Mode -> Arrange -> Song -> Mode;
+#                   SELECT the same
+#   t_home_back     HOME from another button returns to the HOME page used last (Arrange, after SEQ), in one press
+#   t_seq_walk      compose: SEQ's pages Steps -> Bar -> Arrange -> Song (SELECT); a shared page keeps the group it was
+#                   entered from (SELECT back from SEQ's Arrange: Bar)
+#   t_key_scale     page 1's E2 / E3: the conductor's key and scale, written into every scene (the project's: 1, 11, 12, 32)
+#   t_key_undo      a key turn undone (HOME + REC): every scene and the conductor back, said as "key and scale" (Task 6b);
+#                   redo: the new key again
+#   t_bpm           page 1's E4: the project tempo
+#   t_mode_held     the mode encoder offers compose only while the song machine is held back (SONG_LIVE 0: G6)
+#   t_mode_keeps    compose -> song -> compose through the mode's writer (mach_mode_set, past the encoder's offer: the
+#                   seam Task 13's prompt sits in): the pattern store and the machine block byte-equal (S2)
+#   t_frames        page 1's frame (large type: home_pages_large.xy)
+wait 300
+bpm 120
+# t_home_walk
+tap HOME
+expect page Mode
+tap HOME
+expect page Arrange
+tap HOME
+expect page Song
+tap HOME
+expect page Mode
+turn SELECT 1
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn SELECT 1
+expect page Mode
+# t_home_back
+tap HOME
+expect page Arrange
+tap SEQ
+expect page Steps
+tap HOME
+expect page Arrange
+tap EDIT
+tap HOME
+expect page Arrange
+turn SELECT -1
+expect page Mode
+# t_seq_walk
+tap SEQ
+expect page Steps
+turn SELECT 1
+expect page Bar
+turn SELECT 1
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn SELECT 1
+expect page Steps
+turn SELECT -2
+expect page Arrange
+turn SELECT -1
+expect page Bar
+turn SELECT 1
+expect page Arrange
+tap HOME
+expect page Mode
+# t_key_scale
+expect scene12.key 0
+expect scene32.scale 0
+turn K2 2
+expect par9.e2 2
+expect scene1.key 2
+expect scene11.key 2
+expect scene12.key 2
+expect scene32.key 2
+turn K3 1
+expect par9.e3 1
+expect scene1.scale 1
+expect scene12.scale 1
+expect scene32.scale 1
+turn K2 -2
+expect par9.e2 0
+expect scene11.key 0
+expect scene32.key 0
+# t_key_undo
+wait 1100
+turn K2 5
+expect par9.e2 5
+expect scene32.key 5
+press HOME
+tap REC
+release HOME
+drawnclear
+drawn KEY_AND_SCALE
+notdrawn SONG_AND_SCENES
+expect par9.e2 0
+expect scene1.key 0
+expect scene11.key 0
+expect scene32.key 0
+expect scene1.scale 1
+press HOME
+tap PLAY
+release HOME
+drawnclear
+drawn KEY_AND_SCALE
+notdrawn SONG_AND_SCENES
+expect par9.e2 5
+expect scene1.key 5
+expect scene32.key 5
+turn K2 -5
+expect par9.e2 0
+# t_bpm
+turn K4 3
+expect tempo 123
+turn K4 -3
+expect tempo 120
+# t_mode_held
+turn K1 1
+expect machmode 0
+turn K1 2
+expect machmode 0
+drawnclear
+drawn compose
+# t_frames (compose, key C, scale 1, 120 BPM; its large type half: home_pages_large.xy, since Task 18 Deep Hauser runs this
+# one and has no large type)
+expect fbhash 7f176696
+shot mode.png
+# t_mode_keeps
+machnew 1
+patsmark
+modeset 2
+expect machmode 2
+expect machscenes 1
+modeset 0
+expect machmode 0
+expect patssame 1

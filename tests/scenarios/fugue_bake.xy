@@ -1,0 +1,149 @@
+# needs: fuguelive
+# Fugue Task 13 (the plan's BAKE FUGUE; the design's Q8), on the fuguelive simulator. HOME page 2's SEL in a fugue scene
+# offers BAKE FUGUE: every live fugue voice (S A T B, tracks 1-4) is recorded together over the next window, a
+# development cycle's slots 5-6 at THEME 2 (5-8 at THEME 1): 4 bars, each voice into a free pattern of its track; "BAKE
+# AT BAR n" until it starts (n the scene's bar); at the line that closes it every voice is baked, one undo stage. The
+# probes (app/host.c): bakestate (seq.h BK_*), bakemask (the voices armed), bakebar (the bar the UI said),
+# machbakedS.T, pltypeT, notelogpair / notelogpairsame, stamped / unstamped, brainmark / brainmoved.
+#   t_bake_row        the row: BAKE FUGUE ("4 voices") on page 2's SEL, drawn
+#   t_bake_stopped    stopped: refused, "PLAY FIRST" (nothing armed)
+#   t_bake            playing, pressed in bar 2: "BAKE AT BAR 17" (THEME 2 auto: the exposition 8 bars, the cycle's slot
+#                     5 from bar 17), all four voices armed; bars 17-20 recorded, every voice baked at bar 21's line
+#                     (its pattern 2, the player off); bars 21-24, the baked patterns, the same notes at the same ticks as
+#                     bars 17-20 live (notelogpairsame); every baked step stamped TONALITY 0
+#   t_bake_follow     FOLLOW 1 after the bake (accepted for v1): the conductor still moves under the baked voices (the
+#                     soprano's chords, the bar table's: fugue_glue.c fug_harmony)
+#   t_bake_undo       one undo: all four voices live again (at the bar), the fugue's player in force; redo: baked again
+#   t_unbake_track    the player knob on one baked voice (the alto): it alone is live again, the fugue (the per-track
+#                     un-bake)
+#   t_bake_full       then the alto (the one live voice) with all 8 of its patterns holding steps: PATTERNS FULL, nothing
+#                     changes
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 120
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machpl1.4 13
+# t_bake_row
+tap HOME
+expect page Machine
+expect trk 1
+tap SEL
+expect listopen 1
+expect listhas fugue 1
+expect listhas BAKE_FUGUE 1
+drawnclear
+wait 60
+drawn BAKE_FUGUE
+drawn 4_voices
+tap HOME
+expect listopen 0
+# t_bake_stopped
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid PLAY FIRST|it bakes 4 bars
+expect bakestate 0
+# t_bake
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid BAKE AT BAR|17
+expect bakestate 1
+expect bakemask 15
+expect bakebar 17
+notelogpair 17 21 4 1234
+bars 20
+expect bakestate 0
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+expect pltype1 0
+expect pltype4 0
+bars 4
+expect notelogpair >8
+expect notelogpairsame 1
+expect stamped 1 2 >2
+expect unstamped 1 2 0
+expect stamped 2 2 >2
+expect unstamped 2 2 0
+expect stamped 3 2 >2
+expect unstamped 3 2 0
+expect stamped 4 2 >2
+expect unstamped 4 2 0
+# t_bake_follow
+brainmark
+bars 1
+expect brainmoved 1
+# t_bake_undo
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 1
+expect machbaked1.1 0
+expect machbaked1.2 0
+expect machbaked1.3 0
+expect machbaked1.4 0
+expect pltype1 13
+expect pltype4 13
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 fugue bake
+bars 1
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+expect pltype2 0
+# t_unbake_track
+turn ALGO 1
+expect trk 2
+turn K2 1
+bars 1
+expect machbaked1.2 0
+expect machbaked1.1 2
+expect machbaked1.3 2
+expect pltype2 13
+# t_bake_full (only the alto live now: its 8 patterns all hold steps)
+step 2 1 1 60
+step 2 2 1 60
+step 2 3 1 60
+step 2 4 1 60
+step 2 5 1 60
+step 2 6 1 60
+step 2 7 1 60
+step 2 8 1 60
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid PATTERNS FULL|T2
+expect bakestate 0
+expect machbaked1.2 0
+expect machbaked1.1 2
+tap PLAY
+wait 300
+expect playing 0

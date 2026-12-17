@@ -1,0 +1,33 @@
+# needs: song,largetype
+# Song machine Task 7: HOME page 2 (the machine page) in large type, through the layout audit: the strip with a scene cued
+# ("next"), ALGO's track alone under it; and a scene that is not a machine scene
+wait 300
+bpm 120
+machnew 1
+machnew 2
+machmode 2
+large 1
+tap HOME
+tap HOME
+expect page Machine
+turn ALGO 1
+expect trk 2
+wait 60
+drawn bass
+tap PLAY
+bars 0.25
+cue 2
+wait 60
+drawnclear
+wait 60
+drawn next
+shot page2_large.png
+tap PLAY
+wait 200
+scene 5
+wait 60
+drawn not_a_machine_scene
+shot page2_none_large.png
+large 0
+wait 60
+shot page2_none.png

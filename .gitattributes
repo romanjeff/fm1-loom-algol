@@ -1,0 +1,2 @@
+# the build hashes these files: every checkout keeps their bytes (no line-ending changes, Windows included)
+* -text

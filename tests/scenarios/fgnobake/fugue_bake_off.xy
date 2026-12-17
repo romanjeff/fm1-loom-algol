@@ -1,0 +1,39 @@
+# Fugue Task 13, the plan's cut 2 (LOOM_FUGUE_BAKE=0: MOD_FUGUE_BAKE 0), on the fuguelive simulator built so
+# (tests/run_tests.sh host-build-fgnobake): a fugue scene's page 2 offers no BAKE FUGUE (NEW THEME as ever), and the
+# fugue plays as it does with it
+#   t_no_bake_row   fugue mode, page 2's SEL: the "fugue" heading and NEW THEME, no BAKE FUGUE row; bakemask is not a
+#                   probe of this build (no such field)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 120
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect machmode 1
+expect machpl1.4 13
+tap HOME
+expect page Machine
+tap SEL
+expect listopen 1
+expect listhas fugue 1
+expect listhas NEW_THEME 1
+expect listhas BAKE_FUGUE 0
+tap HOME
+tap PLAY
+bars 2
+expect playing 1
+expect fgfb >0
+expect bakestate 0
+tap PLAY
+wait 300
+expect playing 0

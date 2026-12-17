@@ -1,0 +1,167 @@
+# needs: fuguelive
+# up R1 fix (review I): HOME + REC takes a scene made by a black key back, but its cue stayed: at the bar line the machine
+# went to the scene no longer there, silent, and a save kept the project on it. The cue goes with the scene now (ui.c
+# do_undo, as CLEAR SCENE's). RED on 8c02d3a.
+#   t_song / t_fugue   playing, a new scene, undo before the bar: scene 1 plays on, and after a save and a power cycle
+#   t_stop             a stop before the bar, undo, PLAY: scene 1
+#   t_other            the scene cued not the one undone: its cue stays
+#   t_compose          a white key on Arrange in compose: the same
+#   t_mixed            scene 2 a compose scene, taken into the song (THIS PROJECT), its black key makes it a machine scene: the
+#                      undo leaves the compose scene, no machine scene: the cue goes too
+wait 300
+listen
+tap HOME
+expect page Mode
+# t_song
+turn K1 1
+expect machmode 2
+tap PLAY
+bars 1.25
+tapkey b1
+wait 40
+expect cued 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machscenes 1
+expect cued 0
+bars 1
+drumreset
+heardreset
+wait 6000
+expect scene 1
+expect drumhits1 >0
+expect heardvoices >0
+# t_stop
+bars 0.25
+tapkey b1
+wait 40
+expect cued 2
+tap PLAY
+wait 300
+press HOME
+tap REC
+release HOME
+wait 100
+expect machscenes 1
+drumreset
+tap PLAY
+wait 6000
+expect scene 1
+expect drumhits1 >0
+tap PLAY
+wait 300
+tap SAVE
+wait 100
+bootload 1
+wait 300
+expect scene 1
+drumreset
+tap PLAY
+wait 6000
+expect drumhits1 >0
+tap PLAY
+wait 300
+# t_other (scene 2 made and in force, scene 1 cued, then an undo of scene 2's making: 1 is still there)
+tap HOME
+expect page Mode
+tapkey b1
+wait 100
+expect scene 2
+tap PLAY
+bars 0.25
+tapkey b0
+wait 40
+expect cued 1
+press HOME
+tap REC
+release HOME
+wait 40
+expect cued 1
+bars 1
+expect scene 1
+tap PLAY
+wait 300
+# t_fugue
+projnew
+wait 100
+projput 1
+expect page Mode
+turn K1 1
+turn K1 1
+expect machmode 1
+tap PLAY
+bars 1.25
+tapkey b1
+wait 40
+expect cued 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect cued 0
+bars 1
+heardreset
+wait 8000
+expect scene 1
+expect heardvoices >0
+tap PLAY
+wait 300
+# t_compose
+projnew
+wait 100
+projput 1
+step 5 1 1 60 100
+tap HOME
+expect page Arrange
+tap PLAY
+bars 0.25
+tapkey w1
+wait 40
+expect cued 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect cued 0
+bars 1.5
+expect scene 1
+tap PLAY
+wait 300
+# t_mixed
+projnew
+wait 100
+projput 1
+step 5 1 1 60 100
+expect page Arrange
+tapkey w1
+wait 100
+expect scene 2
+tapkey w0
+wait 100
+expect scene 1
+tap HOME
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 100
+expect machmode 2
+expect machscenes 1
+tap PLAY
+bars 0.25
+tapkey b1
+wait 40
+expect machscenes 3
+expect cued 2
+press HOME
+tap REC
+release HOME
+wait 40
+expect machscenes 1
+expect cued 0
+tap PLAY
+wait 300

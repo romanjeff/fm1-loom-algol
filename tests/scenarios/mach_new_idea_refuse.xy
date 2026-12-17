@@ -1,0 +1,59 @@
+# needs: songlive
+# Song machine Task 13 fix 2 (review I1, I2):
+#   t_not_blank   a project with no step but a player on a track, or a lock lane, is not blank: the question (and
+#                 THIS PROJECT leaves its scale); only a project with none of these goes straight in
+#   t_save_fails  AUTOSAVE on, NEW PROJECT, the save refused (a flash error): nothing else happens: compose, the same
+#                 slot, still unsaved, the store as it was, no new project
+wait 300
+listen
+bpm 120
+tap HOME
+expect page Mode
+# t_not_blank: a player alone
+projnew
+expect projslot 1
+param 4 player 1
+turn K1 1
+expect listopen 1
+expect machmode 0
+row THIS PROJECT
+tap SEL
+wait 60
+expect machmode 2
+expect par9.e3 0
+expect scene32.scale 0
+turn K1 -1
+# a lock lane alone (track 8's pattern 1), no step, no player
+projnew
+lanefill 1
+turn K1 1
+expect listopen 1
+expect machmode 0
+tap HOME
+expect listopen 0
+expect machmode 0
+# a blank project: straight in
+projnew
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect par9.e3 1
+turn K1 -1
+# t_save_fails
+projnew
+expect projslot 1
+step 2 1 1 60 100
+expect dirty 1
+patsmark
+flash_fail 1
+turn K1 1
+expect listopen 1
+tap SEL
+wait 100
+said NOT SAVED
+flash_fail 0
+expect machmode 0
+expect projslot 1
+expect dirty 1
+expect patssame 1
+expect note 2 1 1 60

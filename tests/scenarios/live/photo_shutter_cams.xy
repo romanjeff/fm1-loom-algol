@@ -1,0 +1,214 @@
+# t_photo_shutter_cams (ps-sh2; the photo-live simulator, run_tests.sh's live loop): the shutter's pictures as cameras,
+# the owner's pick F2 + L2 (docs/superpowers/mockups/photo_v2/README.md; app/packpic.c ps_shutter). Each frame of the
+# mock-ups is pinned (expect fbhash: the screen from the main band down) on the knobs photo_pics.xy uses:
+#   focal plane (mech >= 64, F2, a medium-format body, its square gate through the lens): rest (1/60, mech 110, mirror
+#   90: the mirror covers the gate), mid (30 ms after a: the mirror lifting, the slap), mid_b (62 ms: open), close (core
+#   b: the second curtain following, the mirror back down), fast (1/1000: the slit), max (every knob 127, B), and mirror
+#   0 (no mirror, no hood: a different frame from mirror 90's) and its release (no slap: review M1); mech 64
+#   (still the focal plane) and 63 (the leaf): the split pinned (review M2);
+#   leaf (mech < 64, L2, a rangefinder body, its iris at the centre): alt_rest (1/250, mech 20, mirror 0: the
+#   rangefinder's windows), alt (opening), alt_close (core b: closing), alt_slr (mirror 127: the prism hump in place of
+#   the windows, a different frame from mirror 0's), and both in large type (no speed text).
+# The work stays bounded on the busiest frames (packwork < 6,000 each frame of the max release and of the leaf SLR's first
+# 160 ms; packfill < 28,800); the simulator's layout audit runs on every shot (0 FAIL, 0 LAYOUT).
+# sim: photolive
+wait 300
+expect trk 1
+tap EDIT
+expect page Engine
+param 1 d1.model 68
+param 1 d1.k1 48
+param 1 d1.k2 110
+param 1 d1.k3 90
+param 1 d1.k4 64
+param 1 d1.k5 48
+param 1 d1.k6 0
+param 1 d1.k7 0
+param 1 d1.k8 0
+tapkey b0
+wait 2600
+# ---- the focal plane (F2): rest, the mirror over the gate
+expect packwork <6000
+expect fbhash 3655c40b
+shot rest.png
+fbmark
+key b0 down
+pkwait 1 0 255 0
+wait 30
+expect packwork <6000
+expect fbhash cc0e8240
+shot mid.png
+wait 32
+expect packwork <6000
+expect fbhash add1ec7d
+shot mid_b.png
+# the close (core b, even): the second curtain following, the mirror coming back down
+pkwait 2 0 255 0
+wait 56
+expect packev 2
+expect packwork <6000
+expect fbhash 9a9b3fd0
+shot close.png
+key b0 up
+wait 2600
+# mirror 0: no mirror and no hood (a rangefinder's focal plane): not mirror 90's frame
+param 1 d1.k3 0
+wait 300
+expect fbdiff 1
+expect fbhash 74322876
+shot rest_m0.png
+# (ps-sh2 tidy, review M1) its release, 30 ms after a (mid's time: the slap's spark at mirror 90): no spark at
+# mirror 0, as the leaf's and as the sound (pack_photo.c: mirror 0 = no slap)
+key b0 down
+pkwait 1 0 255 0
+wait 30
+expect fbhash c326a3b6
+shot rel_m0.png
+key b0 up
+wait 2600
+# (ps-sh2 tidy, review M2) the mech split at 64 (MANUAL: "mech at 64 or more" = the focal plane): mech 64 is still the
+# focal plane; mech 63 is the leaf (a different frame)
+param 1 d1.k2 64
+wait 300
+expect fbhash 8a29f06e
+shot mech64.png
+fbmark
+param 1 d1.k2 63
+wait 300
+expect fbdiff 1
+expect fbhash cf48a5b2
+shot mech63.png
+param 1 d1.k2 110
+wait 300
+param 1 d1.k3 90
+wait 300
+# the fast speed's slit (1/1000)
+param 1 d1.k1 0
+key b0 down
+pkwait 2 0 255 0
+wait 20
+expect packwork <6000
+expect fbhash 9afbdb89
+shot fast.png
+key b0 up
+wait 2600
+# every knob 127 (B): each frame of the release sampled
+param 1 d1.k1 127
+param 1 d1.k2 127
+param 1 d1.k3 127
+param 1 d1.k4 127
+param 1 d1.k5 127
+param 1 d1.k6 127
+param 1 d1.k7 127
+param 1 d1.k8 127
+key b0 down
+pkwait 1 0 255 0
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 72
+expect packwork <6000
+expect packfill <28800
+expect fbhash 04089d90
+shot max.png
+key b0 up
+wait 2600
+param 1 d1.k5 0
+param 1 d1.k6 0
+param 1 d1.k7 0
+param 1 d1.k8 0
+# ---- the leaf (L2): 1/250, leaf 20, mirror 0: the rangefinder
+param 1 d1.k1 26
+param 1 d1.k2 20
+param 1 d1.k3 0
+param 1 d1.k4 72
+wait 300
+expect packwork <6000
+expect fbhash 1e62566a
+shot alt_rest.png
+fbmark
+key b0 down
+pkwait 2 0 255 0
+wait 40
+expect packwork <6000
+expect packfill <28800
+expect fbhash 0995398b
+shot alt.png
+# the close (core b): the iris closing after the voice
+wait 40
+expect packev 2
+expect packpose >0
+expect packpose <200
+expect packwork <6000
+expect fbhash 4f47cbf2
+shot alt_close.png
+key b0 up
+wait 2600
+# the leaf SLR (mirror 127, slow: the densest leaf): the prism hump in place of the windows; each frame of its first 160 ms
+param 1 d1.k1 110
+param 1 d1.k3 127
+param 1 d1.k4 127
+wait 300
+expect fbdiff 1
+expect fbhash 68c54ba9
+shot alt_slr_rest.png
+key b0 down
+pkwait 1 0 255 0
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+expect fbhash 505b8da0
+shot alt_slr.png
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+wait 16
+expect packwork <6000
+expect packfill <28800
+key b0 up
+wait 2600
+# ---- large type (no speed text): the focal plane's mid and the leaf opening
+large 1
+param 1 d1.k1 48
+param 1 d1.k2 110
+param 1 d1.k3 90
+param 1 d1.k4 64
+wait 300
+key b0 down
+pkwait 1 0 255 0
+wait 30
+expect packwork <6000
+expect fbhash 7d8760f0
+shot mid_large.png
+key b0 up
+wait 2600
+param 1 d1.k1 26
+param 1 d1.k2 20
+param 1 d1.k3 0
+param 1 d1.k4 72
+key b0 down
+pkwait 2 0 255 0
+wait 40
+expect packwork <6000
+expect fbhash 247078ce
+shot alt_large.png
+key b0 up
+wait 2600
+large 0

@@ -1,0 +1,79 @@
+# needs: fuguelive
+# fg D-FMT (format 24, the owner's (a)), on the fuguelive simulator: tests/fixtures/f23_three.proj, three format 23
+# projects saved by the fugue tree before D-FMT (1d98bf8: make_f23_three.xy; slot 1 a song project, slot 2 a compose
+# project, slot 3 a fugue project with Strictness 35, the alto's BUSY high and a black key's development scene), each
+# loaded here as 1d98bf8 loaded it and played as it played. The values are 1d98bf8's own (its simulator with these two
+# probes added, host.c only): statehash, the whole pattern store (the machine and generator blocks in it) and the
+# settings but their format word and save count; noteloghx, 8 bars' notes from PLAY (in order, as a set, their count).
+#   t_f23_song / t_f23_compose / t_f23_fugue  each slot: loads (LOADED), its mode and (the fugue's) scene bytes as
+#                      saved, statehash 1d98bf8's (nothing migrated: 24 is 23 with a new number), stored again as 24 at
+#                      the load (opening an older slot converts it, as every bump before: format 23 builds refuse it
+#                      from then on), and its 8 bars the notes 1d98bf8 played
+#   t_f24_reload       the slots as this build wrote them (24): load back to the same state (statehash), the format 24
+wait 300
+listen
+projnew
+wait 100
+expect statehash 9d0f0d9c
+storeload tests/fixtures/f23_three.proj
+reboot
+wait 400
+expect storefmt 1 23
+expect storefmt 2 23
+expect storefmt 3 23
+# t_f23_song
+projload 1
+wait 400
+lastsaid LOADED|slot 1
+expect machmode 2
+expect statehash 7f84ea26
+expect storefmt 1 24
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 9049526e b445cbe6 372
+# t_f23_compose
+projload 2
+wait 400
+lastsaid LOADED|slot 2
+expect machmode 0
+expect statehash d44bfe62
+expect storefmt 2 24
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 739c07dd ab70e156 40
+# t_f23_fugue
+projload 3
+wait 400
+lastsaid LOADED|slot 3
+expect machmode 1
+expect machrsv1 36
+expect machrsv2 164
+expect machspeed1.2 3
+expect statehash 322572ec
+expect storefmt 3 24
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 3462c1fa e0c75e30 105
+# t_f24_reload
+reboot
+wait 400
+projload 1
+wait 400
+expect storefmt 1 24
+expect statehash 7f84ea26
+projload 2
+wait 400
+expect statehash d44bfe62
+projload 3
+wait 400
+expect storefmt 3 24
+expect statehash 322572ec

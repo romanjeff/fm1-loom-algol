@@ -1,0 +1,401 @@
+# needs: dhfuguelive
+# Fugue Task 16 (the plan's Step 2): the host twin of the fugue demo's unit checks 2-10 and 14-16 (private notes), on the
+# package's exact modules (the dhfuguelive simulator: LOOM_MODS=song,fugue LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1
+# LOOM_PACKS=fiber, Deep Hauser's Fiber Art pack; tests/run_tests.sh host-build-dhfuguelive), so the owner's run on the
+# unit is a confirmation, not a first test. Each check is named as the doc numbers it. Through the unit's controls
+# (fg T16 fix2, review m-3: page 1's ALGO for Strictness, page 2's ALGO and KNOB 3 for a voice's BUSY); the simulator
+# writes only what the unit has no control for: the fugue's seeds where a check reads a bar (machset 1 T seed: 1, 1037,
+# 1074, 1111; their entry order, the theme seed's: alto, soprano, bass, tenor). 120 BPM unless said. heardvoices: how
+# many of tracks 1-4 have started a note since heardreset; anslog / ansshape: a voice's line in one window against
+# another's in a later one (app/host.c).
+#   c2   a blank project, KNOB 1 one detent at a time (compose -> song -> fugue): one voice alone in bar 1 (the voice
+#        the theme's seed puts first: the alto here), page 1 shows C minor (drawn), the scale natural minor
+#   c3   bars 3-4: the second voice enters with the answer (THEME 2: the subject in bars 1-2, the answer in 3-4; the
+#        soprano here), the other two not yet; the answer is the theme a 4th or 5th away (ansshape: the alto's bars 1-2
+#        against the soprano's bars 3-4: as many notes, each on the same sixteenth, the same contour, each a 4th or a
+#        5th from the subject's)
+#   c4   page 1's ALGO to 100 then to 0 (the scene's STRICT; each from the start): the fugue reads it (fgstrict), and
+#        the entries are still staggered (one voice in bars 1-2, two by bar 4); then back to 80
+#   c5   page 2, ALGO to the alto, KNOB 3 to low then high: more alto notes over the same 8 development bars (17-24) at
+#        high; the soprano and the bass the same notes at low, mid and high (fgsame1, fgsame4: their score as at mid),
+#        the alto's not. The tenor is not pinned: the fugue writes the free voices in the order bass, soprano, alto,
+#        tenor, each against those placed before it (fugue.c fg_place), so the tenor's free notes move to fit the
+#        alto's (fgsame3 0 here)
+#   c6   a da capo within 3 cycles at the defaults (THEME 2, BUSY mid, entropy 20) for these seeds: brainwatch counts
+#        it and prints its bar (the doc quotes it)
+#   c7   a black key: scene 2, the same theme (fgsame0 1), ENTRY development: three voices or more from its bar 1 (its
+#        opening episode leaves one resting: here through bars 1-2, a THEME 2 episode's length), all four by its bar 3
+#   c8   NEW THEME while playing: the next bar line is the fugue's bar 0, and in that bar one voice alone (counted from
+#        just after the line: the bar before's last notes are the old theme's)
+#   c9   BAKE FUGUE: "BAKE AT BAR 18" said, it lands at bar 22's line, the loop plays the notes heard
+#        (notelogpairsame), every baked step stamped (TONALITY 0), and the conductor follows the baked voices
+#        (brainmoved)
+#   c10  song <-> fugue asks the S13 question: from this fugue project (edited) KNOB 1 down: the song's question, NEW
+#        PROJECT only, "fugue scenes stay here"
+#   c14  SCALE turned by hand to major sticks: played past a da capo, after NEW THEME and a black key, still major
+#   c15  on c7's black-key scene (its ENTRY development: the unit has no other control for it), page 1's ALGO to 35
+#        and page 2's KNOB 3 low on the alto, high on the tenor; save -> power cycle -> load (bootload: power-on's
+#        load) restores STRICT and ENTRY (the scene byte), BUSY, the scale and the seeds, and the fugue reads them
+#        playing
+#   c16  the bake stamp with TP_BRAIN 1: a baked fugue voice (c9: stamped, the baked notes the live ones) and a baked
+#        song Chords track (a goth song scene, BAKE SCENE TRACK on track 3: the baked pitches the live ones, stamped)
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy. On the unit: private notes, section 4 **Tempo** (KNOB 4 up
+# and back after each NEW PROJECT in checks 2-10, the same hand-set 120) and check 18 (the fresh 60)
+wait 300
+listen
+bpm 120
+# c2
+projnew
+bpm 120
+wait 100
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect machpl1.1 13
+expect machpl1.4 13
+expect par9.e3 1
+expect scene1.scale 1
+drawnclear
+wait 40
+drawn C_minor
+machset 1 1 seed 1
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+tap HOME
+expect page Machine
+heardreset
+anslog 2.1 1.3 2
+tap PLAY
+bars 0.95
+expect fgvmask 15
+expect fgtheme 2
+expect fgstrict 80
+expect heardvoices 1
+expect heardall2 >0
+# c3
+bars 1
+expect heardvoices 1
+heardreset
+bars 2
+expect heardvoices 2
+expect heardall1 >0
+expect heardall3 0
+expect heardall4 0
+expect ansshape 1
+tap PLAY
+wait 300
+expect playing 0
+# c4
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+expect machrsv1 0
+turn ALGO 4
+expect machrsv1 101
+tap HOME
+expect page Machine
+heardreset
+tap PLAY
+bars 1.95
+expect fgstrict 100
+expect heardvoices 1
+bars 2
+expect heardvoices 2
+tap PLAY
+wait 300
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+turn ALGO -20
+expect machrsv1 1
+tap HOME
+expect page Machine
+heardreset
+tap PLAY
+bars 1.95
+expect fgstrict 0
+expect heardvoices 1
+bars 2
+expect heardvoices 2
+tap PLAY
+wait 300
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+turn ALGO 16
+expect machrsv1 81
+tap HOME
+expect page Machine
+# c5
+expect trk 1
+turn ALGO 1
+expect trk 2
+expect machspeed1.2 2
+fgmark
+turn K3 -1
+expect machspeed1.2 1
+expect fgsame1 1
+expect fgsame4 1
+expect fgsame2 0
+tap PLAY
+bars 16
+heardreset
+bars 8
+expect heardall2 >0
+expect heardall2 <26
+tap PLAY
+wait 300
+turn K3 2
+expect machspeed1.2 3
+expect fgsame1 1
+expect fgsame4 1
+expect fgsame2 0
+tap PLAY
+bars 16
+heardreset
+bars 8
+expect heardall2 >26
+tap PLAY
+wait 300
+turn K3 -1
+expect machspeed1.2 2
+expect fgsame2 1
+turn ALGO -1
+expect trk 1
+# c6
+tap PLAY
+brainwatch 56
+expect fgdacapo >0
+tap PLAY
+wait 300
+# c7
+fgmark
+key b1 down
+wait 40
+key b1 up
+wait 100
+expect scene 2
+expect machseedsame2.1 1
+expect fgsame0 1
+expect machrsv2 >127
+heardreset
+tap PLAY
+bars 0.95
+expect heardvoices >2
+bars 2
+expect heardvoices 4
+tap PLAY
+wait 300
+scene 1
+wait 100
+expect scene 1
+# c8
+tap PLAY
+bars 2.5
+tap SEL
+row NEW THEME
+tap SEL
+wait 40
+lastsaid NEW THEME|exposition
+expect fgreq >0
+bars 0.75
+heardreset
+bars 0.6
+expect fgfb 0
+expect heardvoices 1
+tap PLAY
+wait 300
+# c9
+machset 1 1 seed 1
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid BAKE AT BAR|18
+expect bakestate 1
+expect bakemask 15
+notelogpair 18 22 4 1234
+bars 21
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.4 2
+bars 4
+expect notelogpair >8
+expect notelogpairsame 1
+expect stamped 1 2 >2
+expect unstamped 1 2 0
+expect stamped 4 2 >2
+expect unstamped 4 2 0
+brainmark
+bars 1
+expect brainmoved 1
+tap PLAY
+wait 300
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect machbaked1.1 0
+# c10
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+turn K4 1
+turn K4 -1
+expect dirty 1
+turn K1 -1
+expect listopen 1
+expect machmode 1
+expect listhas NEW_PROJECT 1
+expect listhas THIS_PROJECT 0
+drawnclear
+wait 40
+drawn song_machine
+drawn fugue_scenes_stay_here
+turn K1 1
+expect listopen 0
+expect machmode 1
+# c14
+turn K3 -1
+expect par9.e3 0
+expect scene1.scale 0
+tap HOME
+expect page Machine
+seqbpm 300
+tap PLAY
+brainwatch 96
+expect fgdacapo >0
+expect par9.e3 0
+tap SEL
+row NEW THEME
+tap SEL
+wait 40
+lastsaid NEW THEME|exposition
+bars 2
+expect par9.e3 0
+tap PLAY
+wait 300
+key b2 down
+wait 40
+key b2 up
+wait 100
+expect par9.e3 0
+expect scene1.scale 0
+seqbpm 120
+scene 1
+wait 100
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+turn K3 1
+expect par9.e3 1
+tap HOME
+expect page Machine
+# c15
+scene 2
+wait 100
+expect scene 2
+expect machrsv2 >127
+tap HOME
+tap HOME
+tap HOME
+expect page Mode
+turn ALGO -9
+expect machrsv2 164
+tap HOME
+expect page Machine
+expect trk 1
+turn ALGO 1
+expect trk 2
+turn K3 -1
+expect machspeed2.2 1
+turn ALGO 1
+expect trk 3
+turn K3 1
+expect machspeed2.3 3
+seedmark
+projsave 2
+wait 100
+projnew
+bpm 120
+wait 100
+expect machmode 0
+bootload 2
+wait 400
+expect machmode 1
+expect scene 2
+expect machrsv2 164
+expect machspeed2.1 2
+expect machspeed2.2 1
+expect machspeed2.3 3
+expect seedchg2 0
+expect seedchg1 0
+expect par9.e3 1
+tap PLAY
+bars 2
+expect scene 2
+expect fgstrict 35
+expect fgdev 1
+expect fgvmask 15
+tap PLAY
+wait 300
+# c16 (the fugue half is c9's; the song half: a goth scene's Chords baked)
+projnew
+bpm 120
+wait 100
+tap SEQ
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+wait 100
+turn ALGO 2
+wait 100
+expect machstyle1 2
+expect machpl1.3 11
+expect par3.brain 1
+tap HOME
+wait 60
+expect page Machine
+turn ALGO 2
+expect trk 3
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+notelogpair 5 9 4 3
+bars 8
+expect bakestate 0
+expect machbaked1.3 2
+bars 4
+expect notelogpair >8
+expect notelogpairpitch 1
+tap PLAY
+wait 200
+expect stamped 3 2 >2
+expect unstamped 3 2 0

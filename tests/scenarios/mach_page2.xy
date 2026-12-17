@@ -1,0 +1,218 @@
+# needs: songlive
+# Song machine Task 7 (spec S3, S12), with the song machine live: HOME page 2 in a machine mode. ALGO picks track 1-4;
+# KNOB 1 the sound, 2 the player, 3 the speed, 4 the entropy: the scene's, for that track only.
+#   t_algo_tracks       ALGO walks tracks 1-4 only, round
+#   t_knobs_own         each knob writes the current scene's ALGO track only (not the track's own player byte, not the
+#                       other tracks); the speed in the player's range (Bass 1/2x-2x), the entropy 0-100
+#   t_player_lists      KNOB 2 on track 2 (a synth) walks the synth's players (up to chords), on track 1 (the kit)
+#                       off / euclid / stars / groove
+#   t_player_undo       a player turn is an undo stage: undo puts it back, in the scene it was turned in, from another
+#                       scene too; redo again
+#   t_sound             KNOB 1: track 2 a preset (an engine and its sound), loaded at once (the scene plays it); track 1
+#                       a kit; back to the track's own
+#   t_page2_per_scene   scene 2 (made from 1) keeps its own values: a turn there leaves scene 1's
+#   t_reroll            REROLL TRACK: one new seed (ALGO's track); undo: back; REROLL SCENE: four; undo: back
+#   t_reroll_loses_bake a bake armed on the scene: REROLL loses it (BAKE LOST) first
+wait 300
+bpm 120
+listen
+expect par2.player 0
+tap HOME
+turn K1 1
+expect machmode 2
+tap HOME
+expect page Machine
+expect trk 1
+# t_algo_tracks
+turn ALGO 3
+expect trk 4
+turn ALGO 1
+expect trk 1
+turn ALGO -1
+expect trk 4
+turn ALGO -2
+expect trk 2
+tapkey b1
+wait 60
+expect machscenes 3
+tapkey b0
+wait 60
+expect scene 1
+# t_knobs_own
+expect machspeed1.2 2
+turn K3 1
+expect machspeed1.2 3
+turn K3 4
+expect machspeed1.2 3
+expect machspeed1.1 2
+expect machspeed1.3 2
+turn K4 10
+expect machent1.2 40
+expect machent1.3 30
+expect machent1.1 30
+turn K4 -60
+expect machent1.2 0
+turn K4 30
+expect machent1.2 30
+expect par2.player 0
+# t_player_lists
+expect machpl1.2 10
+turn K2 1
+expect machpl1.2 11
+turn K2 1
+expect machpl1.2 11
+turn K2 -1
+expect machpl1.2 10
+turn K2 -1
+expect machpl1.2 7
+turn K2 -1
+expect machpl1.2 6
+expect par2.player 0
+expect machpl1.3 11
+turn ALGO -1
+expect trk 1
+expect machpl1.1 12
+turn K2 -1
+expect machpl1.1 6
+turn K2 -1
+expect machpl1.1 5
+turn K2 -1
+expect machpl1.1 0
+turn K2 -1
+expect machpl1.1 0
+turn K2 1
+turn K2 1
+turn K2 1
+expect machpl1.1 12
+turn K2 1
+expect machpl1.1 12
+# t_player_undo (track 2: stars, 6, then arp)
+turn ALGO 1
+expect trk 2
+wait 1100
+turn K2 -1
+expect machpl1.2 5
+wait 1100
+press HOME
+tap REC
+release HOME
+wait 40
+expect machpl1.2 6
+expect machspeed1.2 3
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect machpl1.2 5
+wait 1100
+turn K2 1
+expect machpl1.2 6
+tapkey b1
+wait 60
+expect scene 2
+expect machpl2.2 10
+press HOME
+tap REC
+release HOME
+wait 40
+said S1 T2
+expect machpl1.2 5
+expect machpl2.2 10
+tapkey b0
+wait 60
+expect scene 1
+turn K2 1
+expect machpl1.2 6
+# t_sound (scene 1 has hip hop's sounds since Task 8, ui.c style_apply: tracks 1 and 2 set back to their own first)
+expect machsnd1.2 >0
+expect machsnd1.1 >0
+machset 1 2 snd 0
+machset 1 1 snd 0
+expect machsnd1.2 0
+turn K1 1
+wait 120
+expect machsnd1.2 >0
+expect sndloaded2 >0
+turn K1 -1
+wait 120
+expect machsnd1.2 0
+turn ALGO -1
+expect trk 1
+turn K1 1
+wait 120
+expect macheng1.1 8
+expect machsnd1.1 >0
+expect sndloaded1 >0
+turn K1 -1
+expect machsnd1.1 0
+turn ALGO 1
+expect trk 2
+# t_page2_per_scene
+tapkey b1
+wait 60
+expect scene 2
+expect machspeed2.2 2
+turn K3 -2
+expect machspeed2.2 1
+turn K4 5
+expect machent2.2 35
+expect machspeed1.2 3
+expect machent1.2 30
+tapkey b0
+wait 60
+expect scene 1
+drawnclear
+wait 60
+drawn 2x
+shot mach_page2.png
+# t_reroll (scene 1, track 2)
+seedmark
+tap SEL
+row REROLL TRACK
+tap SEL
+wait 40
+said REROLLED
+expect seedchg1 1
+seedmark
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 1
+seedmark
+press HOME
+tap PLAY
+release HOME
+wait 40
+expect seedchg1 1
+seedmark
+tap SEL
+row REROLL SCENE
+tap SEL
+wait 40
+expect seedchg1 4
+expect seedchg2 0
+press HOME
+tap REC
+release HOME
+wait 40
+expect seedchg1 0
+# t_reroll_loses_bake (track 2 on stars: its bake armed, then a reroll)
+expect machpl1.2 6
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+tap SEL
+wait 40
+said BAKING
+expect bakestate 1
+tap SEL
+row REROLL TRACK
+tap SEL
+wait 40
+said BAKE LOST
+expect bakestate 0
+expect machbaked1.2 0
+tap PLAY
+wait 200

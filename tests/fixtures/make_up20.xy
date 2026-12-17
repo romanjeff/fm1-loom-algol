@@ -1,0 +1,16 @@
+# an upstream format 20 project (LOOM-8 v0.12.1, 105c70e): the random player on T2 (octaves down TP_P4 2, up TP_RUP 1),
+# an arp on T3, FX I and FX II with their own PING WIDTH (TP_FX_WIDTH, an FX track's TP_X1: 90 and 45). For the merge
+# (format 21 = upstream 20 plus our generator block): upstream's 19 and 20 load (tests/host/projload_test.c).
+# Run by pristine 105c70e:
+#   LOOM-8-v0.12.1/app/build/host/loom_host tests/fixtures/make_up20.xy OUT
+wait 300
+bpm 99
+knob 2 player 4
+knob 2 p4 2
+knob 2 rup 1
+knob 3 player 1
+param 11 x1 90
+param 12 x1 45
+wait 40
+projsave 1 up20_test
+storesave tests/fixtures/store_up20.bin

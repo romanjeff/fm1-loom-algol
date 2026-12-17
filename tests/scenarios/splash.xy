@@ -1,0 +1,4 @@
+# The BeatNick boot card (app/app.c app_splash, from tools/splash_art.txt via tools/gen_splash.py): drawn and saved
+# as splash.png for a look. The host's boot does not draw it (the device's does); the splash command draws it.
+splash
+shot splash.png

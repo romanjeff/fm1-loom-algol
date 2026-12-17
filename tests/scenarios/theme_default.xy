@@ -1,0 +1,34 @@
+# the theme default (Nebula Task 3): blueprint (1) when none was picked (rsv[1] 0, no THEME_SET), on a first boot and in
+# a project saved before a pick; a pick of b/w (2) is the FM-1's, kept over a restart and by a new project
+wait 300
+expect theme 1
+# a project saved with no pick (rsv[1] 0) loads as blueprint
+projsave 1
+projnew
+expect theme 1
+tap HOME
+tap SEL
+row LOAD PROJECT
+tap SEL
+wait 100
+tap SEL
+wait 300
+expect ask 0
+expect theme 1
+# b/w picked on Setup's list: THEME_SET keeps it
+tap HOME
+tap GLO
+turn SELECT 5
+expect page Setup
+tap SEL
+row THEME
+turn ALGO 1
+tap HOME
+expect theme 2
+projsave 1
+reboot
+wait 400
+expect theme 2
+# a new project takes it from the FM-1
+projnew
+expect theme 2

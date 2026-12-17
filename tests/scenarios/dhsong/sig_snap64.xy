@@ -1,0 +1,53 @@
+# sig SIG1 fix 3: the arm-time snapshot of track 5's own steps (seq.h bk_own5) over a whole 64-step cycle: a source 64
+# steps long (no repeat), its own steps in the second half of the bake's 4 bars read from the snapshot's second word.
+#   t_long        track 5's pattern 1 is 64 steps: key 1 on step 1, key 8 on step 43 (where the pack plays key 8; step 11,
+#                 its first bar's twin, empty). The bake's copy (pattern 2): step 43 kept as it is (the pack's key-8 hit
+#                 there dropped, no roll on top), step 11 the pack's own (its velocity)
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 43 8 100
+pat 5 1 64
+turn K1 -1
+expect machmode 0
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+tap PLAY
+bars 0.25
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+bars 3.75
+bars 4
+bars 0.0625
+wait 20
+# t_long
+expect bakestate 0
+said BAKED P2
+expect spat1.5 2
+expect ppat5 2
+expect note 5 2 1 1
+expect kmask5.2.43 128
+expect stepvel 5 2 43 100
+expect ktrick5.2.43.8 0
+expect kmask5.2.11 128
+expect stepvel 5 2 11 42
+expect stepvel 5 2 27 44
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

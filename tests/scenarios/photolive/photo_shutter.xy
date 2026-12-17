@@ -1,0 +1,64 @@
+# t_photo_shutter (ps P4; the photo-live simulator: PhotoSynthesis alone and live, run_tests.sh's photolive loop): the
+# shutter (68) and the flash (69) through the engine. Their own texts: the speed "1/250" .. "B", the drive "5fps" and,
+# synced, its division "1/16"; the flash's whine 0 "bulb", its recharge "1.2s" and, synced, "1/4". Held (gated): the
+# motor-drive burst runs (5 fps: more than four onsets in a second) and stops at the release; held on B the bulb stays
+# open (one onset) and closes at the release (the second); the flash's pop and its whine, then its end.
+wait 300
+projnew
+expect trk 1
+param 1 d1.model 68
+expect text 1 d1.model shutter
+param 1 d1.random 0
+param 1 d1.k1 30
+expect text 1 d1.k1 1/250
+param 1 d1.k1 127
+expect text 1 d1.k1 B
+param 1 d1.k5 40
+expect text 1 d1.k5 5fps
+param 1 d1.k6 1
+expect text 1 d1.k6 on
+expect text 1 d1.k5 1/16
+param 1 d1.k6 0
+# the burst, held 1 s at 1/60
+param 1 d1.k1 48
+expect text 1 d1.k1 1/60
+param 1 d1.mode 1
+peakreset
+key b0 down
+wait 1000
+expect pkview 1.1 events >4
+expect peak_db_min -40
+key b0 up
+wait 600
+expect pkview 1.1 flags 8
+# the bulb: open while held, closed at the release
+param 1 d1.k1 127
+key b0 down
+wait 800
+expect pkview 1.1 events 1
+key b0 up
+wait 40
+expect pkview 1.1 events 2
+wait 600
+expect pkview 1.1 flags 8
+# the flash: its texts, a pop and its whine, then the end
+param 1 d1.model 69
+expect text 1 d1.model flash
+param 1 d1.mode 0
+param 1 d1.k1 0
+expect text 1 d1.k1 bulb
+param 1 d1.k1 96
+param 1 d1.k2 76
+expect text 1 d1.k2 1.2s
+param 1 d1.k6 1
+param 1 d1.k2 40
+expect text 1 d1.k2 1/4
+param 1 d1.k6 0
+param 1 d1.k2 76
+peakreset
+tapkey b0
+wait 600
+expect pkview 1.1 events 1
+expect peak_db_min -40
+wait 2000
+expect pkview 1.1 flags 8

@@ -1,0 +1,38 @@
+# needs: fuguelive
+# Fugue Task 5a (the fugue's ruling "Track 1's speed byte is BUSY"), on the fuguelive simulator: a machine scene's family
+# by its triple (the pin, track 1's seed, the tempo times track 1's speed: ui.c sty_fam_of / sty_bpm) reads a fugue track
+# 1's speed byte as 1x, since there it is the soprano's BUSY, not a tempo. (Its sequencer twins: gen_fugue_test.c
+# t_speed_byte_guard, the Bass's, Chords' and Groove's fspd and signature; gen_chords_test.c t_lead_fugue_busy, the lead's
+# phrase clock.)
+#   t_groove   hip hop at 90, the Groove on track 1: its speed moves the family (1x and 1/2x: 1, 2x: 3)
+#   t_fugue    track 1 the fugue's voice (machset: its player 13), BUSY low and high: the family stays the 1x one (1)
+wait 300
+bpm 90
+tap HOME
+expect page Mode
+# (fugue Task 9a: page 1 offers fugue between compose and song here, so song by its write, past the encoder, and
+# scene 1 given the seeds KNOB 1 gave it before: the write comes a frame earlier, so its seeds would differ)
+modeset 2
+machset 1 1 seed 3634
+machset 1 2 seed 58726
+machset 1 3 seed 57813
+machset 1 4 seed 51519
+expect machmode 2
+wait 100
+# t_groove
+expect machpl1.1 12
+expect machfam1 1
+machset 1 1 speed 3
+wait 20
+expect machfam1 3
+machset 1 1 speed 1
+wait 20
+expect machfam1 1
+# t_fugue
+machset 1 1 pl 13
+machset 1 1 speed 3
+wait 20
+expect machfam1 1
+machset 1 1 speed 1
+wait 20
+expect machfam1 1

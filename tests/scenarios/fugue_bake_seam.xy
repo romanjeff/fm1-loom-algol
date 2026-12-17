@@ -1,0 +1,166 @@
+# needs: fuguelive
+# fg T14 fix, on the fuguelive simulator: the owner's seam rule for BAKE FUGUE (fugue_glue.c fug_bake_clean) and review m2
+# (ui.c act_bake_fugue), through the real controls. Scene 1 a fugue scene from a blank project (KNOB 1 one detent at a
+# time: compose -> song -> fugue), its seeds pinned (machset: the leader's per test; the others 1037, 1074, 1111, as
+# gen_bake_fugue's), 160 BPM. Probes (app/host.c): bakestate, bakemask, bakebar, bakewin (the window fug_bake_at would
+# take: the song bar; 1 none clean), machbakedS.T, patstepsT.P.
+#   t_no_clean     THEME 1, seed 29: the designed window (song bar 8) wraps on a parallel and no later one to its cycle's
+#                  end is clean: "NO CLEAN WINDOW|try later" said and drawn, nothing armed (bakestate 0)
+#   t_later        THEME 2, seed 1: the designed window (song bar 16) wraps on a parallel, the next (17) is clean: "BAKE AT
+#                  BAR 18" said and drawn (the window chosen, the scene's bar), bakebar 18; it lands at bar 22's line
+#                  (BAKED), every voice baked, and the baked bars play the notes heard (notelogpairsame over bars 18-21)
+#   t_redo_kept    m2: that bake undone; BAKE FUGUE again with free patterns on every track: armed in other patterns, the
+#                  undone bake's steps and its redo kept (patsteps1.2, fbredo 1); the transport stopped before its window
+#                  ("BAKE LOST|play it through" said and drawn); REDO: the undone bake's voices baked again (its redo
+#                  survived)
+#   t_full_drops   m2: undone again; track 1's other patterns all holding steps: BAKE FUGUE frees the undone bake's
+#                  patterns (its redo gone: fbredo 0) and takes them (pattern 2 cleared for the recording); it lands
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 160
+projnew
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+machset 1 2 seed 1037
+machset 1 3 seed 1074
+machset 1 4 seed 1111
+# t_no_clean
+machset 1 1 seed 29
+tap HOME
+expect page Machine
+tap ARP
+wait 100
+expect page Fugue
+turn K2 -1
+wait 40
+said THEME 1 bar
+tap HOME
+wait 40
+expect page Machine
+tap PLAY
+bars 1
+expect bakewin 1
+drawnclear
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid NO CLEAN WINDOW|try later
+drawn NO_CLEAN_WINDOW
+drawn TRY_LATER
+expect bakestate 0
+expect machbaked1.1 0
+tap PLAY
+wait 300
+expect playing 0
+# t_later
+machset 1 1 seed 1
+tap ARP
+wait 100
+expect page Fugue
+turn K2 1
+wait 200
+said THEME 2 bars
+tap HOME
+wait 40
+expect page Machine
+tap PLAY
+bars 1
+expect bakewin 17
+drawnclear
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+lastsaid BAKE AT BAR|18
+drawn BAKE_AT_BAR
+expect bakestate 1
+expect bakemask 15
+expect bakebar 18
+notelogpair 18 22 4 1234
+bars 21
+expect bakestate 0
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.2 2
+expect machbaked1.3 2
+expect machbaked1.4 2
+bars 4
+expect notelogpair >8
+expect notelogpairsame 1
+# t_redo_kept
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+bars 1
+expect machbaked1.1 0
+expect patsteps1.2 >0
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+expect bakestate 1
+expect fbredo 1
+expect patsteps1.2 >0
+expect patsteps4.2 >0
+drawnclear
+tap PLAY
+wait 300
+expect playing 0
+lastsaid BAKE LOST|play it through
+drawn BAKE_LOST
+drawn PLAY_IT_THROUGH
+expect bakestate 0
+expect patsteps1.2 >0
+press HOME
+tap PLAY
+release HOME
+wait 40
+lastsaid REDO|S1 fugue bake
+expect machbaked1.1 2
+expect machbaked1.4 2
+# t_full_drops
+press HOME
+tap REC
+release HOME
+wait 40
+lastsaid UNDO|S1 fugue bake
+expect machbaked1.1 0
+step 1 3 1 60
+step 1 4 1 60
+step 1 5 1 60
+step 1 6 1 60
+step 1 7 1 60
+step 1 8 1 60
+expect fbredo 1
+tap PLAY
+bars 1
+tap SEL
+row BAKE FUGUE
+tap SEL
+wait 40
+said BAKE AT BAR
+expect bakestate 1
+expect fbredo 0
+expect patsteps2.2 0
+bars 24
+lastsaid BAKED|the fugue
+expect machbaked1.1 2
+expect machbaked1.4 2
+tap PLAY
+wait 300
+expect playing 0

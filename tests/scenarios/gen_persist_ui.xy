@@ -1,0 +1,72 @@
+# generator settings edited with the knobs persist, and INIT / an engine change leave the record and turn the player off
+wait 300
+turn ALGO 1
+expect trk 2
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+expect page Stars
+expect genver 0
+turn K2 5
+wait 60
+expect genver 1
+expect genbits 2 0 2 2
+expect genbits 2 2 5 5
+turn K3 40
+wait 60
+projsave 1 genui
+reboot
+wait 400
+expect trk 2
+expect par2.player 6
+expect genver 1
+expect genbits 2 0 2 2
+expect genbits 2 2 5 5
+# an engine change: the player goes off, the record stays
+knob 2 engine 1
+wait 60
+expect par2.player 0
+expect genbits 2 0 2 2
+expect genbits 2 2 5 5
+# INIT (RESET SOUND, the SEL list on a sound page): the same
+tap ARP
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+turn K1 1
+wait 120
+expect par2.player 6
+# a sound byte that INIT must reset, so that INIT is told apart from the engine change above
+param 2 a 90
+expect par2.a 90
+tap EDIT
+expect page Engine
+tap SEL
+expect listhas RESET_SOUND 1
+# (the list opens on its first pick row, ENGINE; four rows down is RESET SOUND. ALGO would change the ENGINE row's pick and
+# SEL would run an engine change, which is what the first draft of this scenario did without saying so)
+turn SELECT 4
+tap SEL
+wait 60
+expect par2.a <90
+expect par2.player 0
+expect genbits 2 0 2 2
+expect genbits 2 2 5 5

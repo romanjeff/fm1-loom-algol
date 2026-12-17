@@ -1,0 +1,25 @@
+# a format 21 project whose track 4 is Jacquard (the new project's own: its first preset, "jacquard"), its table, scan,
+# volume and cutoff moved off the preset, two notes on it, T4 selected, and user preset 5 saved from it. For the song
+# machine Task 1 (S11, Jacquard out of BeatNick and Deep Hauser): tests/scenarios/lean/jacq_absent.xy (the build without
+# it: track 4 and the user preset load as knit) and tests/scenarios/jacq_present.xy (the build with it: as saved).
+# Made once by the full simulator (every module), before the switch:
+#   app/build/host/loom_host tests/fixtures/make_f21_jacq.xy OUT
+wait 300
+expect trk 1
+turn ALGO 3
+expect trk 4
+bpm 97
+expect par4.engine 2
+knob 4 e1 6
+knob 4 e2 77
+knob 4 volume 101
+knob 4 cut 90
+expect par4.e1 6
+usersave 4 5
+pat 4 1 16
+step 4 1 1 60
+step 4 1 9 67
+expect trk 4
+wait 40
+projsave 1 f21_jacq
+storesave tests/fixtures/f21_jacq.proj

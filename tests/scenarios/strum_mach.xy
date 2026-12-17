@@ -1,0 +1,36 @@
+# needs: songlive
+# A machine scene's player change never rewrites a track's stored bytes (sm B3 fix 3; review repros own1, own2, own4, which
+# the format 22 simulator passes): in machine scene 1 the scene's players change (ui.c set_tp_u's machine branch), and the
+# tracks' own players and TP_P1..AP4 stay as they were in compose.
+# Track 2: a stored strum at roll 4 (an old default); the scene's player strum -> rand -> arp.
+# Track 3: a stored arp at 1/16D (4); the scene's player strum -> arp.
+# Track 4: a stored strum with an edited roll 6; the scene's player arp -> strum -> arp -> strum.
+wait 300
+knob 2 player strum
+knob 2 p1 4
+knob 3 player arp
+knob 3 p1 4
+knob 4 player strum
+knob 4 p1 6
+expect par2.p1 4
+expect par3.p1 4
+expect par4.p1 6
+machnew 1
+expect scene 1
+expect machscenes 1
+knob 2 player strum
+knob 2 player rand
+knob 2 player arp
+knob 3 player strum
+knob 3 player arp
+knob 4 player arp
+knob 4 player strum
+knob 4 player arp
+knob 4 player strum
+expect par2.player 2
+expect par2.p1 4
+expect par2.p2 0
+expect par3.player 1
+expect par3.p1 4
+expect par4.player 2
+expect par4.p1 6

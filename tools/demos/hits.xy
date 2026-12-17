@@ -1,0 +1,546 @@
+# LOOM-8 dense-hit project for timing the cold drum start-ups (private notes): not music, a worst case for
+# drumline.c's start(). T1..T3 are kit tracks on the factory kits Nylon (the x models), Sequin (x + clang) and
+# Frayed (sophie + clang): all three models' set-ups run. (The FM-1 has three drum units, NDL = 3 in engine.c: a
+# fourth kit track stays silent, so Wire, clang only, is left out.) Every one of the 11 keys sits on steps 1, 5, 9
+# and 13 of every track, so 33 hits start in one block four times a bar (every voice stolen). T4 holds a synth
+# chord under them, to lift the base load so the guard's margin matters.
+# (No song: PLAY loops scene 1, so the unit plays it as long as the timing run needs.)
+# Run in the host simulator it saves the project into slot 3 (hits) and its spread variant into slot 2 (hits_spread:
+# 11 hits a step, not 33), and writes OUT_DIR/hits.loom8, the backup that base/tools/fm1_backup.py restores onto the
+# FM-1 (the same file for the A and the B build: identical data). tests/run_tests.sh runs it (test demo-hits); its
+# expects check the hits.
+#   <host> tools/demos/hits.xy OUT_DIR     (host: ./build.sh --host [--manifest builds/algol.toml])
+master 4096
+bpm 128
+
+# T1: the factory kit Nylon
+knob 1 d1.model 11
+knob 1 d1.k1 36
+knob 1 d1.k2 64
+knob 1 d1.k3 51
+knob 1 d1.k4 89
+knob 1 d1.k5 13
+knob 1 d1.k6 15
+knob 1 d1.k7 57
+knob 1 d1.k8 0
+knob 1 d1.volume 71
+knob 1 d1.pan 64
+knob 1 d1.mode 0
+knob 1 d1.decay 127
+knob 1 d2.model 12
+knob 1 d2.k1 53
+knob 1 d2.k2 38
+knob 1 d2.k3 108
+knob 1 d2.k4 127
+knob 1 d2.k5 76
+knob 1 d2.k6 15
+knob 1 d2.k7 23
+knob 1 d2.k8 0
+knob 1 d2.volume 96
+knob 1 d2.pan 64
+knob 1 d2.mode 0
+knob 1 d2.decay 127
+knob 1 d3.model 13
+knob 1 d3.k1 82
+knob 1 d3.k2 4
+knob 1 d3.k3 97
+knob 1 d3.k4 28
+knob 1 d3.k5 117
+knob 1 d3.k6 15
+knob 1 d3.k7 23
+knob 1 d3.k8 0
+knob 1 d3.volume 109
+knob 1 d3.pan 56
+knob 1 d3.mode 3
+knob 1 d3.decay 127
+knob 1 d4.model 13
+knob 1 d4.k1 74
+knob 1 d4.k2 38
+knob 1 d4.k3 51
+knob 1 d4.k4 28
+knob 1 d4.k5 117
+knob 1 d4.k6 15
+knob 1 d4.k7 23
+knob 1 d4.k8 0
+knob 1 d4.volume 91
+knob 1 d4.pan 72
+knob 1 d4.mode 3
+knob 1 d4.decay 127
+knob 1 d5.model 14
+knob 1 d5.k1 97
+knob 1 d5.k2 34
+knob 1 d5.k3 23
+knob 1 d5.k4 0
+knob 1 d5.k5 0
+knob 1 d5.k6 0
+knob 1 d5.k7 0
+knob 1 d5.k8 0
+knob 1 d5.volume 104
+knob 1 d5.pan 64
+knob 1 d5.mode 0
+knob 1 d5.decay 127
+knob 1 d6.model 15
+knob 1 d6.k1 43
+knob 1 d6.k2 43
+knob 1 d6.k3 97
+knob 1 d6.k4 28
+knob 1 d6.k5 13
+knob 1 d6.k6 15
+knob 1 d6.k7 23
+knob 1 d6.k8 0
+knob 1 d6.volume 79
+knob 1 d6.pan 50
+knob 1 d6.mode 0
+knob 1 d6.decay 127
+knob 1 d7.model 15
+knob 1 d7.k1 55
+knob 1 d7.k2 38
+knob 1 d7.k3 97
+knob 1 d7.k4 28
+knob 1 d7.k5 13
+knob 1 d7.k6 15
+knob 1 d7.k7 23
+knob 1 d7.k8 0
+knob 1 d7.volume 81
+knob 1 d7.pan 78
+knob 1 d7.mode 0
+knob 1 d7.decay 127
+knob 1 d8.model 15
+knob 1 d8.k1 60
+knob 1 d8.k2 25
+knob 1 d8.k3 89
+knob 1 d8.k4 32
+knob 1 d8.k5 0
+knob 1 d8.k6 0
+knob 1 d8.k7 23
+knob 1 d8.k8 0
+knob 1 d8.volume 84
+knob 1 d8.pan 64
+knob 1 d8.mode 0
+knob 1 d8.decay 127
+knob 1 d9.model 18
+knob 1 d9.k1 127
+knob 1 d9.k2 6
+knob 1 d9.k3 23
+knob 1 d9.k4 0
+knob 1 d9.k5 0
+knob 1 d9.k6 0
+knob 1 d9.k7 0
+knob 1 d9.k8 0
+knob 1 d9.volume 86
+knob 1 d9.pan 64
+knob 1 d9.mode 0
+knob 1 d9.decay 127
+knob 1 d10.model 17
+knob 1 d10.k1 55
+knob 1 d10.k2 28
+knob 1 d10.k3 51
+knob 1 d10.k4 19
+knob 1 d10.k5 0
+knob 1 d10.k6 57
+knob 1 d10.k7 23
+knob 1 d10.k8 0
+knob 1 d10.volume 76
+knob 1 d10.pan 64
+knob 1 d10.mode 0
+knob 1 d10.decay 127
+knob 1 d11.model 17
+knob 1 d11.k1 50
+knob 1 d11.k2 15
+knob 1 d11.k3 76
+knob 1 d11.k4 13
+knob 1 d11.k5 0
+knob 1 d11.k6 32
+knob 1 d11.k7 23
+knob 1 d11.k8 0
+knob 1 d11.volume 79
+knob 1 d11.pan 64
+knob 1 d11.mode 0
+knob 1 d11.decay 127
+pat 1 1 16
+hits 1 1 1 x...x...x...x...
+hits 1 1 2 x...x...x...x...
+hits 1 1 3 x...x...x...x...
+hits 1 1 4 x...x...x...x...
+hits 1 1 5 x...x...x...x...
+hits 1 1 6 x...x...x...x...
+hits 1 1 7 x...x...x...x...
+hits 1 1 8 x...x...x...x...
+hits 1 1 9 x...x...x...x...
+hits 1 1 10 x...x...x...x...
+hits 1 1 11 x...x...x...x...
+
+# T2: the factory kit Sequin
+knob 2 engine kit
+knob 2 d1.model 11
+knob 2 d1.k1 31
+knob 2 d1.k2 89
+knob 2 d1.k3 38
+knob 2 d1.k4 51
+knob 2 d1.k5 13
+knob 2 d1.k6 13
+knob 2 d1.k7 38
+knob 2 d1.k8 0
+knob 2 d1.volume 71
+knob 2 d1.pan 64
+knob 2 d1.mode 0
+knob 2 d1.decay 127
+knob 2 d2.model 12
+knob 2 d2.k1 50
+knob 2 d2.k2 38
+knob 2 d2.k3 76
+knob 2 d2.k4 38
+knob 2 d2.k5 64
+knob 2 d2.k6 102
+knob 2 d2.k7 23
+knob 2 d2.k8 0
+knob 2 d2.volume 99
+knob 2 d2.pan 64
+knob 2 d2.mode 0
+knob 2 d2.decay 127
+knob 2 d3.model 13
+knob 2 d3.k1 82
+knob 2 d3.k2 5
+knob 2 d3.k3 114
+knob 2 d3.k4 28
+knob 2 d3.k5 117
+knob 2 d3.k6 15
+knob 2 d3.k7 23
+knob 2 d3.k8 0
+knob 2 d3.volume 109
+knob 2 d3.pan 56
+knob 2 d3.mode 3
+knob 2 d3.decay 127
+knob 2 d4.model 13
+knob 2 d4.k1 82
+knob 2 d4.k2 28
+knob 2 d4.k3 114
+knob 2 d4.k4 28
+knob 2 d4.k5 117
+knob 2 d4.k6 15
+knob 2 d4.k7 23
+knob 2 d4.k8 0
+knob 2 d4.volume 99
+knob 2 d4.pan 72
+knob 2 d4.mode 3
+knob 2 d4.decay 127
+knob 2 d5.model 14
+knob 2 d5.k1 97
+knob 2 d5.k2 34
+knob 2 d5.k3 23
+knob 2 d5.k4 0
+knob 2 d5.k5 0
+knob 2 d5.k6 0
+knob 2 d5.k7 0
+knob 2 d5.k8 0
+knob 2 d5.volume 104
+knob 2 d5.pan 64
+knob 2 d5.mode 0
+knob 2 d5.decay 127
+knob 2 d6.model 15
+knob 2 d6.k1 43
+knob 2 d6.k2 51
+knob 2 d6.k3 97
+knob 2 d6.k4 76
+knob 2 d6.k5 6
+knob 2 d6.k6 76
+knob 2 d6.k7 23
+knob 2 d6.k8 0
+knob 2 d6.volume 76
+knob 2 d6.pan 48
+knob 2 d6.mode 0
+knob 2 d6.decay 127
+knob 2 d7.model 15
+knob 2 d7.k1 50
+knob 2 d7.k2 46
+knob 2 d7.k3 97
+knob 2 d7.k4 76
+knob 2 d7.k5 6
+knob 2 d7.k6 76
+knob 2 d7.k7 23
+knob 2 d7.k8 0
+knob 2 d7.volume 79
+knob 2 d7.pan 80
+knob 2 d7.mode 0
+knob 2 d7.decay 127
+knob 2 d8.model 15
+knob 2 d8.k1 60
+knob 2 d8.k2 28
+knob 2 d8.k3 89
+knob 2 d8.k4 51
+knob 2 d8.k5 0
+knob 2 d8.k6 51
+knob 2 d8.k7 23
+knob 2 d8.k8 0
+knob 2 d8.volume 81
+knob 2 d8.pan 64
+knob 2 d8.mode 0
+knob 2 d8.decay 127
+knob 2 d9.model 18
+knob 2 d9.k1 127
+knob 2 d9.k2 5
+knob 2 d9.k3 76
+knob 2 d9.k4 0
+knob 2 d9.k5 0
+knob 2 d9.k6 0
+knob 2 d9.k7 0
+knob 2 d9.k8 0
+knob 2 d9.volume 94
+knob 2 d9.pan 64
+knob 2 d9.mode 0
+knob 2 d9.decay 127
+knob 2 d10.model 17
+knob 2 d10.k1 48
+knob 2 d10.k2 33
+knob 2 d10.k3 64
+knob 2 d10.k4 32
+knob 2 d10.k5 0
+knob 2 d10.k6 76
+knob 2 d10.k7 23
+knob 2 d10.k8 0
+knob 2 d10.volume 74
+knob 2 d10.pan 64
+knob 2 d10.mode 0
+knob 2 d10.decay 127
+knob 2 d11.model 17
+knob 2 d11.k1 55
+knob 2 d11.k2 13
+knob 2 d11.k3 102
+knob 2 d11.k4 38
+knob 2 d11.k5 0
+knob 2 d11.k6 51
+knob 2 d11.k7 23
+knob 2 d11.k8 0
+knob 2 d11.volume 79
+knob 2 d11.pan 64
+knob 2 d11.mode 0
+knob 2 d11.decay 127
+pat 2 1 16
+hits 2 1 1 x...x...x...x...
+hits 2 1 2 x...x...x...x...
+hits 2 1 3 x...x...x...x...
+hits 2 1 4 x...x...x...x...
+hits 2 1 5 x...x...x...x...
+hits 2 1 6 x...x...x...x...
+hits 2 1 7 x...x...x...x...
+hits 2 1 8 x...x...x...x...
+hits 2 1 9 x...x...x...x...
+hits 2 1 10 x...x...x...x...
+hits 2 1 11 x...x...x...x...
+
+# T3: the factory kit Frayed
+knob 3 engine kit
+knob 3 d1.model 20
+knob 3 d1.k1 31
+knob 3 d1.k2 60
+knob 3 d1.k3 30
+knob 3 d1.k4 10
+knob 3 d1.k5 6
+knob 3 d1.k6 8
+knob 3 d1.k7 99
+knob 3 d1.k8 38
+knob 3 d1.volume 74
+knob 3 d1.pan 64
+knob 3 d1.mode 0
+knob 3 d1.decay 127
+knob 3 d2.model 20
+knob 3 d2.k1 38
+knob 3 d2.k2 49
+knob 3 d2.k3 66
+knob 3 d2.k4 97
+knob 3 d2.k5 3
+knob 3 d2.k6 23
+knob 3 d2.k7 82
+knob 3 d2.k8 89
+knob 3 d2.volume 74
+knob 3 d2.pan 64
+knob 3 d2.mode 0
+knob 3 d2.decay 127
+knob 3 d3.model 20
+knob 3 d3.k1 42
+knob 3 d3.k2 18
+knob 3 d3.k3 119
+knob 3 d3.k4 124
+knob 3 d3.k5 3
+knob 3 d3.k6 74
+knob 3 d3.k7 64
+knob 3 d3.k8 95
+knob 3 d3.volume 64
+knob 3 d3.pan 58
+knob 3 d3.mode 3
+knob 3 d3.decay 127
+knob 3 d4.model 20
+knob 3 d4.k1 46
+knob 3 d4.k2 60
+knob 3 d4.k3 116
+knob 3 d4.k4 122
+knob 3 d4.k5 3
+knob 3 d4.k6 79
+knob 3 d4.k7 61
+knob 3 d4.k8 89
+knob 3 d4.volume 54
+knob 3 d4.pan 72
+knob 3 d4.mode 3
+knob 3 d4.decay 127
+knob 3 d5.model 19
+knob 3 d5.k1 39
+knob 3 d5.k2 52
+knob 3 d5.k3 107
+knob 3 d5.k4 112
+knob 3 d5.k5 2
+knob 3 d5.k6 59
+knob 3 d5.k7 53
+knob 3 d5.k8 60
+knob 3 d5.volume 86
+knob 3 d5.pan 64
+knob 3 d5.mode 0
+knob 3 d5.decay 127
+knob 3 d6.model 19
+knob 3 d6.k1 43
+knob 3 d6.k2 67
+knob 3 d6.k3 30
+knob 3 d6.k4 56
+knob 3 d6.k5 1
+knob 3 d6.k6 101
+knob 3 d6.k7 20
+knob 3 d6.k8 50
+knob 3 d6.volume 81
+knob 3 d6.pan 50
+knob 3 d6.mode 0
+knob 3 d6.decay 127
+knob 3 d7.model 19
+knob 3 d7.k1 48
+knob 3 d7.k2 60
+knob 3 d7.k3 30
+knob 3 d7.k4 56
+knob 3 d7.k5 1
+knob 3 d7.k6 101
+knob 3 d7.k7 20
+knob 3 d7.k8 50
+knob 3 d7.volume 84
+knob 3 d7.pan 78
+knob 3 d7.mode 0
+knob 3 d7.decay 127
+knob 3 d8.model 19
+knob 3 d8.k1 55
+knob 3 d8.k2 49
+knob 3 d8.k3 30
+knob 3 d8.k4 40
+knob 3 d8.k5 1
+knob 3 d8.k6 84
+knob 3 d8.k7 10
+knob 3 d8.k8 50
+knob 3 d8.volume 79
+knob 3 d8.pan 64
+knob 3 d8.mode 0
+knob 3 d8.decay 127
+knob 3 d9.model 20
+knob 3 d9.k1 45
+knob 3 d9.k2 18
+knob 3 d9.k3 127
+knob 3 d9.k4 127
+knob 3 d9.k5 3
+knob 3 d9.k6 76
+knob 3 d9.k7 64
+knob 3 d9.k8 89
+knob 3 d9.volume 58
+knob 3 d9.pan 64
+knob 3 d9.mode 0
+knob 3 d9.decay 127
+knob 3 d10.model 19
+knob 3 d10.k1 48
+knob 3 d10.k2 60
+knob 3 d10.k3 50
+knob 3 d10.k4 50
+knob 3 d10.k5 2
+knob 3 d10.k6 64
+knob 3 d10.k7 10
+knob 3 d10.k8 40
+knob 3 d10.volume 76
+knob 3 d10.pan 64
+knob 3 d10.mode 0
+knob 3 d10.decay 127
+knob 3 d11.model 20
+knob 3 d11.k1 50
+knob 3 d11.k2 36
+knob 3 d11.k3 51
+knob 3 d11.k4 38
+knob 3 d11.k5 5
+knob 3 d11.k6 6
+knob 3 d11.k7 77
+knob 3 d11.k8 51
+knob 3 d11.volume 56
+knob 3 d11.pan 64
+knob 3 d11.mode 0
+knob 3 d11.decay 127
+pat 3 1 16
+hits 3 1 1 x...x...x...x...
+hits 3 1 2 x...x...x...x...
+hits 3 1 3 x...x...x...x...
+hits 3 1 4 x...x...x...x...
+hits 3 1 5 x...x...x...x...
+hits 3 1 6 x...x...x...x...
+hits 3 1 7 x...x...x...x...
+hits 3 1 8 x...x...x...x...
+hits 3 1 9 x...x...x...x...
+hits 3 1 10 x...x...x...x...
+hits 3 1 11 x...x...x...x...
+
+# T4: a held chord (knit, five saws: the dearest pad) under the hits
+preset 4 dusty_pad knit
+knob 4 brain no
+pat 4 1 16
+notes 4 1 1 16 90 A2 E3 C4 G4
+
+scenedef 1 1 1 1 1 1 1 1 1
+projsave 3 hits
+wait 200
+
+# the test: playing, step 1 sounds all 11 keys of the 3 kit tracks at once (T4's chord is a synth note, not a hit);
+# the next hits come four steps (about 470 ms at 128 BPM) later
+expect drumhits 0
+tap PLAY
+wait 100
+expect drumhits 33
+wait 400
+expect drumhits 66
+tap PLAY
+wait 200
+
+# slot 2, "hits_spread": the same project with T2's hits (its pattern 2) one step later and T3's (pattern 3) two steps later, so 11 hits start
+# per step, never 33 in one block: the fallback (private notes) if the 33-hit block alone fills the render
+
+pat 2 2 16
+hits 2 2 1 .x...x...x...x..
+hits 2 2 2 .x...x...x...x..
+hits 2 2 3 .x...x...x...x..
+hits 2 2 4 .x...x...x...x..
+hits 2 2 5 .x...x...x...x..
+hits 2 2 6 .x...x...x...x..
+hits 2 2 7 .x...x...x...x..
+hits 2 2 8 .x...x...x...x..
+hits 2 2 9 .x...x...x...x..
+hits 2 2 10 .x...x...x...x..
+hits 2 2 11 .x...x...x...x..
+pat 3 3 16
+hits 3 3 1 ..x...x...x...x.
+hits 3 3 2 ..x...x...x...x.
+hits 3 3 3 ..x...x...x...x.
+hits 3 3 4 ..x...x...x...x.
+hits 3 3 5 ..x...x...x...x.
+hits 3 3 6 ..x...x...x...x.
+hits 3 3 7 ..x...x...x...x.
+hits 3 3 8 ..x...x...x...x.
+hits 3 3 9 ..x...x...x...x.
+hits 3 3 10 ..x...x...x...x.
+hits 3 3 11 ..x...x...x...x.
+scenedef 1 1 2 3 1 1 1 1 1
+projsave 2 hits_spread
+wait 200
+# (steps 1..3 started, 11 hits each, 117 ms apart; step 4 not yet)
+tap PLAY
+wait 280
+expect drumhits 99
+tap PLAY
+
+backup out:hits.loom8

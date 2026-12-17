@@ -1,0 +1,51 @@
+# up R1: tests/host/synth_add_test.sh's render, the same on every simulator: the store build/gen/synth_add.store (three
+# projects, two user presets; made by a build without Jacquard and Voile), each slot opened and 8 bars of it recorded,
+# then slot 1's track 3 playing each user preset, and every project saved again over itself (build/gen/synth_add_out.store)
+wait 300
+storeload build/gen/synth_add.store
+reboot
+wait 400
+listen
+projload 1
+wait 400
+wav p1.wav
+tap PLAY
+bars 8
+wavstop
+tap PLAY
+wait 300
+projsave 1
+projload 2
+wait 400
+wav p2.wav
+tap PLAY
+bars 8
+wavstop
+tap PLAY
+wait 300
+projload 3
+wait 400
+wav p3.wav
+tap PLAY
+bars 8
+wavstop
+tap PLAY
+wait 300
+projload 1
+wait 400
+preset 3 U1
+preset 4 U2
+wait 100
+wav u.wav
+tap PLAY
+bars 2
+wavstop
+tap PLAY
+wait 300
+projload 2
+wait 200
+projsave 2
+projload 3
+wait 200
+projsave 3
+storesave build/gen/synth_add_out.store

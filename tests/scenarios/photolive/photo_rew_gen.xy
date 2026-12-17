@@ -1,0 +1,57 @@
+# t_photo_rew_gen (ps P5; the photo-live simulator: PhotoSynthesis alone and live, run_tests.sh's photolive loop): the
+# roll rewind (71) through the engine. Its rate's text in turns a second ("1.6/s"), synced its division ("1/16"). Euclid
+# on the kit, its sound 1 the key d1 on the rewind, gated, at its fastest free rate (6 turns a second: an onset every
+# 83 ms, inside the generator's gate), the release's zip on: each generator hit is one half-turn (one onset, the
+# crank's core: flags 2, not core b), never the zip (ps spec T10). Then held (the key down) the crank runs, and let go
+# the zip (core b, within 5 ms: flags 6) ends it; no voice is left sounding.
+wait 300
+projnew
+expect trk 1
+param 1 d1.model 71
+expect text 1 d1.model rewind
+param 1 d1.random 0
+param 1 d1.k2 0
+param 1 d1.k3 64
+param 1 d1.k1 49
+expect text 1 d1.k1 1.6/s
+param 1 d1.k2 1
+param 1 d1.k1 40
+expect text 1 d1.k1 1/16
+param 1 d1.k2 0
+param 1 d1.k1 127
+param 1 d1.k4 100
+param 1 d1.mode 1
+tap ARP
+turn K1 1
+wait 120
+expect page Euclid
+turn SELECT 1
+expect page Euclid_2
+# generator 1 on (a kit's Euclid 2: K4; 4 pulses in 16, steps 1, 5, 9, 13), its sound 1 the key d1
+turn K4 1
+wait 120
+bpm 120
+tap PLAY
+wait 70
+expect drumhits 1
+expect pkview 1.1 events 1
+expect pkview 1.1 flags 2
+wait 500
+expect pkview 1.1 events 1
+expect pkview 1.1 flags 2
+wait 500
+expect pkview 1.1 events 1
+wait 400
+expect drumhits >2
+tap PLAY
+wait 400
+expect pkview 1.1 flags 8
+# held: the crank runs; let go: the zip, then the end
+key b0 down
+wait 500
+expect pkview 1.1 events >4
+key b0 up
+wait 20
+expect pkview 1.1 flags 6
+wait 400
+expect pkview 1.1 flags 8

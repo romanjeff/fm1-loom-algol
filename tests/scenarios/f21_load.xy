@@ -1,0 +1,106 @@
+# Song machine Task 3 (format 22), in every build: a format 21 project (tests/fixtures/f21_basic.proj, made by the simulator
+# before the bump: tests/fixtures/make_f21_basic.xy) loads in compose mode with no machine scene, its patterns, scenes,
+# song and generators byte for byte as saved (patshash: FNV-1a over format 21's bytes, d317f7f2 read by that simulator);
+# a save writes format 22 and loads back the same. And t_pl_new_not_live: the three song players (Bass 10, Chords 11,
+# Groove 12) are not reached while the song machine is held back (LOOM_SONG_LIVE 0, every build today: G6): a stored 10
+# reads and loads as off, the pickers stop at Nebula (a synth) and Stars (a kit).
+# t_f21_loads_compose
+wait 300
+storeload tests/fixtures/f21_basic.proj
+reboot
+wait 400
+expect tempo 104
+expect machmode 0
+expect machscenes 0
+expect machver 0
+expect patshash d317f7f2
+expect storefmt 1 21
+expect songlen 2
+expect spat2.2 2
+expect par3.player 6
+expect pltype3 6
+projsave 1 f22_basic
+expect storefmt 1 24
+expect streamlen 1 72230
+reboot
+wait 400
+expect tempo 104
+expect machmode 0
+expect machscenes 0
+expect patshash d317f7f2
+# t_pl_new_not_live: a raw 10 (Bass) on a synth, 12 (Groove) on the kit
+param 2 player 10
+param 1 player 12
+expect par2.player 10
+expect pltype2 0
+expect pltype1 0
+projsave 2 newpl
+reboot
+wait 400
+expect par2.player 0
+expect par1.player 0
+# the pickers: K1 up as far as it goes, a synth (track 2) then the kit (track 1)
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Players
+turn K1 20
+wait 120
+expect par2.player 7
+turn K1 5
+wait 120
+expect par2.player 7
+turn K1 -20
+wait 120
+turn ALGO -1
+expect trk 1
+tap ARP
+turn K1 20
+wait 120
+expect par1.player 6
+# t_torn_22_over_21 (the real slot path: slot_format_ok, load_stream, the previous copies, load_format, migrated):
+# (a) a save of 22 whose stream is cut back to 21's (its previous copy): 22's settings beside 21's stream load as a prefix,
+# no machine scene, the patterns as saved; the next save is whole (22, 72,230)
+storeload tests/fixtures/f21_basic.proj
+reboot
+wait 400
+projsave 1 torn_a
+expect storefmt 1 24
+storeprev 1 1
+expect streamlen 1 71726
+reboot
+wait 400
+expect tempo 104
+expect patshash d317f7f2
+expect machscenes 0
+expect machver 0
+projsave 1 torn_a2
+expect storefmt 1 24
+expect streamlen 1 72230
+# (b) a machine scene saved as 22, its settings cut back to 21's (their previous copy): 22's stream beside 21's settings
+# (slot_format_ok reads the stream's header first) loads, the machine block kept; the slot is migrated, so its next touch
+# saves it whole as 22
+storeload tests/fixtures/f21_basic.proj
+reboot
+wait 400
+machnew 1
+machset 1 2 pl 6
+projsave 1 torn_b
+expect streamlen 1 72230
+storeprev 1 0
+expect storefmt 1 21
+reboot
+wait 400
+expect tempo 104
+expect machscenes 1
+expect machpl1.2 6
+expect patshash d317f7f2
+tapkey w0
+expect dirty 1
+wait 3500
+expect storefmt 1 24
+expect streamlen 1 72230
+reboot
+wait 400
+expect machscenes 1
+expect machpl1.2 6

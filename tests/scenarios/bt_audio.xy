@@ -1,0 +1,95 @@
+# Bluetooth audio (app/bt.c): Setup's row; GLO's SEL list, BT AUDIO (on or off) and AUDIO DEVICE (SEL: its list, with a
+# first line that says what to do). The audio list with the simulator's stand-in ("Speaker": found half a second into a
+# scan, playing 0.3 s after a connect), FORGET asked first; audio on kept over a restart, the speaker connected again
+# once the radio is up. No build has Bluetooth MIDI (fm1.toml ble_midi = false): no BT MIDI or MIDI DEVICE row, and a
+# project's BT MIDI OFF bit (proj.rsv[2], set by a build with Bluetooth MIDI) is kept as it was through saves
+wait 1500
+# the radio up for the audio a second into the power-on (fm1-base's ble_start: radio start-up and calibration)
+expect ble 2
+tap GLO
+turn SELECT -2
+wait 100
+expect page Setup
+shot bt_setup.png
+listen
+# SEL on Setup: Setup's own list, on BT AUDIO; AUDIO DEVICE below it says what SEL does
+tap SEL
+wait 300
+said BT AUDIO off
+expect listhas BT_MIDI 0
+expect listhas MIDI_DEVICE 0
+row AUDIO DEVICE
+wait 300
+said AUDIO DEVICE choose, action
+shot bt_glo_list.png
+# SEL: the audio devices, looked for while the list is up
+tap SEL
+wait 300
+said Audio devices list. looking for devices...
+wait 600
+said still looking. SEL connects. Speaker new
+shot bt_audio_list.png
+# SEL: connect it (audio turns on, kept in the project)
+tap SEL
+wait 600
+said BT AUDIO Speaker
+expect dirty 1
+wait 100
+shot bt_setup_playing.png
+# the list again: Speaker remembered and playing, no scan while it plays
+tap SEL
+row AUDIO DEVICE
+tap SEL
+wait 300
+said pick a device. SEL connects. Speaker playing
+row FORGET
+wait 100
+said FORGET Speaker
+shot bt_audio_forget.png
+# FORGET asks; HOME says no
+tap SEL
+wait 100
+expect ask 1
+tap HOME
+wait 100
+expect ask 0
+tap HOME
+# a project from a build with Bluetooth MIDI that switched it off: its bit stays through the audio's settings
+btmidioff 1
+expect btmidioff 1
+# BT AUDIO: ALGORITHM off, SEL on again (the last device)
+tap SEL
+row BT AUDIO
+turn ALGO -1
+wait 200
+said BT AUDIO off
+expect btmidioff 1
+tap SEL
+wait 600
+said BT AUDIO Speaker
+expect btmidioff 1
+tap HOME
+wait 100
+shot bt_setup_audio.png
+# saved, then a restart: audio was on, so Speaker connects again once the radio is up (no BT MIDI on the page)
+tap SAVE
+wait 100
+reboot
+wait 2000
+expect ble 2
+expect btmidioff 1
+tap GLO
+turn SELECT -2
+wait 100
+shot bt_after_reboot.png
+listen
+where
+unsaid BT MIDI
+where
+said BT audio Speaker
+# saved again on this build: the bit still as the other build left it
+tap SAVE
+wait 100
+reboot
+wait 2000
+expect btmidioff 1

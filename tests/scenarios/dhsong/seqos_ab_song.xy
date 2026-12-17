@@ -1,0 +1,190 @@
+# the seq.c A/B run's song (private notes, section 1), key for key as the doc says (Task 18e fix 1), on the Deep Hauser song simulator,
+# with what each step must leave checked; then section 2's run: PLAY SONG, the bake armed in scene 2, and the end state
+# (the acid voice with its LFO on the cutoff in every scene, through the scene changes; the bake landed). Writes
+# OUT/seqos-song.loom8 (the doc's backup).
+wait 300
+listen
+# 1. a new project (HOME, SEL, NEW PROJECT, SEL, SEL for yes)
+tap HOME
+expect page Mode
+tap SEL
+wait 20
+row NEW PROJECT
+tap SEL
+wait 20
+tap SEL
+wait 200
+expect page Mode
+expect projslot 1
+# 2. MODE song (KNOB 1), tempo to its top (KNOB 4 right: 220)
+turn K1 1
+expect machmode 2
+turn K4 120
+expect tempo 220
+# 3. styles: scene 1 house (ALGO), then black keys 2, 3, 4 on page 2 make scenes 2-4: techno, trance, house
+turn ALGO 3
+expect machstyle1 3
+tap HOME
+expect page Machine
+tapkey b1
+wait 60
+expect scene 2
+tap HOME
+expect page Mode
+turn ALGO 2
+expect machstyle2 5
+tap HOME
+tapkey b2
+wait 60
+expect scene 3
+tap HOME
+turn ALGO -1
+expect machstyle3 4
+tap HOME
+tapkey b3
+wait 60
+expect scene 4
+tap HOME
+turn ALGO -1
+expect machstyle4 3
+# 4. the acid sound: scene 1 (black key 1), ALGO to track 2, KNOB 1 right to its end (dub acid), left 7 (acid line)
+# (spin: "right until it stops" in one move; turned a detent at a time the list passes bellows' "harmonium", which
+# page 2 shows cut: a layout finding of its own, not this test's)
+tap HOME
+expect page Machine
+tapkey b0
+wait 60
+expect scene 1
+expect trk 1
+turn ALGO 1
+expect trk 2
+spin K1 300
+wait 100
+expect macheng1.2 10
+turn K1 -7
+wait 100
+expect macheng1.2 10
+expect par2.engine 10
+expect par2.cut 55
+expect par2.res 96
+# 5. LFO page: KNOB 1 wave, KNOB 2 1/16, KNOB 3 +40; KNOB 4 (destination) filter and page 2's parameter cutoff as
+# they come; then hold SAVE + white key 1: user preset U1
+tap LFO
+wait 50
+turn K1 1
+turn K2 2
+turn K3 40
+wait 50
+expect par2.ltype 1
+expect par2.lspeed 5
+expect par2.lamt 104
+expect par2.ldest 2
+expect par2.lx 0
+press SAVE
+tapkey w0
+release SAVE
+wait 100
+# 6. U1 on track 2 in every scene: page 2, black key N, KNOB 1 right to its end
+tap HOME
+expect page Machine
+expect trk 2
+spin K1 300
+wait 100
+expect macheng1.2 10
+expect machhand1.2 1
+tapkey b1
+wait 60
+expect scene 2
+spin K1 300
+wait 100
+expect macheng2.2 10
+tapkey b2
+wait 60
+expect scene 3
+spin K1 300
+wait 100
+expect macheng3.2 10
+tapkey b3
+wait 60
+expect scene 4
+spin K1 300
+wait 100
+expect macheng4.2 10
+expect machsnd1.2 32768
+expect machsnd2.2 32768
+expect machsnd3.2 32768
+expect machsnd4.2 32768
+# 7. scene 2, track 3: Stars (KNOB 2 left 3 from chords)
+tapkey b1
+wait 60
+expect scene 2
+turn ALGO 1
+expect trk 3
+expect machpl2.3 11
+turn K2 -3
+wait 30
+expect machpl2.3 6
+# 8. the Song page (SEQ, SELECT once more): white 1 (bars to 1), white 2 (bars to 4), white 3 (1), white 4 (1), loop
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+tapkey w0
+turn K3 -3
+tapkey w1
+turn K3 3
+tapkey w2
+turn K3 -3
+tapkey w3
+turn K4 1
+expect songlen 4
+# 9. save (SAVE), then the backup
+tap SAVE
+wait 100
+backup out:seqos-song.loom8
+expect protwrites 0
+# 10. the run: the Song page, KNOB 1 to slot 1, PLAY; page 2 (HOME), ALGO on track 3; once scene 2 is in force (its 4 bars:
+# 1.09 s to 5.45 s), SEL, BAKE SCENE TRACK, SEL
+turn K1 -10
+tap PLAY
+wait 300
+expect playing 1
+expect songpos 1
+expect scene 1
+expect par2.engine 10
+expect par2.ltype 1
+expect par2.ldest 2
+tap HOME
+expect page Machine
+expect trk 3
+wait 1100
+expect scene 2
+expect par2.engine 10
+expect par2.ltype 1
+tap SEL
+wait 100
+row BAKE SCENE TRACK
+tap SEL
+wait 100
+expect bakestate 1
+wait 2500
+expect bakestate 0
+expect machbaked2.3 2
+expect scene 2
+wait 1500
+expect scene 3
+expect par2.engine 10
+expect par2.ltype 1
+expect par2.lspeed 5
+expect par2.lamt 104
+wait 1100
+expect scene 4
+expect par2.engine 10
+expect par2.ltype 1
+wait 1100
+expect scene 1
+expect par2.ltype 1
+expect sndlate 0
+tap PLAY
+wait 200
+expect playing 0

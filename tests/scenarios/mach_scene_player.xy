@@ -1,0 +1,147 @@
+# needs: song
+# Song machine Task 3 (risk: spec section 3, "What a scene stores"; S13): the player in force per machine scene. A machine
+# scene (LOOM-8 scenes 1-11, the machine block's) holds each of tracks 1-4's player, speed, entropy and seed; the
+# sequencer, the pages and the knobs read the player through it (seq.c gen_eff, pages.c pl_type: mach_pl), so:
+#   t_scene_player_at_bar   scene 1 has track 2 on Stars, scene 2 has it off; scene 2 cued while scene 1 plays: track 2
+#                           generates (gen_mask bit 1) on every sixteenth up to the bar line and stops on the bar line's
+#                           own sixteenth, not before; the bars since the scene began (sc_bar) count and restart there
+#   t_compose_same          the project's mode back to compose: the same scene plays the same notes (S13: a machine
+#                           scene's settings stay in force in compose mode); a scene's speed is in force at once (the
+#                           generator's signature holds it: a hot recompile) and back again plays as before
+#   t_player_write_redirect the Players page's K1 on track 2 in a machine scene writes the scene's player, not the track's
+#                           (par2.player unchanged); in a compose scene, the track's as before
+# The players' own work (Bass, Chords, Groove) is later tasks': here Stars and off, which every build has.
+wait 300
+storeload tests/fixtures/f21_basic.proj
+reboot
+wait 400
+expect tempo 104
+expect par2.player 0
+expect machscenes 0
+# two machine scenes: 1 with track 2 on Stars (the other tracks off), 2 with every track off
+machnew 1
+machnew 2
+machset 1 1 pl 0
+machset 1 2 pl 6
+machset 1 3 pl 0
+machset 1 4 pl 0
+machset 2 1 pl 0
+machset 2 2 pl 0
+machset 2 3 pl 0
+machset 2 4 pl 0
+machmode 2
+expect machscenes 3
+expect machver 1
+expect machpl1.2 6
+expect pltype2 6
+expect pltype3 0
+expect par3.player 6
+# t_scene_player_at_bar
+scene 1
+wait 50
+expect scene 1
+tap PLAY
+bars 0.5
+expect genmask 2
+cue 2
+bars 0.0625
+expect genmask 2
+expect scene 1
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+bars 0.0625
+expect genmask 2
+expect scene 1
+expect scbar 0
+bars 0.0625
+expect scene 2
+expect genmask 0
+expect scbar 0
+bars 1
+expect scene 2
+expect scbar 1
+expect genmask 0
+tap PLAY
+wait 200
+# t_compose_same: scene 1 from the top, two bars, in song mode, then in compose mode
+scene 1
+wait 50
+notelog 24
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+expect notelog 24
+notelogsave
+machmode 0
+expect machmode 0
+scene 1
+wait 50
+notelog 24
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+expect notelogsame 1
+# its speed 4x: other notes; back to 1x: the same again
+machset 1 2 speed 4
+notelog 24
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+expect notelogsame 0
+machset 1 2 speed 2
+notelog 24
+tap PLAY
+bars 2
+tap PLAY
+wait 300
+expect notelogsame 1
+# t_player_write_redirect: track 2's Players page in machine scene 1 (Stars): K1 one up is Nebula, the scene's
+turn ALGO 1
+expect trk 2
+tap ARP
+expect page Stars
+turn K1 1
+wait 120
+expect machpl1.2 7
+expect pltype2 7
+expect par2.player 0
+expect page Nebula
+turn K1 -1
+wait 120
+expect machpl1.2 6
+expect par2.player 0
+# in scene 3 (compose: no machine scene there) K1 writes the track's own
+scenedef 3 1 1 1 1 1 1 1 1 1 1
+scene 3
+wait 50
+expect scene 3
+expect pltype2 0
+expect page Players
+turn K1 4
+wait 120
+expect par2.player 4
+expect machpl1.2 6
+turn K1 -4
+wait 120
+expect par2.player 0
+# saved and loaded: the scenes and their players kept (format 22)
+projsave 1 machsc
+reboot
+wait 400
+expect machscenes 3
+expect machpl1.2 6
+expect machmode 0
+expect par2.player 0

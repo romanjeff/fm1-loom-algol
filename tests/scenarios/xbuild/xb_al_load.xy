@@ -1,0 +1,50 @@
+# up U15b: third of four (tests/host/fugue_xbuild_test.sh), on the Algol fugue-live simulator (builds/algol.toml with
+# LOOM_SONG_LIVE=1 LOOM_FUGUE_LIVE=1: Algol's package env). Deep Hauser's store (build/gen/xb_dh.store):
+#   slot 2 (SIGNATURE off)  opens as fugue with Deep Hauser's state byte for byte (statehash: the pattern store with the
+#                           machine and generator blocks, the settings) and plays its notes; saved again here (slot 2)
+#   slot 1 (SIGNATURE on)   opens as fugue, the pattern store with the generators Deep Hauser's (patshash) and its notes;
+#                           its state Deep Hauser's but two bytes (statehash pinned), both track 5's signature kit's:
+#                           the machine block's SIGNATURE flag cleared (Algol has no signature pack: SIG_PACK 0, seq/mach.h
+#                           SIG_BUILT 0, mach.c mach_clamp), and key 7's knob 3 (Fiber model 67) as the stream stores it,
+#                           127 (Algol has no row for the model and keeps a stored pack knob: project.c knob_rowless;
+#                           Deep Hauser's own reload of the same slot gives 0); saved here in slot 3
+# The store written to build/gen/xb_al.store for xb_dh_back.xy. (fg round 12's deviation 6, "Algol drops a fugue
+# project's fugue bytes", is gone: Algol carries the fugue module since U15b)
+wait 300
+listen
+storeload build/gen/xb_dh.store
+reboot
+wait 400
+projload 2
+wait 400
+lastsaid LOADED|slot 2
+expect machmode 1
+expect machrsv1 164
+expect statehash 6bcf61e0
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx a82a449c 549d859e 107
+projsave 2 xb_nosig
+wait 100
+reboot
+wait 400
+projload 1
+wait 400
+lastsaid LOADED|slot 1
+expect machmode 1
+expect machrsv1 164
+expect statehash cd907847
+expect patshash dca35cec
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx 620b6dcc ba4bf42b 135
+projsave 3 xb_sig
+wait 100
+storesave build/gen/xb_al.store

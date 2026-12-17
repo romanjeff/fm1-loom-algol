@@ -1,0 +1,182 @@
+# Song machine Task 18 fix 1 (review F1): the song demo's checks 2 and 7 (private notes) key for key, on the Deep Hauser demo's
+# configuration (tests/run_tests.sh runs tests/scenarios/dhsong/*.xy on the dhsong simulator). Every press below is one the
+# doc tells the owner to make, in its order; the expects and waits are the test's own.
+#   t_check2          HOME (page 1, Mode), SEL, NEW PROJECT: an empty project; KNOB 1 to song, PLAY: scene 1 plays; PLAY
+#                     stops
+#   t_check7_scenes   black key 2 (scene 2), page 1's ALGO three right: house; black key 3 (scene 3), ALGO two right: techno
+#   t_check7_song     SEQ, SELECT one right: the Song page; white keys 1, 2, 3: slots 1-3 (scenes 1-3, four bars each);
+#                     KNOB 1 (SLOT) left to slot 1; PLAY: in song mode each slot plays its machine scene (its players:
+#                     genmask), each scene change on the bar line (the scene and slot change there, not before; its sounds
+#                     land at the line: sndlate no higher than right after PLAY); 12 bars, PLAY stops; its notes kept
+#   t_check7_compose  HOME (page 1, Mode: the HOME page used last), KNOB 1 left: compose; HOME twice: the Song page
+#                     (compose's HOME page 3); KNOB 1 left to slot 1; PLAY: the same slots and scenes on the same lines, and
+#                     the same notes and hits in the same order as in song mode (notelogsame 1)
+# Both runs start with scene 3 in force and slot 1's scene 1 not: PLAY stages scene 1's sounds before the transport starts
+# (Task 18b; T18 fix 1 found them a block late, sndlate 4 then 8), so they land in the start's pass, before its first
+# sixteenth: sndlate 0 throughout, and each track's first note plays the sounds slot 1 left on it (firstsndT 1): scene 1's
+# (sndis1.T 1: the reference loaded on track T is scene 1's; 0 before PLAY, scene 3's there: fix 1, review F1).
+wait 300
+listen
+# t_check2
+tap HOME
+expect page Mode
+tap SEL
+wait 20
+row NEW PROJECT
+wait 20
+tap SEL
+wait 60
+said NEW PROJECT? SEL: yes
+tap SEL
+wait 60
+said NEW PROJECT
+expect listopen 0
+expect ask 0
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+tap PLAY
+bars 1
+expect scene 1
+expect genmask 7
+tap PLAY
+wait 300
+expect playing 0
+# t_check7_scenes (stopped: a black key makes the scene at once, from the one before)
+tapkey b1
+wait 60
+expect scene 2
+expect machscenes 3
+expect page Mode
+turn ALGO 3
+expect machstyle2 3
+expect machstyle1 0
+tapkey b2
+wait 60
+expect scene 3
+expect machscenes 7
+turn ALGO 2
+expect machstyle3 5
+expect machstyle2 3
+# t_check7_song
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+tapkey w0
+wait 40
+said INSERTED S1
+tapkey w1
+wait 40
+said INSERTED S2
+tapkey w2
+wait 40
+said INSERTED S3
+expect songlen 3
+turn K1 -3
+wait 40
+drawnclear
+wait 100
+drawn SLOT|1|
+drawn SCENE|1|
+drawn BARS|4|
+wait 1100
+expect sndlate 0
+expect scene 3
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+notelog 400
+tap PLAY
+bars 0.5
+expect songpos 1
+expect scene 1
+expect genmask 7
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+bars 3.45
+expect songpos 1
+expect scene 1
+bars 0.1
+expect songpos 2
+expect scene 2
+expect genmask 7
+expect sndlate 0
+bars 3.9
+expect songpos 2
+expect scene 2
+bars 0.1
+expect songpos 3
+expect scene 3
+expect genmask 7
+expect sndlate 0
+bars 3.95
+tap PLAY
+wait 300
+expect playing 0
+expect notelog 400
+notelogsave
+# t_check7_compose
+tap HOME
+expect page Mode
+turn K1 -1
+expect machmode 0
+expect machscenes 7
+tap HOME
+expect page Arrange
+tap HOME
+expect page Song
+expect songlen 3
+turn K1 -3
+wait 1100
+expect scene 3
+expect sndis1.1 0
+expect sndis1.2 0
+expect sndis1.3 0
+expect sndis1.4 0
+notelog 400
+tap PLAY
+bars 0.5
+expect songpos 1
+expect scene 1
+expect genmask 7
+expect sndlate 0
+expect firstsnd1 1
+expect firstsnd2 1
+expect firstsnd3 1
+expect firstsnd4 1
+expect sndis1.1 1
+expect sndis1.2 1
+expect sndis1.3 1
+expect sndis1.4 1
+bars 3.45
+expect songpos 1
+expect scene 1
+bars 0.1
+expect songpos 2
+expect scene 2
+expect genmask 7
+expect sndlate 0
+bars 3.9
+expect songpos 2
+expect scene 2
+bars 0.1
+expect songpos 3
+expect scene 3
+expect genmask 7
+expect sndlate 0
+bars 3.95
+tap PLAY
+wait 300
+expect playing 0
+expect notelog 400
+expect notelogsame 1

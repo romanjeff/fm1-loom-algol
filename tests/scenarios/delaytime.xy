@@ -1,0 +1,64 @@
+# needs: largetype
+# The delay's TIME (format 23, sm B3; upstream 2a6fcb0's delaytime.xy): a note value a click, each the middle of its eleventh
+# (fx.h fx_delay_mid), the last held; the knob prints the note and, where the line halves it, what plays. Through the
+# layout audit at both sizes: "1/8D as 1/16D" at 80 BPM and "1/4 as 1/16" at 40 BPM in two lines; in large type the second
+# line the played note alone, "1/16D" (sm B3 fix 1, m3: "as 1/16D" and "=1/16D" were cut there); the value
+# itself keeps its "as" (fix 2, m2: the screen reader says it, in large type too; only the knob's drawing drops it),
+# and the SEL list in large type through the audit
+wait 300
+tap FX
+turn SELECT 1
+turn SELECT 1
+wait 40
+expect page FX_I
+expect par11.e1 72
+turn K1 1
+wait 40
+expect par11.e1 87
+turn K1 1
+wait 40
+expect par11.e1 98
+turn K1 1
+turn K1 1
+turn K1 1
+wait 40
+expect par11.e1 122
+turn K1 -1
+wait 40
+expect par11.e1 110
+expect epar11.e1 110
+turn K1 -1
+wait 40
+expect par11.e1 98
+bpm 80
+wait 60
+shot dl_80.png
+param 11 e1 110
+bpm 40
+wait 60
+shot dl_40.png
+large 1
+wait 60
+shot dl_40_large.png
+param 11 e1 98
+bpm 80
+wait 60
+shot dl_80_large.png
+param 11 e1 122
+bpm 120
+wait 60
+shot dl_half_large.png
+bpm 80
+param 11 e1 87
+wait 40
+listen
+turn K1 1
+wait 60
+expect par11.e1 98
+wait 3000
+said 1/8D as 1/16D
+tap SEL
+wait 60
+shot dl_sel_large.png
+tap SEL
+wait 40

@@ -1,0 +1,41 @@
+# up U15b: a format 24 Algol project as the Algol build before U15b saved it (8ea86a3: LOOM_MODS=jacquard,voile,largetype,
+# no song or fugue module), for tests/scenarios/algol/al_f24_load.xy (the new Algol loads it and plays it the same):
+# the default project, track 1 turned to Jacquard (engine 2) and track 8 Voile (engine 5, the new project's own), their
+# steps, 97 BPM, large type on (Setup's LARGE TYPE: a setting the new Algol keeps but no longer draws), saved in slot 1.
+# Made once by the Algol simulator at 8ea86a3:
+#   sh build.sh --host --manifest builds/algol.toml && app/build/host/algol_host tests/fixtures/make_algol_f24.xy OUT
+# (statehash b0c8e5f2 is the state at the save; the same simulator's load of the slot gives 6db26ad6, al_f24_load.xy's)
+wait 300
+listen
+bpm 97
+expect trk 1
+knob 1 engine 2
+wait 100
+expect par1.engine 2
+knob 1 e1 40
+pat 1 1 16
+step 1 1 1 48
+step 1 1 5 55
+step 1 1 9 51
+step 1 1 13 58
+turn ALGO 7
+expect trk 8
+expect par8.engine 5
+knob 8 e1 2
+knob 8 e2 77
+pat 8 1 16
+step 8 1 1 60
+step 8 1 9 67
+large 1
+wait 100
+projsave 1 algol_f24
+wait 100
+expect storefmt 1 24
+expect statehash b0c8e5f2
+storesave tests/fixtures/algol_f24.proj
+notelog 4000
+tap PLAY
+bars 8
+tap PLAY
+wait 300
+expect noteloghx dd8a1235 5a2ef5d5 48

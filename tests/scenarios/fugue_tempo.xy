@@ -1,0 +1,182 @@
+# needs: fuguelive
+# fg V2 (after the fugue_v2 listening: a new fugue project starts at 60 BPM; Q6 revised for fresh fugue
+# projects only). A fresh fugue entry (a blank project's KNOB 1 to the fugue, or NEW PROJECT from the question) sets the
+# project's tempo to 60.0 BPM (ui.c FUG_BPM_X10) when the tempo is the new project's 120.0 and was not set by hand since
+# the project was made or loaded (ui.c tempo_hand: SELECT, HOME's KNOB 4, the scenario's bpm). A tempo set by hand stays,
+# and so does an existing project's (THIS PROJECT, a load). The fresh fugue walked on to the song in place puts the blank
+# project's tempo back (fug_fr.t), and walked back to the fugue it is 60 again.
+#   t_fresh_60          power-on (slot 1, nothing set): compose 120; KNOB 1 to the song 120; on to the fugue 60; back to
+#                       the song 120 (in place); on to the fugue 60; back to the song and to compose 120
+#   t_hand_120_kept     a new project, 120 set by hand (KNOB 4 up and back): song 120, on to the fugue 120
+#   t_hand_90_kept      a new project at 90 by hand: song 90, fugue 90
+#   t_new_project_60    an edited song project at 90 by hand: KNOB 1 to the fugue asks; NEW PROJECT: the fugue at 60
+#   t_saved_fugue_kept  that fugue project at 60 saved, the tempo then 72 by hand and saved: loaded again, 72, and the
+#                       fugue project played at 72
+#   t_this_project_kept an edited compose project at 120 (a step on track 5): KNOB 1 to the fugue, THIS PROJECT: 120
+#   t_hand_after_load   a project saved at 120 with nothing in it: loaded, then KNOB 1 to the fugue, which asks
+#                       (a loaded project: up R1 fix), THIS PROJECT: 60, an empty project's entry (a load is no tempo set by hand: the blank project's 120 is the default's)
+#   t_load_95_kept      a blank project saved at 95: loaded (no tempo set by hand since), KNOB 1 to the fugue, THIS
+#                       PROJECT: 95 (only the new project's 120 becomes 60)
+wait 300
+listen
+tap HOME
+expect page Mode
+expect projslot 1
+expect machmode 0
+# t_fresh_60
+expect tempo10 1200
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect tempo10 1200
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect tempo10 600
+tap PLAY
+bars 1
+tap PLAY
+wait 300
+expect tempo10 600
+turn K1 -1
+expect listopen 0
+expect machmode 2
+expect tempo10 1200
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect tempo10 600
+turn K1 -1
+expect machmode 2
+expect tempo10 1200
+turn K1 -1
+expect listopen 0
+expect machmode 0
+expect tempo10 1200
+# t_hand_120_kept
+projnew
+wait 100
+expect page Mode
+expect tempo10 1200
+turn K4 1
+turn K4 -1
+expect tempo10 1200
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect tempo10 1200
+# t_hand_90_kept
+projnew
+wait 100
+expect page Mode
+bpm 90
+turn K1 1
+expect listopen 0
+expect machmode 2
+expect tempo10 900
+turn K1 1
+expect listopen 0
+expect machmode 1
+expect tempo10 900
+# t_new_project_60
+projnew
+wait 100
+expect page Mode
+turn K1 1
+expect machmode 2
+bpm 90
+turn K1 1
+expect listopen 1
+expect listhas NEW_PROJECT 1
+row NEW PROJECT
+tap SEL
+wait 300
+expect listopen 0
+expect machmode 1
+expect tempo10 600
+# t_saved_fugue_kept
+bpm 72
+wait 50
+projsave 3
+wait 300
+projnew
+wait 100
+expect tempo10 1200
+projload 3
+wait 300
+expect machmode 1
+expect tempo10 720
+tap PLAY
+bars 1
+tap PLAY
+wait 300
+expect tempo10 720
+# t_this_project_kept
+projnew
+wait 100
+expect page Mode
+expect tempo10 1200
+step 5 1 1 60 100
+turn K1 1
+expect listopen 1
+turn K1 1
+expect listopen 1
+expect listhas THIS_PROJECT 1
+row THIS PROJECT
+tap SEL
+wait 20
+expect listopen 0
+expect machmode 1
+expect tempo10 1200
+# t_hand_after_load
+projnew
+wait 100
+projsave 2
+wait 300
+projnew
+wait 100
+bpm 95
+wait 50
+projload 2
+wait 300
+expect page Mode
+expect machmode 0
+expect tempo10 1200
+turn K1 1
+expect listopen 1
+expect machmode 0
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 20
+expect listopen 0
+expect machmode 1
+expect tempo10 600
+# t_load_95_kept
+projnew
+wait 100
+bpm 95
+wait 50
+projsave 2
+wait 300
+projnew
+wait 100
+projload 2
+wait 300
+expect machmode 0
+expect tempo10 950
+turn K1 1
+expect listopen 1
+expect machmode 0
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+wait 20
+expect listopen 0
+expect machmode 1
+expect tempo10 950

@@ -1,0 +1,66 @@
+# t_model_cc_hole (Fiber Art Task 1; since Task 10 run on a build without the pack, tests/scenarios/nopack/: Algol's,
+# BeatNick's): a kit key's model is a stored byte; the numbers a build has no row for (a hole, a pack the build lacks
+# or holds back: 64..67) are reachable by no route. A knob or a CC at full scale gives the
+# last core model (NDM - 1 = 29, the 909 crash: today's scale) and a value past it stays there (a stored lock past it: 64..72
+# kept and silent, any other dropped on load: tests/host/projload_test.c t_keys_fix_pack).
+# A number stored anyway (an older or another build's project: "param" writes the byte raw) shows "-" and plays
+# silence, the kit's other keys playing on.
+# (its live half, the pack offered: tests/scenarios/live/dm_model_cc_live.xy)
+wait 300
+projnew
+expect trk 1
+tap EDIT
+expect page Engine
+knob 1 d1.model 127
+expect par1.d1.model 29
+expect text 1 d1.model 909_crash
+knob 1 d1.model 64
+expect par1.d1.model 29
+knob 1 d1.model kick
+expect par1.d1.model 0
+expect text 1 d1.model kick
+# a stored hole (40) and a stored pack number (64, not live): "-", silent
+param 1 d1.model 40
+expect text 1 d1.model -
+peakreset
+tapkey b0
+wait 200
+expect drumhits >0
+expect peak_db_max -90
+param 1 d1.model 64
+expect text 1 d1.model -
+peakreset
+tapkey b0
+wait 200
+expect peak_db_max -90
+# (ps P1) a stored PhotoSynthesis number (69: not in this build): the same
+param 1 d1.model 69
+expect text 1 d1.model -
+peakreset
+tapkey b0
+wait 200
+expect peak_db_max -90
+# the snare (key 2) plays on
+peakreset
+tapkey b1
+wait 200
+expect peak_db_min -40
+# a lock of 64 on a step (an older or another build's): the step's kick takes the silent path while the pack is not
+# offered, the unlocked kick after it plays
+param 1 d1.model 0
+hits 1 1 1 x...............
+lock 1 1 1 d1.model 64
+expect lockv 1 1 1 d1.model 64
+peakreset
+tap PLAY
+wait 100
+expect drumhits >1
+expect peak_db_max -90
+tap PLAY
+wait 200
+lock 1 1 1 d1.model kick
+peakreset
+tap PLAY
+wait 100
+tap PLAY
+expect peak_db_min -40

@@ -1,0 +1,134 @@
+# needs: fuguelive
+# Fugue Task 14 (the design's G5; the owner's Q9 = B), on the fuguelive simulator: the fugue player's picture on its
+# Players page (machpages.c pic_fugue), drawn from the fugue's view (seq.c sgv_fugue: the bar table's slot sounding, one
+# consistent copy): one roll of the bar across the four voices, each in its track's ink, the voice stating the theme or
+# the answer thick and tagged (machtag: the voice tagged, 0-based), the playhead's column lit (machstep), the header the
+# section, "bar n of m" and the chord. A new project in fugue mode (THEME 2: the exposition 8 bars, a cycle 16), 100 BPM.
+#   t_rest        stopped: "press PLAY: the fugue", no playhead, no tag; the frame pinned (fbhash)
+#   t_mid         playing, exposition bar 5 of 8 (the third entry, the subject): a frame other than the rest's (sigdiff),
+#                 the lit column the sixteenth's (machstep 6, then 10: it follows), the THEME tag on the stating voice
+#                 (pinned: the entry order is the seed's), the header drawn; the frame pinned; the work a frame does under
+#                 6,000 px (machwork)
+#   t_answer      bar 7 of 8 (the fourth entry, the answer): the ANSWER tag on its voice
+#   t_cycle       the development cycle's sections in the header: an episode (slot 1), an entry (slot 2), the cadence
+#                 (slot 7)
+#   t_densest     BUSY high on all four voices, entropy 100: the most a frame blends (machworkmax) under 6,000 px
+#   t_large       large type: the picture renders (the layout audit fails the run on a clipped or overlapping label), its
+#                 pixels other than the small type's; the playhead still the sixteenth's
+#   t_themes      tape deck and b/w (all three themes are dark): the picture renders, its pixels other than blueprint's
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+bpm 100
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect machmode 1
+# (fg T14 fix: the fugue now entered a detent later, through the song: its seeds drawn then are others; pinned to
+# the ones this scenario was written with, so its seed-dependent expectations stand)
+machset 1 1 seed 3634
+machset 1 2 seed 58726
+machset 1 3 seed 57813
+machset 1 4 seed 51519
+wait 20
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+wait 100
+expect page Fugue
+# t_rest
+expect machstep -1
+expect machtag -1
+drawnclear
+wait 60
+drawn press_PLAY:_the_fugue
+expect fbhash 31bd8e1a
+sigmark
+# t_mid
+tap PLAY
+bars 4
+machwait bar 6
+expect sigdiff 1
+expect machstep 6
+expect machwork <6000
+expect machtag 2
+expect fbhash e533ebbb
+drawnclear
+wait 20
+drawn exposition
+drawn bar_5_of_8
+drawn THEME
+machwait bar 10
+expect machstep 10
+# t_answer
+bars 2
+machwait bar 6
+drawnclear
+wait 20
+drawn bar_7_of_8
+drawn ANSWER
+expect machtag 3
+# t_cycle
+bars 2
+machwait bar 4
+drawnclear
+wait 20
+drawn episode
+drawn bar_1_of_16
+bars 2
+machwait bar 4
+drawnclear
+wait 20
+drawn entry
+drawn bar_3_of_16
+bars 10
+machwait bar 4
+drawnclear
+wait 20
+drawn cadence
+drawn bar_13_of_16
+# t_densest
+machset 1 1 speed 3
+machset 1 2 speed 3
+machset 1 3 speed 3
+machset 1 4 speed 3
+machset 1 1 entropy 100
+machset 1 2 entropy 100
+machset 1 3 entropy 100
+machset 1 4 entropy 100
+machmark
+bars 6
+expect machworkmax >0
+expect machworkmax <6000
+# t_large
+machwait bar 6
+fbmark
+large 1
+expect fbdiff 1
+machwait bar 9
+expect machstep 9
+shot final_fugue_large.png
+large 0
+# t_themes
+machwait bar 6
+fbmark
+themestep 1
+expect fbdiff 1
+shot final_fugue_bw.png
+fbmark
+themestep 1
+expect fbdiff 1
+shot final_fugue_tape.png
+themestep 1
+tap PLAY
+wait 300
+expect playing 0

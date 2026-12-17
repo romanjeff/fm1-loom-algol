@@ -1,0 +1,37 @@
+# t_fiber_sew_gen (Fiber Art Task 5, ruling F21; built live: tests/scenarios/live/): Euclid on the kit, its sound 1 the
+# key d1 on the sewing machine (model 64), gated, at its fastest free rate (20 stitches a second: 50 ms apart, inside
+# the generator's gate, so a hit held to its gate would stitch twice). Each generator hit is one stitch (a generator's
+# hit: seq.h SEQ_SG_GEN, drumline DL_HIT_GEN): 70 ms after each hit (steps 1, 5, 9: 0, 500, 1000 ms at 120 BPM) the
+# voice has made exactly one onset; no voice is left sounding after the stop.
+wait 300
+expect trk 1
+param 1 d1.model 64
+param 1 d1.mode 1
+param 1 d1.k1 127
+expect text 1 d1.model sewing
+tap ARP
+turn K1 1
+wait 120
+expect page Euclid
+turn SELECT 1
+expect page Euclid_2
+# generator 1 on (a kit's Euclid 2: K4; 4 pulses in 16, steps 1, 5, 9, 13), its sound 1 the key d1
+turn K4 1
+wait 120
+bpm 120
+tap PLAY
+wait 70
+expect drumhits 1
+expect pkview 1.1 events 1
+wait 500
+expect pkview 1.1 events 1
+wait 500
+expect pkview 1.1 events 1
+wait 130
+expect pkview 1.1 events <2
+wait 400
+expect drumhits >3
+tap PLAY
+wait 400
+expect pkview 1.1 flags 8
+expect pkview 1.1 events 0

@@ -1,0 +1,47 @@
+# Fugue Task 14, the plan's cut 1 (LOOM_FUGUE_PIC=0: MOD_FUGUE_PIC 0, pre-approved: Q9), on the fuguelive simulator built
+# so (tests/run_tests.sh host-build-fgnopic): the fugue player's page shows its text only, as before Task 14 (the title
+# "Fugue" and the record's values), no picture, stopped or playing; the fugue plays as it does with it
+#   t_no_picture   fugue mode, track 1's Players page: "Fugue" drawn; playing: no section or bar drawn, no picture frame
+#                  (machstep -1, machtag -1), "press PLAY: the fugue" never
+# fg V2 (owner 2026-12-05: a fresh fugue project starts at 60 BPM, a tempo set by hand stays; ui.c tempo_hand):
+# this scenario always ran at 120 (NEW PROJECT's default: a bpm line before projnew does not reach the new
+# project), so every projnew is followed by "bpm 120", set by hand: its fugue entries keep 120 and its timing
+# pins hold as before. The fresh 60: fugue_tempo.xy
+wait 300
+listen
+bpm 120
+projnew
+bpm 120
+tap HOME
+expect page Mode
+# (fg T14 fix: the owner's KNOB 1 order compose -> song -> fugue: one detent to the song, one more to the fugue)
+turn K1 1
+expect listopen 0
+expect machmode 2
+turn K1 1
+expect machmode 1
+tap HOME
+expect page Machine
+expect trk 1
+tap ARP
+wait 100
+expect page Fugue
+drawnclear
+wait 60
+drawn Fugue
+notdrawn press_PLAY:_the_fugue
+expect machstep -1
+tap PLAY
+bars 5
+expect playing 1
+expect fgfb >0
+drawnclear
+wait 60
+drawn Fugue
+notdrawn exposition
+notdrawn bar_
+expect machstep -1
+expect machtag -1
+tap PLAY
+wait 300
+expect playing 0

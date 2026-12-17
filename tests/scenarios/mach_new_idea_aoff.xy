@@ -1,0 +1,76 @@
+# needs: songlive
+# Song machine Task 13 fix 1 (ruling 2) and fix 2 (review C1): with AUTOSAVE off, the "new idea" question's NEW PROJECT
+# saves nothing, as Setup's NEW PROJECT; with unsaved changes its row says "unsaved lost" and SEL asks first, as LOAD
+# does: LOSE UNSAVED CHANGES? HOME there: nothing changes (compose, the same slot, the store as it was); SEL: the new
+# project in song mode in a free slot, the old slot as last SAVEd, without the later change. (AUTOSAVE on, the default:
+# mach_new_idea.xy, where the row says "this one saved" and the unsaved changes are saved first.)
+wait 300
+listen
+bpm 120
+tap GLO
+turn SELECT 5
+expect page Setup
+tap SEL
+row AUTOSAVE
+wait 50
+turn ALGO -1
+wait 100
+tap HOME
+wait 100
+tap HOME
+expect page Mode
+projnew
+step 2 1 1 60 100
+projsave 1
+expect projslot 1
+expect dirty 0
+# clean: no question past the list
+turn K1 1
+expect listopen 1
+tap HOME
+expect listopen 0
+step 2 1 5 62 100
+bpm 97
+expect dirty 1
+patsmark
+turn K1 1
+expect listopen 1
+expect listval NEW_PROJECT unsaved_lost
+tap SEL
+wait 60
+expect ask 1
+said LOSE UNSAVED CHANGES
+# HOME on the question: nothing changes
+tap HOME
+wait 60
+expect ask 0
+expect listopen 0
+expect machmode 0
+expect projslot 1
+expect dirty 1
+expect patssame 1
+# again, SEL on the question: the new project
+turn K1 1
+expect listopen 1
+tap SEL
+wait 60
+expect ask 1
+tap SEL
+wait 100
+expect ask 0
+expect machmode 2
+expect projslot 2
+expect par9.e3 1
+tap SEL
+row LOAD PROJECT
+turn ALGO -1
+wait 50
+tap SEL
+wait 50
+tap SEL
+wait 300
+expect projslot 1
+expect machmode 0
+expect note 2 1 1 60
+expect note 2 1 5 0
+expect tempo 120

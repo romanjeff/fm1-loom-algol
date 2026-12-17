@@ -1,0 +1,93 @@
+# the phaser cut (the Turing/Grids round, Task 1A, 2026-11-04): its pick (3) stays in the format and loads as the
+# chorus at the chorus's knobs. A project saved with FX I on the phaser (tests/fixtures/phaser_proj.bin,
+# tests/fixtures/make_phaser_proj.xy: its knobs 20 33 44 55, low-pass 100; FX II stored as the delay, 80 70 60 50) loads with
+# FX I on the chorus at 50 86 20 127, its filter page kept, FX II untouched; FX I shows "chorus"; the pickers never
+# land on 3 (FX I: chorus, delay, lofi; FX II: lofi, then the reverb's first mode); a write of 3 (t_fx_write_phaser_chorus:
+# set_tp, the setter a MIDI CC or a script reaches) leaves the chorus; and the chorus is heard
+storeload tests/fixtures/phaser_proj.bin
+reboot
+wait 400
+expect tempo 111
+expect par11.engine 0
+expect epar11.engine 0
+expect par11.e1 50
+expect par11.e2 86
+expect par11.e3 20
+expect par11.e4 127
+expect par11.cut 100
+expect par12.engine 1
+expect par12.e1 80
+expect par12.e2 70
+expect par12.e3 60
+expect par12.e4 50
+# FX I shows the chorus
+tap FX
+turn SELECT 1
+turn SELECT 1
+wait 40
+expect page FX_I
+drawnclear
+wait 40
+drawn chorus
+shot fx1_chorus.png
+# the pickers: FX I (no reverb line) walks chorus, delay, lofi and stops there; never 3
+turn PRESET -5
+expect par11.engine 0
+turn PRESET 1
+expect par11.engine 1
+turn PRESET 1
+expect par11.engine 2
+turn PRESET 1
+expect par11.engine 2
+turn PRESET -1
+expect par11.engine 1
+turn PRESET -1
+expect par11.engine 0
+# FX II (no delay line: its stored delay runs as the chorus): lofi, then over 3 to the reverb's first mode (the plate)
+turn SELECT 1
+wait 40
+expect page FX_II
+turn PRESET -20
+expect par12.engine 0
+turn PRESET 1
+expect par12.engine 2
+turn PRESET 1
+expect par12.engine 4
+turn PRESET -1
+expect par12.engine 2
+# SEL's EFFECT row on FX II: the same walk (ui.pick_fx), never 3
+tap SEL
+row EFFECT
+turn ALGO 1
+tap SEL
+expect par12.engine 4
+tap SEL
+row EFFECT
+turn ALGO -1
+tap SEL
+expect par12.engine 2
+tap HOME
+# t_fx_write_phaser_chorus: 3 written to an FX track's effect leaves the chorus (the knobs the slot had stay)
+knob 12 engine 1
+knob 12 engine 3
+wait 20
+expect par12.engine 0
+expect epar12.engine 0
+knob 11 engine 3
+wait 20
+expect par11.engine 0
+expect epar11.engine 0
+# the chorus is heard: T2 sends to FX I (the fixture's send 100)
+knob 11 e1 50
+peakreset
+play 2 60 on
+wait 300
+expect peak_db_min -40
+play 2 60 off
+wait 1000
+# kept by a save and a load: the chorus, never 3
+projsave 2 chorus
+reboot
+wait 400
+expect par11.engine 0
+expect par12.engine 0

@@ -1,0 +1,26 @@
+# t_large_absent (song machine Task 6b: large type out of BeatNick and Deep Hauser, owner 2026-11-08). The lean
+# simulator (as those builds) offers no LARGE TYPE row on Setup's list (AUTOSAVE, its neighbour, is there); a project
+# saved with the setting on (a build with large type wrote it; here the script's "large 1" sets the same bit) draws as
+# normal, before and after a save and a restart: page 1's frame is the one with it off (fonts_res.xy's 1764a755)
+wait 300
+tap GLO
+turn SELECT 5
+expect page Setup
+tap SEL
+row AUTOSAVE
+norow LARGE TYPE
+tap HOME
+tap HOME
+expect page Mode
+wait 40
+expect fbhash 1764a755
+large 1
+wait 60
+expect fbhash 1764a755
+projsave 1
+reboot
+wait 300
+tap HOME
+expect page Mode
+wait 40
+expect fbhash 1764a755

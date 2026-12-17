@@ -1,0 +1,32 @@
+# random's knobs must not leak into the arp through a kit<->synth preset change (Nebula Task 2; final review of m12):
+# T2 set to random holds RAND_SD in P1..AP4; a kit preset ends the player by a direct write to OFF (the engine kind
+# changed under it); the knobs must go back to the arp's defaults then (load_preset / preset_apply call
+# player_knobs_follow), so the synth preset and K1 to the arp find the arp's defaults, not random's
+wait 300
+usersave 1 1
+expect trk 1
+turn ALGO 1
+expect trk 2
+knob 2 player rand
+expect par2.player 4
+expect par2.p1 64
+expect par2.p2 32
+expect par2.ap2 16
+preset 2 U1
+wait 40
+expect par2.player 0
+preset 2 dusty_pad knit
+wait 40
+expect par2.player 0
+tap ARP
+turn K1 1
+wait 40
+expect par2.player 1
+expect par2.p1 6
+expect par2.p2 0
+expect par2.p3 1
+expect par2.p4 0
+expect par2.ap1 1
+expect par2.ap2 0
+expect par2.ap3 0
+expect par2.ap4 0

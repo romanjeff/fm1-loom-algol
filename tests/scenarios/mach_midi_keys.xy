@@ -1,0 +1,77 @@
+# needs: songlive
+# MIDI keys (upstream PR #22, midicc.c key_midi) and a machine scene's locked track: mach_steprec_lock.xy's set-up
+# (track 2 of machine scene 3, unbaked: its player plays, its pattern does not). Step record armed on track 5, then
+#   track 2 shown: a MIDI note on track 2's channel, a chord on it, and a note on channel 12 (the track shown) write
+#   nothing and say why ("bake to edit", as the keys); nothing of the pattern store or the machine block moves
+#   track 5 shown (a compose track of the same scene): the same note writes its step (the control)
+wait 300
+bpm 120
+listen
+tap HOME
+expect page Mode
+turn K1 1
+expect machmode 2
+expect machscenes 1
+tap HOME
+expect page Machine
+tapkey b2
+wait 60
+expect scene 3
+expect machscenes 5
+tap HOME
+expect page Mode
+turn K1 -1
+expect machmode 0
+tap SEQ
+expect page Steps
+turn ALGO 4
+expect trk 5
+tap REC
+wait 40
+said STEP RECORD
+turn ALGO -3
+expect trk 2
+drawnclear
+wait 100
+drawn machine_scene:_bake_to_edit
+patsmark
+# a note on track 2's channel (2): played, not written
+midi 91 3C 64
+wait 20
+midi 81 3C 00
+wait 60
+said MACHINE SCENE
+expect patssame 1
+# a chord on it
+midi 91 3C 64
+midi 91 40 64
+midi 91 43 64
+wait 30
+midi 81 3C 00
+midi 81 40 00
+midi 81 43 00
+wait 60
+said MACHINE SCENE
+expect patssame 1
+# channel 12: the track shown
+midi 9B 45 64
+wait 20
+midi 8B 45 00
+wait 60
+said MACHINE SCENE
+expect patssame 1
+# the FM-1's own key, armed: nothing either (U1 fix 1)
+tapkey w3
+wait 60
+said MACHINE SCENE
+expect patssame 1
+# the control: track 5 shown, the same note on its channel (5) writes its step
+turn ALGO 3
+expect trk 5
+midi 94 3C 64
+wait 20
+midi 84 3C 00
+wait 60
+unsaid MACHINE SCENE
+expect patssame 0
+expect note 5 1 1 60

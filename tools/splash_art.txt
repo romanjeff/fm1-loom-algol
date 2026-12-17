@@ -1,0 +1,23 @@
+# BeatNick boot card (tools/gen_splash.py -> the firmware's splash). One line per screen row, exactly 20 rows
+# after these comment lines; up to 40 characters each (6 x 12 px cells on the 240 x 240 screen), spaced as in
+# Notepad. Rows 1-4 draw gold (the title), row 20 dim (the credit), '?' gold, the rest white.
+     ___         /\  _  _ ()    _
+    | __) __  __====| \| |_  __| | _
+    | __\/-_)  _'|| |    | |/ _| / /
+    |___/\___\___|| |_|\_|_|\__|_\_\
+
+           .--~~~~~~~~~~~~~~--.      ?
+       .-~~ ~~~ ~~~~~~~~~~ ~~~ ~-.  ?
+     /~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\
+    |   .-'''-.         _______     |
+    |       |\              |\      |
+    |       | \             |\      |
+    |     __|             __| \     |
+    |    (__|            (__|       |
+   (|                \              |)
+    |                _>             |
+    |           ~~~~~~^~~           |
+     \                             /
+      `-.______________________.-'
+
+            built on LOOM-8

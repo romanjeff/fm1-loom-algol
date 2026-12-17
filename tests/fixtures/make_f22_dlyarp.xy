@@ -1,0 +1,84 @@
+# a format 22 project from before format 23 (the delay's note values, the arp's dotted speeds): saved by that
+# simulator, for the migration's test (tests/scenarios/migrate23.xy). Tempo 104. Arps on tracks 2-6 at the old speeds
+# 0..4 (1/4 1/4T 1/8 1/8T 1/16), their locks the rest (5 1/16T, 6 1/32, 7 1/32T, 8 1/64; a lock of 12, which format 22
+# holds at 8); track 7 a strum (roll 20, a roll lock 3: not arp speeds); track 8 an arp whose stored speed is past
+# the old nine (70 in slot 1, 9 in slot 2: set while another player had it, which format 22's load clamped to 1/16).
+# Slot 1: FX I's delay at the old 1/2 (time 120, fine 10: -21 %: at 200 BPM it fits the line, not halved); FX II's pick
+# a delay (a raw byte: FX II has no delay line, so it plays the chorus, its TIME 20 the chorus's rate). Slot 2: the same
+# but FX I at the old 1/32D (time 20, fine 90, repeats 70). Each arp has notes on steps 1, 5, 9, 13 and sends into both.
+# Made once by the format 22 simulator (2974d03):
+#   app/build/host/loom_host tests/fixtures/make_f22_dlyarp.xy OUT
+wait 300
+bpm 104
+param 2 player 1
+param 2 p1 0
+param 3 player 1
+param 3 p1 1
+param 4 player 1
+param 4 p1 2
+param 5 player 1
+param 5 p1 3
+param 6 player 1
+param 6 p1 4
+param 7 player 2
+param 7 p1 20
+param 8 player 2
+param 8 p1 70
+param 8 player 1
+param 11 e1 120
+param 11 e2 10
+param 12 engine 1
+param 12 e1 20
+param 12 e2 90
+param 12 e3 70
+param 12 e4 64
+notes 2 1 1 4 100 C3
+notes 2 1 5 4 100 E3
+notes 2 1 9 4 100 G3
+notes 2 1 13 4 100 B3
+notes 3 1 1 4 100 C4
+notes 3 1 5 4 100 D4
+notes 3 1 9 4 100 E4
+notes 3 1 13 4 100 G4
+notes 4 1 1 4 100 A3
+notes 4 1 5 4 100 C4
+notes 4 1 9 4 100 E4
+notes 4 1 13 4 100 A4
+notes 5 1 1 4 100 F3
+notes 5 1 5 4 100 A3
+notes 5 1 9 4 100 C4
+notes 5 1 13 4 100 F4
+notes 6 1 1 4 100 G4
+notes 6 1 5 4 100 B4
+notes 6 1 9 4 100 D5
+notes 6 1 13 4 100 G5
+notes 8 1 1 4 100 E4
+notes 8 1 9 4 100 A4
+notes 7 1 1 4 100 C3 E3 G3
+notes 7 1 9 4 100 D3 F3 A3
+lock 2 1 5 p1 5
+lock 2 1 9 p1 6
+lock 2 1 13 p1 7
+lock 3 1 9 p1 8
+lock 3 1 5 cut 40
+lock 6 1 5 p1 12
+lock 7 1 9 p1 3
+param 2 send1 90
+param 3 send1 90
+param 4 send1 90
+param 5 send1 90
+param 6 send1 90
+param 7 send1 90
+param 8 send1 90
+param 2 send2 80
+param 4 send2 80
+param 6 send2 80
+wait 40
+projsave 1 f22_dlyarp
+param 11 e1 20
+param 11 e2 90
+param 11 e3 70
+param 8 p1 9
+wait 40
+projsave 2 f22_dly32d
+storesave tests/fixtures/f22_dlyarp.proj

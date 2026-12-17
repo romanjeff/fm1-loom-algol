@@ -1,0 +1,74 @@
+# needs: songlive
+# Song machine Task 6 with the song machine live (LOOM_SONG_LIVE=1: tests/run_tests.sh's songlive simulator only), the
+# real route: page 1's mode encoder.
+#   t_mode_new      K1 on page 1 offers song (fugue skipped: round 2); entering it with no machine scene makes scene 1
+#                   (the defaults), the conductor FOLLOWs track 2, every scene gets the project's key and scale
+#   t_machine_walk  in song mode: HOME walks Mode -> Machine, SEQ offers Arrange -> Song only (no step editing, S2);
+#                   ALGO on page 1: the current scene's style
+#   t_mode_back     K1 back to compose; the compose walks; song and back again (a machine scene now: the "new idea"
+#                   question, Task 13: THIS PROJECT): the pattern store and the block byte-equal,
+#                   no second scene made
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+expect machmode 0
+expect machscenes 0
+# t_mode_new
+param 9 e2 5
+expect par9.e2 5
+expect scene11.key 0
+turn K1 1
+expect machmode 2
+expect machscenes 1
+expect par9.e1 2
+expect scene11.key 5
+expect scene32.key 5
+expect machstyle1 0
+drawnclear
+drawn song
+turn K1 1
+expect machmode 2
+# t_machine_walk
+tap SEQ
+expect page Arrange
+turn SELECT 1
+expect page Song
+turn SELECT 1
+expect page Arrange
+tap HOME
+expect page Mode
+tap HOME
+expect page Machine
+wait 40
+shot machine.png
+tap HOME
+expect page Mode
+turn ALGO 1
+expect machstyle1 1
+expect trk 1
+turn ALGO -1
+expect machstyle1 0
+# t_mode_back
+turn K1 -1
+expect machmode 0
+patsmark
+expect machscenes 1
+tap HOME
+expect page Arrange
+tap SEQ
+expect page Steps
+turn SELECT 2
+expect page Arrange
+tap HOME
+expect page Arrange
+turn SELECT -1
+expect page Mode
+turn K1 1
+expect listopen 1
+row THIS PROJECT
+tap SEL
+expect machmode 2
+expect machscenes 1
+turn K1 -1
+expect patssame 1

@@ -1,0 +1,225 @@
+# sig SIG1 fix 2 (fix 1 re-review I-A): while a signature bake is armed or records, no edit reaches the bake scene's
+# track-5 pattern (the copy's source: seq.c bake_hit reads it to tell track 5's own steps) and no other track-5 pattern is
+# picked in that scene: each says BAKING, as track 1's target does (ui.c bake_target, bake_src_no; seq.c BAKE_SRC).
+# sig_bake5's set-up (track 5's pattern 1: key 1 on steps 1 and 9 with a cut and a key-1 lock on 9, key 8 on 3, key 1 +
+# a pulse on 7; its pattern 2 holds a step, so the copy is pattern 3 and a pick of pattern 2 is refused as a pick, not as
+# the copy's), in compose mode (the machine scene plays on; Steps reaches track 5), the bake armed on track 1 there.
+#   t_armed       armed in the count-in of a take latched on track 1 (REPLACE on): then on track 5 nothing recorded into
+#                 its pattern (a key in the count-in's last half step, a key and KNOB 2 once recording: a motion lock;
+#                 the steps the playhead passes not cleared: seq.c BAKE_SRC; Steps' keys play there, no BAKING);
+#                 REC off; REC pressed and REC + PLAY on
+#                 track 5: BAKING (no take), and REC held + KNOB 3 (QUANT); Arrange's KNOB 4 (track 5's pattern
+#                 pick: pattern 2) and KNOB 3 (its GROOVE): BAKING
+#   t_rec         recording, on track 5: Steps (a step added: 5; a step with a trick deleted: 7; step 9 held and KNOB 1;
+#                 KNOB 1's pattern pick; KNOB 4's groove; CLEAR BAR; COPY TO EMPTY: nothing copied; a black key still
+#                 picks the kit's sound, no BAKING), its EDIT page (a step added: 5; step 9 held and
+#                 KNOB 1: its key-1 lock; SEL + KNOB 1: that lock's automation cleared): each BAKING, track 5's pattern 1
+#                 as it was
+#   t_landed      the landing: BAKED P2, 8 dropped (track 1's P2); track 5's pattern 3 = pattern 1 repeated over the 4
+#                 bars (its steps, both lock lanes) + the pack's hits, as sig_bake5's t_keeps: the arm-time pattern, none
+#                 of the edits; pattern 1 untouched; track 5 plays its pattern 3 in the scene
+#   t_held        no note held at the end (seqheld 0)
+wait 300
+bpm 120
+tap HOME
+expect page Mode
+turn K1 1
+expect machsig 3
+turn ALGO 5
+expect machstyle1 5
+machset 1 1 entropy 100
+step 5 1 1 1 100
+step 5 1 9 1 90
+lock 5 1 9 cut 40
+lock 5 1 9 d1.k1 40
+step 5 1 3 8 100
+step 5 1 7 1 100
+trick 5 1 7 pulse 2
+step 5 2 16 1 100
+turn K1 -1
+expect machmode 0
+press REC
+turn K2 1
+release REC
+press REC
+turn K4 1
+release REC
+listen
+tap SEQ
+expect page Steps
+expect trk 1
+# t_armed (the count-in: 1 bar; the take's on track 1, then on track 5 as ALGO picks it)
+press REC
+tap PLAY
+release REC
+tap SEL
+row BAKE SCENE TRACK
+wait 60
+tap SEL
+wait 20
+said BAKING
+expect bakestate 1
+turn ALGO 4
+expect trk 5
+tap EDIT
+wait 1150
+tapkey w1
+wait 300
+tapkey w1
+wait 100
+turn K2 3
+wait 400
+tap SEQ
+expect page Steps
+tapkey w2
+wait 100
+unsaid BAKING
+expect bakestate 1
+expect patsteps5.1 4
+expect note 5 1 1 1
+expect note 5 1 3 8
+expect note 5 1 9 1
+expect lane 5 1 d1.k2 0
+tap REC
+wait 20
+said RECORD OFF
+tap REC
+wait 20
+said BAKING
+press REC
+wait 20
+said BAKING
+tap PLAY
+release REC
+wait 20
+unsaid RECORDING
+expect playing 1
+expect patsteps5.1 4
+press REC
+turn K3 5
+release REC
+wait 20
+said BAKING
+expect patquant5.1 100
+tap HOME
+tap HOME
+expect page Arrange
+turn K4 1
+wait 20
+said BAKING
+expect spat1.5 1
+expect ppat5 1
+turn K3 5
+wait 20
+said BAKING
+expect patgroove5.1 0
+tap SEQ
+expect page Steps
+bars 4.25
+# t_rec
+expect bakestate 2
+expect trk 5
+tapkey w4
+wait 20
+said BAKING
+expect note 5 1 5 0
+tapkey w6
+wait 20
+said BAKING
+expect note 5 1 7 1
+expect ktrick5.1.7.1 1
+key w8 down
+wait 20
+said BAKING
+turn K1 -3
+key w8 up
+wait 20
+said BAKING
+expect stepvel 5 1 9 90
+turn K1 1
+wait 20
+said BAKING
+expect spat1.5 1
+expect ppat5 1
+turn K4 2
+wait 20
+said BAKING
+expect patgroove5.1 0
+tap SEL
+row CLEAR BAR
+tap SEL
+wait 20
+said BAKING
+expect patsteps5.1 4
+tap SEL
+row COPY TO EMPTY
+tap SEL
+wait 20
+said BAKING
+expect patsteps5.4 0
+tapkey b0
+wait 20
+unsaid BAKING
+tap EDIT
+wait 20
+tapkey w4
+wait 20
+said BAKING
+expect note 5 1 5 0
+key w8 down
+wait 20
+said BAKING
+turn K1 3
+key w8 up
+wait 20
+expect lockv 5 1 9 d1.k1 40
+press SEL
+turn K1 1
+release SEL
+wait 20
+said BAKING
+expect lane 5 1 d1.k1 1
+expect lane 5 1 cut 1
+expect bakestate 2
+bars 4
+bars 0.0625
+wait 20
+# t_landed
+expect bakestate 0
+said BAKED P2, 8 dropped
+expect machbaked1.1 2
+expect spat1.5 3
+expect sigpre1 1
+expect ppat5 3
+expect patsteps5.1 4
+expect note 5 1 5 0
+expect note 5 1 7 1
+expect ktrick5.1.7.1 1
+expect lockv 5 1 9 d1.k1 40
+expect lockv 5 1 9 cut 40
+expect note 5 3 1 1
+expect stepvel 5 3 1 100
+expect note 5 3 9 1
+expect stepvel 5 3 9 90
+expect note 5 3 17 1
+expect note 5 3 25 1
+expect note 5 3 41 1
+expect note 5 3 57 1
+expect lane 5 3 cut 4
+expect lane 5 3 d1.k1 4
+expect lockv 5 3 25 d1.k1 40
+expect note 5 3 3 8
+expect stepvel 5 3 3 100
+expect ktrick5.3.3.8 0
+expect ktrick5.3.7.1 1
+expect note 5 3 5 0
+expect note 5 3 21 0
+expect patsteps5.3 >8
+drumreset
+bars 4
+expect drumkeys5 129
+expect drumhits1 >40
+# t_held
+tap PLAY
+wait 200
+expect seqheld 0

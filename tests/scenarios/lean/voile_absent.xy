@@ -1,0 +1,76 @@
+# t_voile_absent_load (song machine Task 6b: Voile out of BeatNick and Deep Hauser, owner 2026-11-08; as Task 1's
+# Jacquard). Run by the lean simulator (no module), as those builds play. A project saved with track 8 on Voile
+# (tests/fixtures/f22_voile.proj, tests/fixtures/make_f22_voile.xy: its model 2, timbre 77, volume 101, cutoff 90, two
+# notes; user preset 6 the same sound) loads with track 8 as knit at knit's knob defaults, the rest of its sound kept,
+# and it plays; the engine picker goes from cane past voile (5) and back; a write of 5 (a MIDI CC, a script: set_tp)
+# leaves knit; the user preset saved from Voile loads as knit; the first start (no store) puts knit on track 8
+wait 300
+expect par8.engine 0
+storeload tests/fixtures/f22_voile.proj
+reboot
+wait 400
+expect tempo 98
+expect trk 8
+expect note 8 1 1 60
+expect par8.engine 0
+expect epar8.engine 0
+expect par8.e1 0
+expect par8.e2 20
+expect par8.e3 1
+expect par8.e4 0
+expect par8.x1 64
+expect par8.volume 101
+expect par8.cut 90
+# it plays (knit's voice; the voile sound's slow attack kept: a longer wait than jacq_absent's)
+peakreset
+play 8 60 on
+wait 400
+expect voices >0
+expect peak_db_min -40
+play 8 60 off
+wait 1500
+# the picker (SEL's ENGINE row): cane (4), then past voile (5), and back to cane
+knob 8 engine cane
+expect par8.engine 4
+tap EDIT
+tap SEL
+row ENGINE
+turn ALGO 1
+tap SEL
+expect par8.engine 8
+tap SEL
+row ENGINE
+turn ALGO -1
+tap SEL
+expect par8.engine 4
+tap HOME
+# a write of 5 (set_tp: the setter a MIDI CC or a script reaches) leaves knit, at knit's knobs
+knob 8 e1 3
+knob 8 engine 5
+expect par8.engine 0
+wait 40
+expect epar8.engine 0
+expect par8.e1 0
+# the user preset saved from Voile: knit, its knobs at knit's defaults, the rest its own
+knob 8 engine rayon
+expect par8.engine 1
+preset 8 U6
+expect par8.engine 0
+expect par8.e1 0
+expect par8.e2 20
+expect par8.volume 101
+# a raw 5 (a stored byte no loader saw): the voice plays knit (synth.c PE), and a save and restart loads it as knit
+param 8 engine 5
+param 8 e1 2
+expect par8.engine 5
+peakreset
+play 8 62 on
+wait 400
+expect peak_db_min -40
+play 8 62 off
+wait 1500
+projsave 1
+reboot
+wait 400
+expect par8.engine 0
+expect par8.e1 0
